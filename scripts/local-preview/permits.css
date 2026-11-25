@@ -131,3 +131,21 @@
 [data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn:hover,
 [data-local-screen="permits"] .permit-core-table [data-lp-permit-status] .cell-value-trigger:hover {box-shadow:inset 0 0 0 1px currentColor}
 [data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn[aria-pressed="true"]:hover {box-shadow:inset 0 0 0 2px currentColor}
+
+/* LOCAL-UI-270: use the action-column space for planned/actual day differences. */
+[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(4),
+[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(5) {width:256px;min-width:256px}
+[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(5) {border-right:1px solid #e2e6ec}
+[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(7) {width:120px;min-width:120px;padding-inline:10px;white-space:nowrap}
+[data-local-screen="permits"] .lp-dates dd {display:flex;align-items:baseline;gap:8px}
+[data-local-screen="permits"] .lp-dates dd>.cell-editable {flex:0 0 auto}
+[data-local-screen="permits"] .lp-date-delta {font-size:12px;font-weight:650;line-height:20px;white-space:nowrap;color:#626c7d}
+[data-local-screen="permits"] .lp-date-delta.is-late {color:#e12436}
+[data-local-screen="permits"] .lp-date-delta.is-early {color:#0672e5}
+[data-local-screen="permits"] .lp-dates dd:has(input) {flex-wrap:wrap}
+/* Keep names readable while borrowing unused field/status space at laptop width. */
+[data-local-screen="permits"] .permit-workspace-list .permit-core-table {min-width:1144px}
+[data-local-screen="permits"] .permit-core-table th:first-child {width:160px;min-width:160px}
+[data-local-screen="permits"] .permit-core-table th:nth-child(2) {width:128px}
+[data-local-screen="permits"] .permit-core-table th:nth-child(3) {width:96px}
+[data-local-screen="permits"] .permit-core-table .permit-name-button {height:auto;max-height:none;overflow:visible}

@@ -14,10 +14,21 @@ function renameColumn(th, title) {
   th.querySelector('[role="separator"]')?.setAttribute('aria-label', title + ' 열 너비 조절');
 }
 
+// Compare calendar dates only. Missing dates never become zero or overdue.
+export function permitDateDifference(planned, actual) {
+  const day = value => {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+    const time = Date.parse(value + 'T00:00:00Z');
+    return Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === value ? time : null;
+  };
+  const before = day(planned), after = day(actual);
+  return before == null || after == null ? null : (after - before) / 86400000;
+}
+
 function pair(cell, entries) {
   if (!cell || cell.querySelector('.lp-dates')) return;
   const list = element('dl', 'lp-dates');
-  for (const {label, value, editor, nodes} of entries) {
+  for (const {label, value, editor, nodes, planned} of entries) {
     const group = element('div'), dt = element('dt', '', label), dd = element('dd');
     if (nodes?.length) {
       dd.append(...nodes);
@@ -27,6 +38,14 @@ function pair(cell, entries) {
     if (!value) {
       dd.className = 'lp-date-empty';
       dd.setAttribute('aria-label', label + ' 기록 없음');
+    }
+    const difference = permitDateDifference(planned, value);
+    if (difference != null) {
+      const direction = difference > 0 ? 'late' : difference < 0 ? 'early' : 'same';
+      const text = difference > 0 ? `▲ ${difference}일` : difference < 0 ? `▼ ${Math.abs(difference)}일` : '0일';
+      const delta = element('span', 'lp-date-delta is-' + direction, text);
+      delta.setAttribute('aria-label', difference > 0 ? `계획보다 ${difference}일 늦음` : difference < 0 ? `계획보다 ${Math.abs(difference)}일 빠름` : '계획과 동일');
+      dd.append(delta);
     }
     group.append(dt, dd); list.append(group);
   }
@@ -74,11 +93,11 @@ export function decoratePermits(A, content, p) {
     row.cells[actual].replaceChildren();
     pair(row.cells[plan], [
       {label:'계획신청일', value:record.plannedApplication, editor:dateEditor('plannedApplication','계획신청일')},
-      {label:'실제신청일', value:record.application, editor:dateEditor('application','실제신청일')},
+      {label:'실제신청일', value:record.application, planned:record.plannedApplication, editor:dateEditor('application','실제신청일')},
     ]);
     pair(row.cells[actual], [
       {label:'승인목표일', value:record.expected, nodes:expectedNodes},
-      {label:'실제승인일', value:record.approval, nodes:approvalNodes},
+      {label:'실제승인일', value:record.approval, planned:record.expected, nodes:approvalNodes},
     ]);
   }
   renameColumn(heads[plan],'신청 일정');
