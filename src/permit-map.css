@@ -28,3 +28,37 @@
 .permit-timeline-scroll{max-height:min(60vh,560px);scroll-padding:74px 8px 8px 8px;touch-action:pan-x pan-y}
 .permit-map-table.permit-timeline-table tbody .permit-timeline-name{padding:5px 8px;vertical-align:middle}
 .permit-timeline-name .permit-map-stage,.permit-timeline-month-note{margin-top:2px;line-height:1.35}
+
+/* LOCAL-UI-273: IOTA CFT geometry, with our actual dates and detail actions. */
+.permit-map-table.permit-timeline-table{--permit-label-width:450px}
+.permit-timeline-scroll{max-height:calc(100vh - 250px);overscroll-behavior:auto;scroll-padding:58px 0 0;scrollbar-width:thin;scrollbar-color:#b7bfce #f4f5f8}
+.permit-timeline-scroll::-webkit-scrollbar{width:6px;height:6px}
+.permit-timeline-scroll::-webkit-scrollbar-thumb{background:#b7bfce;border-radius:6px}
+.permit-timeline-scroll::-webkit-scrollbar-track{background:#f4f5f8}
+.permit-timeline-track{min-height:48px}
+.permit-timeline-period{display:flex;align-items:center;border-radius:0;box-shadow:none}
+.permit-timeline-period>span{height:12px;border:0;border-radius:6px;background:#a6b6cf}
+.permit-timeline-period.actual>span{height:12px;border:0;background:#293982}
+.permit-timeline-event .permit-timeline-symbol{top:2px;left:calc(var(--permit-point-position,12px) - 10px);width:20px;height:20px;line-height:20px;font-size:20px;border:0;transform:none;border-radius:0;background:none;color:#778eae;text-shadow:0 0 4px #fff}
+.permit-timeline-event.actual .permit-timeline-symbol{border:0;border-radius:0;transform:none;background:none;color:#293982}
+.permit-timeline-event:hover .permit-timeline-symbol{outline:0;filter:brightness(1.2)}
+.permit-timeline-event-label{display:none}
+.permit-timeline-period:hover>span,.permit-timeline-period:focus-visible>span{filter:brightness(1.1);box-shadow:0 0 0 2px #29398225}
+.permit-timeline-line{background:#e4e7ed}
+/* Override generic table padding so each header keeps the reference height. */
+.dp-app #content .permit-map-table.permit-timeline-table thead .permit-timeline-unit{height:30px;box-sizing:border-box;padding:0 2px;background:#edf0f5;font-size:11px;vertical-align:middle;z-index:20}
+.dp-app #content .permit-map-table.permit-timeline-table thead tr:nth-child(2) .permit-timeline-unit{top:30px;height:28px;padding:0 2px;background:#f4f5f8}
+.dp-app #content .permit-map-table.permit-timeline-table thead .permit-timeline-corner{padding:0 16px;vertical-align:middle;background:#edf0f5;font-size:12px;z-index:30;box-shadow:inset -1px 0 #d8dee8}
+.dp-app #content .permit-map-table.permit-timeline-table tbody .permit-timeline-name{padding:4px 12px;vertical-align:middle;background:#f7f8fa;z-index:10;box-shadow:inset -1px 0 #d8dee8}
+.dp-app #content .permit-map-table.permit-timeline-table tbody .permit-timeline-name .btn{font-size:13px;line-height:18px;font-weight:600;color:#1d1d1f;min-height:0;padding:0}
+.dp-app #content .permit-map-table.permit-timeline-table .permit-map-stage{font-size:11px;line-height:16px;margin-top:2px;color:#6b7280}
+.dp-app #content .permit-map-table.permit-timeline-table .permit-timeline-canvas{padding:0;background:#fff}
+.dp-app #content .permit-map-table.permit-timeline-table tbody tr:hover .permit-timeline-name,.dp-app #content .permit-map-table.permit-timeline-table tbody tr:hover .permit-timeline-canvas{background:#eef2f9}
+.dp-app #content .permit-timeline-scroll:has(>table.permit-map-table){border:1px solid #dce1e9;border-radius:16px}
+.permit-timeline-today{position:absolute;top:0;bottom:0;width:2px;background:#f59e0b;box-shadow:0 0 0 2px #f59e0b15;pointer-events:none;z-index:3}
+.dp-app #content .permit-map-table .permit-timeline-today-label{position:absolute;top:5px;transform:translateX(-50%);padding:1px 5px;border-radius:4px;background:#fff0d2;color:#865300;font-size:10px;font-weight:700;line-height:18px;z-index:21}
+/* The active 일정 맵 tab already names this view: avoid a second title panel. */
+.dp-app #content .permit-workspace-body>.panel:has(.permit-timeline-scroll)>.panel-header{display:none}
+.dp-app #content .permit-workspace-body>.panel:has(.permit-timeline-scroll)>.panel-body{padding:12px 0 0}
+.permit-timeline-legend .actual i{border-radius:0;transform:rotate(45deg);border-color:#293982;background:#293982}
+.permit-timeline-legend .planned i{border-color:#778eae;background:#a6b6cf}
