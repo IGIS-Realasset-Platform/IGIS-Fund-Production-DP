@@ -42,7 +42,7 @@ function pair(cell, entries) {
     const difference = permitDateDifference(planned, value);
     if (difference != null) {
       const direction = difference > 0 ? 'late' : difference < 0 ? 'early' : 'same';
-      const text = difference > 0 ? `▲ ${difference}일` : difference < 0 ? `▼ ${Math.abs(difference)}일` : '0일';
+      const text = difference > 0 ? `▲ ${difference}일` : difference < 0 ? `▼ ${Math.abs(difference)}일` : '계획대로';
       const delta = element('span', 'lp-date-delta is-' + direction, text);
       delta.setAttribute('aria-label', difference > 0 ? `계획보다 ${difference}일 늦음` : difference < 0 ? `계획보다 ${Math.abs(difference)}일 빠름` : '계획과 동일');
       dd.append(delta);
