@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync as read} from 'node:fs';
+const permit=read('src/permit-views.js','utf8'),report=read('src/report.js','utf8'),legal=read('src/legal.js','utf8');
+assert.match(permit,/shown,activation='value'/,'공정 개별값은 값 클릭이어야 함');
+assert.match(permit,/data=\{\},activation='value'/,'수동공정률 값 클릭');
+for(const entity of ['reportField','reportReason'])assert.match(report,new RegExp("entity:'"+entity+"',activation:'value'"));
+assert.match(legal,/display,activation='value'/);
+assert.match(report,/activation:\(meta\.row\?\.planKind\|\|cell\.planKind\)\?'button':'value'/,'삭제가능 반복행 제외');
+assert.match(permit,/A\.btn\('삭제','legal-delete'/);
+assert.match(legal,/A\.btn\('퇴사 처리','legal-professional-retire'/);
+assert.match(read('src/core.js','utf8'),/activation='button'/,'공통 기본을 바꾸어 삭제 가능 CBS까지 침범하지 않음');
+console.log('LOCAL-UI-279 scope policy passed');

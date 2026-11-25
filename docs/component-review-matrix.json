@@ -816458,5 +816458,18 @@
   "automatic": "pass: local-process-summary.cjs, local-process-map.cjs, local-process-group.cjs, local-process-summary-ui.cjs",
   "browser": "1440px: 키보드 건수 클릭·맵 강조/해제·다음일정·편집취소·수동공정률 보존·메모리 원장변경 재집계·사업격리 통과. 서버쓰기0",
   "serverSave": "미검수"
+},
+"localUi279":{
+  "components": [
+    "공정 개별값/공정률",
+    "보고 필드/사유/원문/편집양식",
+    "등록정보/전문인력 상세",
+    "삭제가능목록/전체수정 보존",
+    "hover/focus/저장/취소 복원"
+  ],
+  "implementation": "implemented",
+  "automatic": "pass: local-value-edit-policy.mjs, local-permit-detail-value.mjs, center120-report-editor-hitareas.mjs",
+  "browser": "1440px: 공정 날짜/빈 승인일/복수 사유/등록정보/전문인력 상세/보고 편집셀 hover·펜커서·키보드 진입·취소 및 상태 보존 통과. 삭제가능 일정/토지/전문인력/CBS 버튼 유지. 서버쓰기0",
+  "serverSave": "실제 서버저장 미검수. 격리 DOM 저장/재편집/취소 복원 통과"
 }
 }
