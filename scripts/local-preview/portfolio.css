@@ -95,8 +95,19 @@
 .pf-name-tag.pf-tag-clay{--tag-bg:#f1e8e2;--tag-ink:#7a5c49}
 
 /* LOCAL-UI-261: distinguish classification from current workflow stage. */
-[data-local-screen="portfolio"] .portfolio-table .pf-name-tag.pf-tag-type{border-radius:6px;--tag-bg:#e7edf5;--tag-ink:#485e7c}
-[data-local-screen="portfolio"] .portfolio-table .pf-name-tag.pf-tag-stage{border-radius:999px;--tag-bg:#f3e9dc;--tag-ink:#805c32}
+[data-local-screen="portfolio"] .portfolio-table .pf-name-tag.pf-tag-type{border-radius:6px;--tag-bg:var(--type-bg,#e7edf5);--tag-ink:var(--type-ink,#485e7c)}
+[data-local-screen="portfolio"] .portfolio-table .pf-name-tag.pf-tag-stage{border-radius:999px;--tag-bg:var(--stage-bg,#f3e9dc);--tag-ink:var(--stage-ink,#805c32)}
+
+/* LOCAL-UI-262: item variation stays inside each role’s color family. */
+.pf-name-tag.pf-tag-blue{--type-bg:#e4ecf8;--type-ink:#405c83;--stage-bg:#f6e3d7;--stage-ink:#8a5737}
+.pf-name-tag.pf-tag-cyan{--type-bg:#e1eff1;--type-ink:#3c6672;--stage-bg:#f3e9d3;--stage-ink:#7c6634}
+.pf-name-tag.pf-tag-violet{--type-bg:#e8e7f3;--type-ink:#5a5880;--stage-bg:#f1e2dc;--stage-ink:#80554b}
+.pf-name-tag.pf-tag-sand{--type-bg:#e8edf3;--type-ink:#52667d;--stage-bg:#f2ecdc;--stage-ink:#79653e}
+.pf-name-tag.pf-tag-rose{--type-bg:#e8eaf1;--type-ink:#5a617c;--stage-bg:#f3e0df;--stage-ink:#86544e}
+.pf-name-tag.pf-tag-indigo{--type-bg:#e3e8f5;--type-ink:#4b5d87;--stage-bg:#efe4d4;--stage-ink:#796143}
+.pf-name-tag.pf-tag-sage{--type-bg:#e3eeed;--type-ink:#436a68;--stage-bg:#eee8d7;--stage-ink:#71663e}
+.pf-name-tag.pf-tag-slate{--type-bg:#e4eaf0;--type-ink:#4b6278;--stage-bg:#eee3de;--stage-ink:#765c50}
+.pf-name-tag.pf-tag-clay{--type-bg:#e5eced;--type-ink:#506a71;--stage-bg:#f3e6d1;--stage-ink:#856438}
 
 #content[data-local-screen="portfolio"] .pf-list-card .table-toolbar-left{flex:1;min-width:0;gap:8px;flex-wrap:wrap}
 #content[data-local-screen="portfolio"] .pf-list-card #portfolioSearch{width:190px;min-width:150px;flex:1 1 190px;max-width:260px}
