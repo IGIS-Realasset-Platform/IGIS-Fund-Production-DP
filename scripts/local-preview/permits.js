@@ -41,6 +41,9 @@ export function decoratePermits(A, content, p) {
   if (!heading) return;
   const title = heading.querySelector('h2');
   if (title) title.textContent = '등록 인허가';
+  for (const filter of workspace.querySelectorAll('[data-action="permit-status-filter"]')) {
+    filter.dataset.lpPermitStatus = filter.dataset.key;
+  }
   const records = (p.permits || []).filter(r => !r.deletedAt);
   const table = workspace.querySelector('.permit-core-table');
   if (!table) return;
@@ -54,7 +57,15 @@ export function decoratePermits(A, content, p) {
     const record = byId.get(button.dataset.id);
     if (!record) continue;
     visible.push(record);
-    if (row.cells[stage]) row.cells[stage].dataset.lpPermitStatus = A.permitViews.permitBucket(record);
+    if (row.cells[stage]) {
+      const statusCell = row.cells[stage];
+      statusCell.dataset.lpPermitStatus = A.permitViews.permitBucket(record);
+      if (!statusCell.querySelector('.cell-editable')) {
+        const tag = element('span', 'lp-status-tag');
+        tag.append(...statusCell.childNodes);
+        statusCell.append(tag);
+      }
+    }
     const dateEditor = (field, label) => row.querySelector('.cell-editable') && records.filter(r => r.id === record.id && r.active !== false).length === 1
       ? A.editable({entity:'legalRecord',id:record.id,projectId:p.id,field:'permit.'+field,value:record[field],type:'date',label,activation:'value'}) : '';
     const expectedNodes = [...row.cells[plan].childNodes];
