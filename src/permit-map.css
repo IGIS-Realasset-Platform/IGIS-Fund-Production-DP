@@ -166,3 +166,7 @@
 /* LOCAL-UI-280: 전체보기/전체접기 강조 — 크기·배치·동작 유지 */
 .dp-app #content .panel.process-map-panel .process-map-controls .btn[data-action="process-map-all"]{background:#293982;border-color:#293982;color:#fff}
 .dp-app #content .panel.process-map-panel .process-map-controls .btn[data-action="process-map-all"]:hover{background:#22316f;border-color:#22316f;color:#fff}
+
+/* LOCAL-UI-281: center both calendar header rows independently of table padding. */
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .permit-timeline-unit{display:flex;align-items:center;justify-content:center;padding:0 1px}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-unit{justify-content:flex-start;padding:0}

@@ -816472,5 +816472,6 @@
   "browser": "1440px: 공정 날짜/빈 승인일/복수 사유/등록정보/전문인력 상세/보고 편집셀 hover·펜커서·키보드 진입·취소 및 상태 보존 통과. 삭제가능 일정/토지/전문인력/CBS 버튼 유지. 서버쓰기0",
   "serverSave": "실제 서버저장 미검수. 격리 DOM 저장/재편집/취소 복원 통과"
 },
-"LOCAL-UI-280":{"component":"공정맵 전체보기/전체접기","implementation":"색상만 변경","browser":"사용자 확인 대기","preserved":"크기·배치·동작·데이터"}
+"LOCAL-UI-280":{"component":"공정맵 전체보기/전체접기","implementation":"색상만 변경","browser":"사용자 확인 대기","preserved":"크기·배치·동작·데이터"},
+"LOCAL-UI-281":{"component":"공정맵 주간폭/헤더/날짜좌표","implementation":"완료","browser":"1440px 주간32px·세로중앙·월경계·오늘·펼치기·상세취소 통과; 서버쓰기0","preserved":"원장·편집·인허가 전용 맵"}
 }
