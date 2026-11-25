@@ -24,6 +24,20 @@ test('인허가 값 클릭 수정과 분양·부지의 명시 수정 및 기존 
  const sales=A.permitViews.sales(p);assert.match(sales,/data-action="legal-edit"[^>]*data-type="sale"/);assert(sales.includes('상가'));assert(sales.includes('10'));assert(sales.includes('2026-11-01'));
  const land=A.permitViews.land(p);assert.match(land,/data-action="land-input-open"/);assert.doesNotMatch(land,/data-inline-field="land\./);assert.equal(JSON.stringify(A.state),before);
 });
+test('인허가 상세 개요는 값 편집·관계 편집으로 통일하고 전체수정 및 읽기권한 보존',()=>{
+ const {A,p,nodes}=fixture(),before=JSON.stringify(A.state);
+ A.permitViews.openPermitDetail('PERMIT');
+ const html=nodes.get('app-dialog').innerHTML;
+ assert.equal((html.match(/cell-value-trigger/g)||[]).length,15);
+ assert.equal((html.match(/permit-detail-value-trigger/g)||[]).length,4);
+ assert.doesNotMatch(html,/>수정<\/button>/);
+ assert.match(html,/인허가 정보 수정/);
+ for(const key of ['deemedBy','predecessorIds','integratedWith','amendsId'])assert(html.includes('data-field="'+key+'"'));
+ A.canEditProject=()=>false;A.legal.permitCanEdit=()=>false;A.permitViews.openPermitDetail('PERMIT');
+ const readonly=nodes.get('app-dialog').innerHTML;
+ assert.doesNotMatch(readonly,/cell-value-trigger|permit-detail-value-trigger|인허가 정보 수정/);
+ assert.equal(JSON.stringify(A.state),before);
+});
 test('인허가 날짜 값 편집 저장·잘못된 날짜 차단·다른 자료 보존',()=>{
  const {A,p}=fixture();
  Object.assign(p.permits[0],{group:'건축·심의',reportCategory:'공사시행',agency:'검사기관',stage:'미신청',plannedApplication:'2026-09-01',expected:'2026-12-31',reportTrigger:'아님',handling:'별도 진행',requestType:'최초',sourcePath:'qa/permit.pdf'});

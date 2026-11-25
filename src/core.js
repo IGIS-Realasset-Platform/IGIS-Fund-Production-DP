@@ -118,9 +118,10 @@ const App=(()=>{
  A.onInline=(entity,fn)=>inlineHandlers[entity]=fn;
  A.canEditProject=projectId=>!A.isSampleViewer()&&(!cloudMode||cloudAdapter?.capabilities?.manageAccess===true||['editor','approver'].includes(cloudAdapter?.projectRoles?.[projectId]));
  const inlineEditTrigger=label=>'<button type="button" class="cell-edit-trigger" data-inline-command="edit" aria-label="'+esc(label)+' 수정">수정</button>';
+ const inlineValueTrigger=(content,label)=>'<button type="button" class="cell-edit-trigger cell-value-trigger" data-inline-command="edit" aria-description="'+esc(label)+' 수정">'+content+'</button>';
  A.editable=({entity,id,field,value,type='text',projectId=A.current()?.id,options=[],display,label=field,scale=1,activation='button',toolsPlacement='floating',showEditButton=true,commitLabel='저장',instance='',editScope='field',capabilityBasis=null})=>{
   const content=display??esc(value==null||value===''?'—':value);if(editScope==='record'||!A.canEditProject(projectId))return '<span class="readonly-value" data-value-type="'+esc(type)+'" aria-label="'+esc(label)+'">'+content+'</span>';
-  const trigger=activation==='value'?'<button type="button" class="cell-edit-trigger cell-value-trigger" data-inline-command="edit" aria-description="'+esc(label)+' 수정">'+content+'</button>':content+inlineEditTrigger(label);
+  const trigger=activation==='value'?inlineValueTrigger(content,label):content+inlineEditTrigger(label);
   return '<span class="cell-editable" tabindex="-1" data-inline-activation="button" data-inline-entity="'+esc(entity)+'" data-inline-id="'+esc(id||projectId)+'" data-inline-field="'+esc(field)+'" data-inline-type="'+esc(type)+'" data-inline-scale="'+esc(scale)+'" data-inline-value="'+esc(value??'')+'" data-inline-options="'+esc(JSON.stringify(options))+'" data-inline-project="'+esc(projectId)+'" data-inline-tools-placement="'+(toolsPlacement==='cell'?'cell':'floating')+'" data-inline-commit-label="'+esc(commitLabel)+'"'+(capabilityBasis?' data-inline-capability-basis="'+esc(JSON.stringify(capabilityBasis))+'"':'')+(instance?' data-inline-instance="'+esc(instance)+'"':'')+' aria-label="'+esc(label)+'">'+trigger+'</span>';
  };
  A.commitInline=({entity,id,field,value,projectId,capabilityBasis=null})=>{const project=state.projects.find(x=>x.id===projectId&&!x.deletedAt&&x.active!==false);if(!project)throw Error('프로젝트를 찾을 수 없습니다.');if(!A.canEditProject(projectId))throw Error('이 프로젝트를 수정할 권한이 없습니다.');const fn=inlineHandlers[entity];if(!fn)throw Error('편집할 수 없는 항목입니다.');return A.transaction(()=>fn({project,id,field,value,capabilityBasis}))};
@@ -178,7 +179,7 @@ const App=(()=>{
   const saved=context.saved;
   if(saved?.identity.entity==='contract'&&A.contracts?.showContract)A.contracts.showContract(saved.identity.id);
   else if(saved?.identity.entity==='loan'&&actions['loan-detail'])actions['loan-detail']({dataset:{id:saved.identity.id,action:'loan-detail'}});
-  else if(saved){const cell=findInline(saved.identity,context);if(cell){cell.dataset.inlineValue=String(saved.value??'');cell.innerHTML=(saved.identity.type==='money'?saved.identity.scale===1?A.money(saved.value):A.num(saved.value/saved.identity.scale,8):esc(saved.value??''))+(A.canEditProject(saved.identity.projectId)?inlineEditTrigger(saved.identity.label):'');}}
+  else if(saved){const cell=findInline(saved.identity,context);if(cell){cell.dataset.inlineValue=String(saved.value??'');const valueTrigger=!!cell.querySelector('.cell-value-trigger'),content=saved.identity.type==='money'?saved.identity.scale===1?A.money(saved.value):A.num(saved.value/saved.identity.scale,8):esc(valueTrigger&&(saved.value==null||saved.value==='')?'—':saved.value??'');cell.innerHTML=A.canEditProject(saved.identity.projectId)?valueTrigger?inlineValueTrigger(content,saved.identity.label):content+inlineEditTrigger(saved.identity.label):content;}}
   if(saved){context.html=dialog.innerHTML;context.saved=null;}
  }
  function inlineDirty(){return !!inlineDraft&&inlineDraft.raw!==inlineDraft.initialRaw;}
