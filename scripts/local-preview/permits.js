@@ -14,12 +14,13 @@ function renameColumn(th, title) {
   th.querySelector('[role="separator"]')?.setAttribute('aria-label', title + ' 열 너비 조절');
 }
 
-function pair(cell, firstLabel, firstDate, secondLabel, secondDate) {
+function pair(cell, firstLabel, firstDate, secondLabel, secondDate, firstEditor) {
   if (!cell || cell.querySelector('.lp-dates')) return;
   const list = element('dl', 'lp-dates');
   for (const [label, value, original] of [[firstLabel, firstDate, false], [secondLabel, secondDate, true]]) {
     const group = element('div'), dt = element('dt', '', label), dd = element('dd');
     if (original) dd.append(...cell.childNodes);
+    else if (firstEditor) dd.innerHTML = firstEditor;
     else dd.textContent = value || '—';
     if (!value) {
       dd.className = 'lp-date-empty';
@@ -52,8 +53,10 @@ export function decoratePermits(A, content, p) {
     if (!record) continue;
     visible.push(record);
     if (row.cells[stage]) row.cells[stage].dataset.lpPermitStatus = A.permitViews.permitBucket(record);
-    pair(row.cells[plan], '계획 신청', record.plannedApplication, '목표 완료', record.expected);
-    pair(row.cells[actual], '실제 신청', record.application, '승인', record.approval);
+    const dateEditor = (field, label) => row.querySelector('.cell-editable') && records.filter(r => r.id === record.id && r.active !== false).length === 1
+      ? A.editable({entity:'legalRecord',id:record.id,projectId:p.id,field:'permit.'+field,value:record[field],type:'date',label,activation:'value'}) : '';
+    pair(row.cells[plan], '계획 신청', record.plannedApplication, '목표 완료', record.expected, dateEditor('plannedApplication','계획 신청일'));
+    pair(row.cells[actual], '실제 신청', record.application, '승인', record.approval, dateEditor('application','실제 신청일'));
   }
   renameColumn(heads[plan],'계획 일정');
   renameColumn(heads[actual],'실제 일정');

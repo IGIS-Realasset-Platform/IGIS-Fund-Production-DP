@@ -14,11 +14,28 @@ test('새 조치계획 보기는 실제 의견·계획·추적값을 읽으며 �
  assert.match(html,/<section class="panel permit-workspace"/);assert.match(html,/class="panel-body permit-workspace-body"/);
  assert.match(html,/data-permit-review-table/);assert.match(html,/data-inline-command="edit"/);assert.equal(JSON.stringify(A.state),before);
 });
-test('인허가·분양·부지의 명시적 수정 진입과 기존 값 보존',()=>{
+test('인허가 값 클릭 수정과 분양·부지의 명시 수정 및 기존 값 보존',()=>{
  const {A,p}=fixture(),before=JSON.stringify(A.state);A.ui.permitLayout='list';
- assert.match(A.permitViews.permits(p),/data-action="legal-edit"[^>]*data-type="permit"/);
+ const permits=A.permitViews.permits(p);
+ assert.doesNotMatch(permits,/data-action="legal-edit"[^>]*data-type="permit"/);
+ assert.match(permits,/cell-value-trigger/);assert.match(permits,/data-action="permit-record-detail"/);assert.match(permits,/data-action="legal-results"/);
+ for(const field of ['group','stage','expected','approval','owner'])assert(permits.includes('data-inline-field="permit.'+field+'"'));
+ A.canEditProject=()=>false;assert.doesNotMatch(A.permitViews.permits(p),/cell-value-trigger/);A.canEditProject=()=>true;
  const sales=A.permitViews.sales(p);assert.match(sales,/data-action="legal-edit"[^>]*data-type="sale"/);assert(sales.includes('상가'));assert(sales.includes('10'));assert(sales.includes('2026-11-01'));
  const land=A.permitViews.land(p);assert.match(land,/data-action="land-input-open"/);assert.doesNotMatch(land,/data-inline-field="land\./);assert.equal(JSON.stringify(A.state),before);
+});
+test('인허가 날짜 값 편집 저장·잘못된 날짜 차단·다른 자료 보존',()=>{
+ const {A,p}=fixture();
+ Object.assign(p.permits[0],{group:'건축·심의',reportCategory:'공사시행',agency:'검사기관',stage:'미신청',plannedApplication:'2026-09-01',expected:'2026-12-31',reportTrigger:'아님',handling:'별도 진행',requestType:'최초',sourcePath:'qa/permit.pdf'});
+ const before=JSON.stringify({sales:p.sales,land:p.land,plans:p.permits[0].actionItems});
+ for(const [field,value] of [['plannedApplication','2026-09-01'],['application','2026-09-10'],['expected','2026-12-31'],['owner','검사 담당자']]){
+  A.commitInline({entity:'legalRecord',id:'PERMIT',projectId:p.id,field:'permit.'+field,value});
+  assert.equal(A.current().permits[0][field],value);
+ }
+ const unchanged=JSON.stringify(A.state);
+ assert.throws(()=>A.commitInline({entity:'legalRecord',id:'PERMIT',projectId:p.id,field:'permit.application',value:'2026-99-99'}));
+ assert.equal(JSON.stringify(A.state),unchanged);
+ assert.equal(JSON.stringify({sales:A.current().sales,land:A.current().land,plans:A.current().permits[0].actionItems}),before);
 });
 test('공정 현황을 먼저 보여주고 모든 구역 수정·일정·0%·약정을 보존',()=>{
  const {A,p}=fixture(),before=JSON.stringify(A.state),html=A.permitViews.construction(p);
