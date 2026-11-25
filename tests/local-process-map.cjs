@@ -5,6 +5,7 @@ const p={id:'P',permits:[{id:'permit',name:'허가'}],construction:{plannedStart
 const before=JSON.stringify(p),groups=A.processMap.groups(p),axis=A.processMap.axisFor(groups.flatMap(x=>x.rows));
 assert.deepEqual(Array.from(groups,g=>g.key),['permits','design','construction']);assert.equal(groups[1].rows.length,1);assert.equal(groups[2].rows.length,2);
 assert.equal(axis.weeks[0].label,'1W');assert.equal(axis.weeks[1].label,'2W');assert.equal(axis.weeks[1].from-axis.weeks[0].from,7);assert.equal(axis.years[0].label,'2026년');assert.equal(axis.years[1].label,'2027년');assert(axis.weeks.at(-1).number>100);
+assert.equal(axis.months[0].label,'2026년 12월');assert.equal(axis.months[0].days,4);assert.equal(axis.months[1].label,'2027년 1월');assert.equal(axis.months[1].days,31);assert.equal(axis.months.find(m=>m.label==='2028년 2월').days,29);assert.equal(axis.months.reduce((n,m)=>n+m.days,0),axis.dayCount);
 assert.equal(groups[2].rows[0].periods.filter(x=>x.kind==='actual').length,0);assert.equal(groups[1].rows[0].events.filter(x=>x.kind==='actual').length,1);assert.equal(JSON.stringify(p),before);
 assert.throws(()=>A.processMap.validate({name:'테스트',plannedStart:'2027-02-02',plannedEnd:'2027-01-01'}));assert.throws(()=>A.processMap.validate({name:'테스트',actualEnd:'2027-01-01'}));
 assert.equal(A.processMap.validate({name:'테스트',plannedStart:'',plannedEnd:'',actualStart:'',actualEnd:''}).name,'테스트');

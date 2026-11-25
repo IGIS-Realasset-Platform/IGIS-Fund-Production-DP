@@ -91,7 +91,7 @@
 .process-row-actions{display:flex;justify-content:flex-end;gap:8px}
 /* Reference shell/toolbar/axis/row surface — colors mapped to the white theme. */
 .dp-app #content .panel.process-map-panel{border:1px solid #dce1e9;border-radius:32px;overflow:hidden;box-shadow:0 1px 2px #19233b0d}
-.dp-app #content .panel.process-map-panel>.panel-header{height:auto;min-height:0;padding:16px 20px;display:flex;gap:10px;background:#f7f8fa;border-bottom:1px solid #dce1e9}
+.dp-app #content .panel.process-map-panel>.panel-header{height:58px;min-height:58px;padding:10px 18px;display:flex;gap:10px;background:#f7f8fa;border-bottom:1px solid #dce1e9}
 .dp-app #content .panel.process-map-panel>.panel-header h2{font-size:17px;font-weight:700;line-height:25.5px;margin:0}
 .dp-app #content .panel.process-map-panel>.panel-header .permit-timeline-legend{margin:0;font-size:12px;gap:12px}
 .dp-app #content .panel.process-map-panel .process-map-controls .btn{height:34px;min-height:34px;padding:0 12px;border:1px solid #d2d8e3;border-radius:8px;font-size:12px;font-weight:700;line-height:18px;background:#fff;color:#42506a}
@@ -125,3 +125,15 @@
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .process-group-row :is(.permit-timeline-name,.permit-timeline-canvas){background:#e9edf4}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody tr:hover :is(.permit-timeline-name,.permit-timeline-canvas){background:#eef2f9}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .process-group-row:hover :is(.permit-timeline-name,.permit-timeline-canvas){background:#e1e7f1}
+
+/* LOCAL-UI-276: actual calendar month boundaries, cumulative weeks retained. */
+.dp-app #content .process-map-table thead .process-month-unit{border-left:1px solid #b8c3d4}
+.process-map-table .process-month-rule{position:absolute;top:0;bottom:0;border-left:1px solid #b8c3d4;pointer-events:none;z-index:1}
+
+/* Two physical columns avoid HTML's 1000-column span limit on multi-year schedules. */
+.dp-app #content .process-map-table thead .process-axis-cell{position:sticky;left:auto;top:0;width:var(--permit-time-width);min-width:0;padding:0;height:30px;border:0;background:#eaf0f6;z-index:3}
+.dp-app #content .process-map-table thead tr:nth-child(2) .process-axis-cell{top:30px;height:28px}
+.process-axis-strip{display:flex;width:var(--permit-time-width);height:100%}
+.dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-unit{position:relative;top:0;left:auto;flex-shrink:0;box-sizing:border-box;height:30px;padding:6px 2px;border-bottom:1px solid #dce1e9;overflow:hidden}
+.dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-week{height:28px;padding:4px 1px;border-right:1px solid #dfe6ee;text-align:center}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead tr:nth-child(2) .process-axis-strip .permit-timeline-unit{top:0}

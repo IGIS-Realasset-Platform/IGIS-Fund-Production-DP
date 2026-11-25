@@ -816425,5 +816425,16 @@
     "tests/local-process-map-ui.cjs",
     "tests/local-permit-iota-timeline.cjs"
   ]
+},
+"localUi276":{
+  "components": [
+    "월 헤더/월별 경계/누적주차",
+    "좌우100px/공통 제목58px",
+    "기존 그래프/원장 편집 소비자"
+  ],
+  "implementation": "implemented",
+  "automatic": "pass: local-process-map.cjs, local-process-map-style.cjs, local-process-map-ui.cjs",
+  "browser": "1440x1000 월 경계 전구간 오차2px 미만, 좌우100px, 헤더58px·월주간격0, 기존 편집/취소/격리CRUD 통과; 서버쓰기0",
+  "serverSave": "미검수"
 }
 }
