@@ -14,13 +14,15 @@ function renameColumn(th, title) {
   th.querySelector('[role="separator"]')?.setAttribute('aria-label', title + ' 열 너비 조절');
 }
 
-function pair(cell, firstLabel, firstDate, secondLabel, secondDate, firstEditor) {
+function pair(cell, entries) {
   if (!cell || cell.querySelector('.lp-dates')) return;
   const list = element('dl', 'lp-dates');
-  for (const [label, value, original] of [[firstLabel, firstDate, false], [secondLabel, secondDate, true]]) {
+  for (const {label, value, editor, nodes} of entries) {
     const group = element('div'), dt = element('dt', '', label), dd = element('dd');
-    if (original) dd.append(...cell.childNodes);
-    else if (firstEditor) dd.innerHTML = firstEditor;
+    if (nodes?.length) {
+      dd.append(...nodes);
+      dd.querySelector('.cell-value-trigger')?.setAttribute('aria-label', label + ' 수정');
+    } else if (editor) dd.innerHTML = editor;
     else dd.textContent = value || '—';
     if (!value) {
       dd.className = 'lp-date-empty';
@@ -28,7 +30,7 @@ function pair(cell, firstLabel, firstDate, secondLabel, secondDate, firstEditor)
     }
     group.append(dt, dd); list.append(group);
   }
-  cell.append(list);
+  cell.replaceChildren(list);
 }
 
 export function decoratePermits(A, content, p) {
@@ -55,11 +57,21 @@ export function decoratePermits(A, content, p) {
     if (row.cells[stage]) row.cells[stage].dataset.lpPermitStatus = A.permitViews.permitBucket(record);
     const dateEditor = (field, label) => row.querySelector('.cell-editable') && records.filter(r => r.id === record.id && r.active !== false).length === 1
       ? A.editable({entity:'legalRecord',id:record.id,projectId:p.id,field:'permit.'+field,value:record[field],type:'date',label,activation:'value'}) : '';
-    pair(row.cells[plan], '계획 신청', record.plannedApplication, '목표 완료', record.expected, dateEditor('plannedApplication','계획 신청일'));
-    pair(row.cells[actual], '실제 신청', record.application, '승인', record.approval, dateEditor('application','실제 신청일'));
+    const expectedNodes = [...row.cells[plan].childNodes];
+    const approvalNodes = [...row.cells[actual].childNodes];
+    row.cells[plan].replaceChildren();
+    row.cells[actual].replaceChildren();
+    pair(row.cells[plan], [
+      {label:'계획신청일', value:record.plannedApplication, editor:dateEditor('plannedApplication','계획신청일')},
+      {label:'실제신청일', value:record.application, editor:dateEditor('application','실제신청일')},
+    ]);
+    pair(row.cells[actual], [
+      {label:'승인목표일', value:record.expected, nodes:expectedNodes},
+      {label:'실제승인일', value:record.approval, nodes:approvalNodes},
+    ]);
   }
-  renameColumn(heads[plan],'계획 일정');
-  renameColumn(heads[actual],'실제 일정');
+  renameColumn(heads[plan],'신청 일정');
+  renameColumn(heads[actual],'승인 일정');
   if (!visible.length && records.length) {
     const empty = table.querySelector('.empty');
     if (empty) empty.textContent = '선택한 상태의 인허가가 없습니다.';

@@ -10,7 +10,7 @@
 [data-local-screen="permits"] .permit-workspace-list > .permit-status-filters { gap:3px 8px; padding:9px 0; border-bottom:0; }
 [data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn { border-color:transparent; background:transparent; color:#526478; }
 [data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn[aria-pressed="true"] { color:#164e85; background:#eaf2fb; }
-[data-local-screen="permits"] .permit-workspace-list .permit-core-table { min-width:1000px; }
+[data-local-screen="permits"] .permit-workspace-list .permit-core-table { min-width:1120px; }
 [data-local-screen="permits"] .permit-core-table th:first-child { min-width:130px; }
 [data-local-screen="permits"] .permit-core-table thead th:first-child,
 [data-local-screen="permits"] .permit-core-table tbody td:first-child:not([colspan]) {
@@ -23,12 +23,12 @@
 [data-local-screen="permits"] .permit-core-table [data-lp-permit-status="supplement"] .readonly-value { color:#905410; }
 [data-local-screen="permits"] .permit-core-table [data-lp-permit-status="excluded"] .readonly-value { color:var(--lp-caption); }
 [data-local-screen="permits"] .lp-dates { display:grid; gap:3px; margin:0; text-align:left; font-variant-numeric:tabular-nums; }
-[data-local-screen="permits"] .lp-dates > div { display:flex; gap:6px; justify-content:space-between; flex-wrap:wrap; align-items:baseline; }
-[data-local-screen="permits"] .lp-dates dt { font-size:12px; color:var(--lp-caption); font-weight:400; }
+[data-local-screen="permits"] .lp-dates > div { display:grid; grid-template-columns:72px minmax(96px,1fr); column-gap:12px; align-items:baseline; }
+[data-local-screen="permits"] .lp-dates dt { font-size:12px; color:var(--lp-caption); font-weight:400; white-space:nowrap; }
 [data-local-screen="permits"] .lp-dates dd { margin:0; white-space:nowrap; }
 [data-local-screen="permits"] .lp-date-empty { color:var(--lp-caption); }
 [data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(4),
-[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(5) { width:154px; text-align:left; }
+[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(5) { width:212px; min-width:212px; padding-left:16px; padding-right:16px; text-align:left; border-left:1px solid #e2e6ec; }
 [data-local-screen="permits"] .permit-map-event { font-variant-numeric:tabular-nums; }
 @media(max-width:700px){
   [data-local-screen="permits"] .permit-workspace-heading { align-items:flex-start; }
@@ -107,3 +107,9 @@
 [data-local-screen="permits"] .permit-workspace-body:has(> .permit-workspace-list) > .permit-workspace-controls {padding-bottom:0}
 [data-local-screen="permits"] .permit-workspace-body > .permit-workspace-list {margin:0 !important;border:0}
 [data-local-screen="permits"] .permit-core-table th:first-child {width:18%}
+
+/* LOCAL-UI-267: keep the date close to its label; separate application/approval groups. */
+[data-local-screen="permits"] .lp-dates dd {text-align:left;color:#1d1d1f;}
+[data-local-screen="permits"] .lp-dates .cell-editable {justify-content:flex-start;}
+[data-local-screen="permits"] .lp-dates > div:has(input) {align-items:start;}
+[data-local-screen="permits"] .lp-dates dd:has(input) {white-space:normal;}
