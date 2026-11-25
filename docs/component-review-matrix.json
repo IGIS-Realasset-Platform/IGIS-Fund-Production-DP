@@ -816374,5 +816374,56 @@
     }
   ],
   "status": "구현 완료. VM 자료/기간/권한 검사, 1440px 격리 브라우저 표 CRUD→그래프·취소/접기·서버쓰기0, 기존 인허가 타임라인7검사 통과. Node24 revision28 캡처·공유40파일 검증. 실제 저장 API를 이용한 폼 저장/재접속은 미검수."
+},
+"localUi275":{
+  "components": [
+    {
+      "id": "LOCAL-UI-275-01",
+      "label": "주제/하위항목/화살표/상태/기간",
+      "implementation": "implemented",
+      "automatic": "pass",
+      "browser": "1440x1000 격리 브라우저 통과",
+      "basis": "IOTA PmoDetailedSchedule.jsx 코드와 사용자 색 제외 이식 지시"
+    },
+    {
+      "id": "LOCAL-UI-275-02",
+      "label": "카드/헤더/범례/이동/전체보기",
+      "implementation": "implemented",
+      "automatic": "pass",
+      "browser": "1440x1000 격리 브라우저 통과",
+      "basis": "IOTA PmoDetailedSchedule.jsx 코드와 사용자 색 제외 이식 지시"
+    },
+    {
+      "id": "LOCAL-UI-275-03",
+      "label": "시간축/막대/사건/오늘 위치",
+      "implementation": "implemented",
+      "automatic": "pass",
+      "browser": "1440x1000 격리 브라우저 통과",
+      "basis": "IOTA PmoDetailedSchedule.jsx 코드와 사용자 색 제외 이식 지시"
+    },
+    {
+      "id": "LOCAL-UI-275-04",
+      "label": "고정열/스크롤/행 선택/취소",
+      "implementation": "implemented",
+      "automatic": "pass",
+      "browser": "1440x1000 격리 브라우저 통과",
+      "basis": "IOTA PmoDetailedSchedule.jsx 코드와 사용자 색 제외 이식 지시"
+    },
+    {
+      "id": "LOCAL-UI-275-05",
+      "label": "하단 표 CRUD와 그래프/기존 인허가 소비자",
+      "implementation": "implemented",
+      "automatic": "pass",
+      "browser": "1440x1000 격리 브라우저 통과",
+      "basis": "IOTA PmoDetailedSchedule.jsx 코드와 사용자 색 제외 이식 지시"
+    }
+  ],
+  "status": "치수·기능 집중검사 및 기존 인허가 시간축7검사 통과. 서버쓰기0. 실제 저장 API/재접속 미검수. 캡처/패키지 결과는 명세 최종 기록 참조",
+  "tests": [
+    "tests/local-process-map-style.cjs",
+    "tests/local-process-map.cjs",
+    "tests/local-process-map-ui.cjs",
+    "tests/local-permit-iota-timeline.cjs"
+  ]
 }
 }

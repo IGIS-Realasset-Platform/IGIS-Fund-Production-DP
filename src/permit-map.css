@@ -71,15 +71,57 @@
 .dp-app #content .process-map-table tbody .permit-timeline-name{white-space:normal}
 .dp-app #content .process-map-table .process-group-row :is(.permit-timeline-name,.permit-timeline-canvas){background:#e9edf4}
 .dp-app #content .process-map-table .process-group-row:hover :is(.permit-timeline-name,.permit-timeline-canvas){background:#e1e7f1}
-.dp-app #content .process-map-table .process-group-row button[data-action="process-group-toggle"]{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;border-radius:6px;color:#26334b;font-size:13px;font-weight:700;padding:0;min-height:0;cursor:pointer}
-.dp-app #content .process-map-table .process-group-row .permit-timeline-name>button{width:100%;height:40px}
-.dp-app #content .process-map-table small{display:block;color:#697586;font-size:11px;line-height:16px;font-weight:400}
-.dp-app #content .process-map-table .process-chevron{width:20px;color:#788395;text-align:center;font-size:16px}
-.dp-app #content .process-map-table .process-item-label{display:flex;align-items:center;gap:8px;padding-left:18px;min-width:0}
-.dp-app #content .process-map-table .process-item-label>div{min-width:0;flex:1}
-.dp-app #content .process-map-table .process-item-label>.process-item-period{font-size:11px;color:#435c9a;white-space:nowrap;font-weight:600}
-.dp-app #content .process-map-table .process-item-label .btn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;width:100%;text-decoration:none}
+/* LOCAL-UI-275: IOTA label hierarchy; only colors differ from the source. */
+.dp-app #content .process-map-table .process-label-layout{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dp-app #content .process-map-table .process-label-content{min-width:0;flex:1}
+.dp-app #content .process-map-table .process-depth-group{padding-left:18px}
+.dp-app #content .process-map-table .process-depth-item{padding-left:36px}
+.dp-app #content .process-map-table .process-label-main{display:flex;align-items:center;gap:8px;min-width:0;height:20px}
+.dp-app #content .process-map-table .process-group-title{font-size:13px;font-weight:700;line-height:19.5px;color:#303747;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-app #content .process-map-table .process-label-main .process-chevron{display:flex;align-items:center;justify-content:center;width:20px;height:20px;min-width:20px;min-height:20px;flex-shrink:0;padding:0;border:0;border-radius:4px;background:transparent;color:#788395;font-size:10px;font-weight:400;line-height:15px;cursor:pointer}
+.dp-app #content .process-map-table .process-label-main .process-chevron:hover{background:#dce3ef;color:#293982}
+.dp-app #content .process-map-table .process-label-secondary{display:flex;align-items:center;gap:8px;padding-left:28px;margin-top:0;font-size:10px;line-height:15px;font-weight:400;color:#727b8a}
+.dp-app #content .process-map-table .process-item-period{width:108px;min-width:108px;flex-shrink:0;text-align:right;font-size:10px;line-height:15px;font-weight:700;color:#435c9a}
+.dp-app #content .process-map-table .process-item-dot{width:20px;min-width:20px;flex-shrink:0;text-align:center;font-family:monospace;font-size:8px;font-weight:400;color:#858b94}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .permit-timeline-name .process-item-title{display:block;flex:0 1 auto;min-width:0;max-width:100%;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;text-decoration:none;font-size:13px;font-weight:500;line-height:19.5px;color:#3e4653}
+.dp-app #content .process-map-table .process-item-status{flex-shrink:0;padding:2px 6px;border:1px solid #ccd1d9;border-radius:999px;background:#f0f2f5;font-size:8px;font-weight:700;line-height:12px;color:#68717e}
 .dp-app #content .process-map-table .process-group-row .permit-timeline-period{position:absolute}
 .process-schedule-table th,.process-schedule-table td{vertical-align:middle}
 .process-schedule-table td:nth-child(3),.process-schedule-table td:nth-child(4){font-size:12px;white-space:nowrap}
 .process-row-actions{display:flex;justify-content:flex-end;gap:8px}
+/* Reference shell/toolbar/axis/row surface — colors mapped to the white theme. */
+.dp-app #content .panel.process-map-panel{border:1px solid #dce1e9;border-radius:32px;overflow:hidden;box-shadow:0 1px 2px #19233b0d}
+.dp-app #content .panel.process-map-panel>.panel-header{height:auto;min-height:0;padding:16px 20px;display:flex;gap:10px;background:#f7f8fa;border-bottom:1px solid #dce1e9}
+.dp-app #content .panel.process-map-panel>.panel-header h2{font-size:17px;font-weight:700;line-height:25.5px;margin:0}
+.dp-app #content .panel.process-map-panel>.panel-header .permit-timeline-legend{margin:0;font-size:12px;gap:12px}
+.dp-app #content .panel.process-map-panel .process-map-controls .btn{height:34px;min-height:34px;padding:0 12px;border:1px solid #d2d8e3;border-radius:8px;font-size:12px;font-weight:700;line-height:18px;background:#fff;color:#42506a}
+.dp-app #content .panel.process-map-panel .process-map-controls .btn:hover{background:#edf1f8;border-color:#a9b7d3}
+.dp-app #content .panel.process-map-panel>.panel-body{padding:0}
+.dp-app #content .process-map-panel .process-timeline-scroll{border:0;border-radius:0;margin:0;max-height:calc(100vh - 250px)}
+.process-timeline-inner{position:relative;min-width:100%}
+.dp-app #content .process-map-table{border-radius:0;border-collapse:separate;border-spacing:0}
+.dp-app #content .process-map-table tbody .permit-timeline-name{padding:0 12px;border-bottom:1px solid #dce1e9}
+.dp-app #content .process-map-table tbody .permit-timeline-canvas{background:#f7f8fa;border-bottom:1px solid #dce1e9}
+.dp-app #content .process-map-table tbody tr[data-process-item]{cursor:pointer}
+.dp-app #content .process-map-table .permit-timeline-header-label{font-weight:700;font-size:11px;line-height:16.5px;margin-inline:auto}
+.dp-app #content .process-map-table .permit-timeline-week .permit-timeline-header-label{font-size:10px;line-height:15px}
+.dp-app #content .process-map-table .process-item-status.complete{background:#eaf5ee;border-color:#b8d7c4;color:#36734c}
+.dp-app #content .process-map-table .process-item-status.progress{background:#eaf0fa;border-color:#bacce7;color:#3b6093}
+.dp-app #content .process-map-table .process-item-status.hold{background:#fbf2df;border-color:#e5d3a6;color:#8b691d}
+.process-map-table .process-group-row .permit-timeline-period>span{background:#91a5c4}
+.process-map-table .process-group-row .permit-timeline-period.actual>span{background:#6277ad}
+.process-map-table .permit-timeline-today{display:none}
+.process-today-head{position:sticky;top:0;z-index:40;height:58px;margin-bottom:-58px;pointer-events:none}
+.process-today-head>span{position:absolute;top:4px;height:22px;box-sizing:border-box;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;padding:0 8px;border-radius:5px;border:1px solid #d99f35;background:#fff0cf;color:#795211;box-shadow:0 2px 8px #bf8a2426;font-size:10px;font-weight:900;line-height:15px;letter-spacing:-.02em}
+.process-today-head>i{position:absolute;top:25px;height:33px;width:2px;background:#d8a340;transform:translateX(-50%);box-shadow:0 0 5px #c18c2833}
+.process-today-line{position:absolute;top:58px;bottom:0;width:2px;background:#d8a340;box-shadow:0 0 5px #c18c2833;pointer-events:none;z-index:3;transform:translateX(-50%)}
+.process-map-table .process-unscheduled{background:repeating-linear-gradient(135deg,#d5595009 0px,#d5595009 6px,transparent 6px,transparent 12px)}
+.process-unscheduled-label{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:600;color:#aa6f68;pointer-events:none}
+.process-timeline-scroll::-webkit-scrollbar-track{border-radius:10px}
+.process-timeline-scroll::-webkit-scrollbar-thumb{border-radius:10px;border:1px solid transparent;background-clip:padding-box}
+.process-timeline-scroll::-webkit-scrollbar-thumb:hover{background:#8794aa;border:1px solid transparent;background-clip:padding-box}
+/* Match full-row surfaces, avoiding generic white table-cell overrides. */
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .permit-timeline-canvas{background:#f7f8fa}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .process-group-row :is(.permit-timeline-name,.permit-timeline-canvas){background:#e9edf4}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody tr:hover :is(.permit-timeline-name,.permit-timeline-canvas){background:#eef2f9}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .process-group-row:hover :is(.permit-timeline-name,.permit-timeline-canvas){background:#e1e7f1}
