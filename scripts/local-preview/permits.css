@@ -7,7 +7,7 @@
 [data-local-screen="permits"] .permit-workspace-views { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--lp-rule); border-radius:6px; background:#eef2f6; }
 [data-local-screen="permits"] .permit-workspace-views .btn { min-height:32px; padding:3px 12px; border:1px solid transparent; border-radius:4px; color:#41566c; background:transparent; }
 [data-local-screen="permits"] .permit-workspace-views .btn[aria-pressed="true"] { color:#12344e; border-color:#c5d4e1; background:white; font-weight:650; }
-[data-local-screen="permits"] .permit-workspace-list > .permit-status-filters { gap:3px 8px; padding:9px 12px; }
+[data-local-screen="permits"] .permit-workspace-list > .permit-status-filters { gap:3px 8px; padding:9px 0; border-bottom:0; }
 [data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn { border-color:transparent; background:transparent; color:#526478; }
 [data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn[aria-pressed="true"] { color:#164e85; background:#eaf2fb; }
 [data-local-screen="permits"] .permit-workspace-list .permit-core-table { min-width:1000px; }
@@ -102,3 +102,8 @@
 [data-local-screen="permits"] .permit-review-table .cell-value-trigger:focus-visible,
 #app-dialog [data-permit-detail-id] .cell-value-trigger:focus-visible,
 #app-dialog [data-permit-detail-id] .permit-detail-value-trigger:focus-visible {outline:2px solid #253985;outline-offset:2px}
+
+/* LOCAL-UI-266: one shared inset; no nested card margin under the list. */
+[data-local-screen="permits"] .permit-workspace-body:has(> .permit-workspace-list) > .permit-workspace-controls {padding-bottom:0}
+[data-local-screen="permits"] .permit-workspace-body > .permit-workspace-list {margin:0 !important;border:0}
+[data-local-screen="permits"] .permit-core-table th:first-child {width:18%}
