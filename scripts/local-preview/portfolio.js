@@ -90,7 +90,7 @@ function updateRows(A, table) {
       const cell=cells[labels.indexOf(label)],text=String(value||'');
       if(!cell)continue;
       if(!text.trim()){cell.textContent=text;continue;}
-      const tag=node('span','pf-name-tag pf-tag-'+portfolioTagTone(kind,text),text);
+      const tag=node('span','pf-name-tag pf-tag-'+portfolioTagTone(kind,text)+' pf-tag-'+kind,text);
       cell.replaceChildren(tag);
     }
     const dateCell = cells[labels.indexOf('다음 일정')];

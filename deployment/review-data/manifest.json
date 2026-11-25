@@ -3,7 +3,7 @@
   "revision": 24,
   "baselineSha256": "87f107978a5ae9b76dc9f698d456163b02982fdb95a43b12d0a647b18cf8534c",
   "workspaceSha256": "9f5e4459df655d6f3ccb1d4e27349966d9cc537841a8f63ab7d0165bb0bdb5c8",
-  "seedHash": "8177ea65d3195215b10c7d6e8e2c22287f15005dfcebbf18d1aec2660e053563",
+  "seedHash": "a1ef88d738ad4b8ad86de1355acb8aae6307e9ff7d6f44e724adfcfa7d0cd4ee",
   "files": {
     "workspace.json": {
       "sha256": "9f5e4459df655d6f3ccb1d4e27349966d9cc537841a8f63ab7d0165bb0bdb5c8",
@@ -14,8 +14,8 @@
       "bytes": 3354
     },
     "stakeholders.json": {
-      "sha256": "17097a77c4297b794d63b94f5ec38b272153cfa0935750ea1fb5b53ec37bb13a",
-      "bytes": 64881
+      "sha256": "119db10d3770838365c42224c00c4e67360db986ea0c0adf73c89a2d3a7e9bea",
+      "bytes": 65033
     },
     "session.json": {
       "sha256": "e05f1da02d6ece6f97d5083f1bf5fe119b17c851a5e215ae8b4de8b0478735e1",
