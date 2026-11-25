@@ -1101,3 +1101,12 @@
 .dp-app #content .overview-finance-list .overview-equity-amount{color:var(--studio-capital-equity)}
 
 .dp-app #content .overview-finance-list .overview-debt-amount{color:var(--studio-capital-debt)}
+
+/* LOCAL-UI-269: progress additions share the card title's right inset. */
+.dp-app #content details.panel>summary.studio-progress-heading {
+ position:relative;padding-inline-end:calc(var(--studio-panel-inset) + 140px);
+}
+.dp-app #content .studio-progress-heading>[data-action="report-progress-add"] {
+ position:absolute;inset-inline-end:var(--studio-panel-inset);top:50%;transform:translateY(-50%);
+ margin:0;white-space:nowrap;
+}

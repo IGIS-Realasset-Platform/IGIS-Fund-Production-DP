@@ -875,6 +875,17 @@ function decorateMarketPlot(chart){
 }
 
 function decorateCardActions(content){
+ // Keep the original action and disclosure; align every shared progress panel.
+ for(const section of content.querySelectorAll('[data-business-progress]')){
+  const panel=section.closest('details.panel');
+  const summary=panel?.querySelector(':scope > summary');
+  const add=panel?.querySelector('[data-action="report-progress-add"]');
+  if(summary&&add){
+   summary.classList.add('studio-progress-heading');
+   summary.append(add);
+  }
+ }
+
  const libraryTitle=content.querySelector('.document-list > .library-title');
  if(libraryTitle){
   const tools=libraryTitle.nextElementSibling?.querySelector(':scope > .table-toolbar-right');

@@ -10,6 +10,8 @@
 
 REVIEW-PREVIEW-04: 작업 저장소는 `IGIS-Realasset-Platform/IGIS-Fund-Production-DP`, 브랜치는 `codex/idm-ui-review`입니다. 에이전트는 최신 로컬 자료 포함·검증·커밋까지만 합니다. 사용자가 GitHub Desktop에서 작업 브랜치를 푸시하면 공유 검토본이 자동 빌드·배포됩니다. [배포 연결 및 검증](docs/review-publication.md).
 
+LOCAL-UI-269: 추진경과 추가 버튼을 표 제목줄 우측 끝으로 정렬. 기존 추가폼과 접기/펼치기 유지. [명세와 검수](docs/local-ui-269.md).
+
 LOCAL-UI-268: 인허가 상태 네임택과 상단 분류 색상 통일, 선택 테두리 및 값 클릭 수정 유지. [명세와 검수](docs/local-ui-268.md).
 
 LOCAL-UI-267: 인허가 신청/승인 일정별 계획·실제 비교, 날짜 간격과 열 경계 교정. 기존 값 클릭 수정 및 자료 보존. [명세와 검수](docs/local-ui-267.md).
