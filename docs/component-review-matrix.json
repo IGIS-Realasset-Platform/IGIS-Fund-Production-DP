@@ -816436,5 +816436,16 @@
   "automatic": "pass: local-process-map.cjs, local-process-map-style.cjs, local-process-map-ui.cjs",
   "browser": "1440x1000 월 경계 전구간 오차2px 미만, 좌우100px, 헤더58px·월주간격0, 기존 편집/취소/격리CRUD 통과; 서버쓰기0",
   "serverSave": "미검수"
+},
+"localUi277":{
+  "components": [
+    "상위 공정관리/기본 전체 공정/명시적 탭/사업전환",
+    "공정현황·공정맵 동일폭/외곽선/간격/제목",
+    "전체보기/수정창 Escape 복귀"
+  ],
+  "implementation": "implemented",
+  "automatic": "pass: local-process-group.cjs, local-process-map.cjs, local-process-map-style.cjs",
+  "browser": "1440x1000 양끝310/1340·간격6·헤더58·바깥7px/1px선, 메뉴명·첫탭·명시적 목적지·새로고침·사업선택 유지, 전체19항목·수정취소 통과. 서버쓰기0",
+  "serverSave": "미검수: 로직 변경 없음"
 }
 }

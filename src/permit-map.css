@@ -137,3 +137,8 @@
 .dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-unit{position:relative;top:0;left:auto;flex-shrink:0;box-sizing:border-box;height:30px;padding:6px 2px;border-bottom:1px solid #dce1e9;overflow:hidden}
 .dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-week{height:28px;padding:4px 1px;border-right:1px solid #dfe6ee;text-align:center}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead tr:nth-child(2) .process-axis-strip .permit-timeline-unit{top:0}
+
+/* LOCAL-UI-277: existing wide cards enclosed like the financing stage group. */
+.dp-app #content .construction-stage-group{position:relative;display:grid;gap:6px;min-width:0;padding:0;margin-block-end:var(--studio-card-gap);border:0}
+.dp-app #content .construction-stage-group::before{content:"";position:absolute;inset:-7px;border:1px solid #dce0e8;border-radius:calc(var(--studio-card-radius) + 7px);pointer-events:none}
+.dp-app #content .construction-stage-group>.panel{min-width:0;width:100%;margin:0}

@@ -321,7 +321,7 @@ function decorateAccountPreview(){
  profile.hidden=false;
 }
 
-const projectMenus={overview:'프로젝트 개요',cost:'원가 관리',finance:'파이낸싱',permit:'인허가·사업관리',document:'계약·문서',report:'국토부 보고서'};
+const projectMenus={overview:'프로젝트 개요',cost:'원가 관리',finance:'파이낸싱',permit:'공정관리',document:'계약·문서',report:'국토부 보고서'};
 const projectViews=Object.keys(projectMenus);
 
 function organizeNavigation(nav,topbarSelect){

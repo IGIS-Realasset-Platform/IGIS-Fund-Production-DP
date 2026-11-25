@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}),page=await browser.newPage({viewport:{width:1440,height:1000}}),writes=[];try{
+await page.route('**/*',r=>{if(!['GET','HEAD'].includes(r.request().method())){writes.push(r.request().url());return r.abort()}return r.continue()});
+await page.goto('http://127.0.0.1:4178/?screen=permits');await page.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);
+await page.evaluate(()=>App.go('permit'));assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'construction');
+assert.equal(await page.locator('.subtabs button').first().getAttribute('data-tab'),'construction');
+const geometry=await page.evaluate(()=>{const group=document.querySelector('.construction-stage-group'),panels=[...group.children],r=panels.map(e=>{const b=e.getBoundingClientRect();return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,header:e.querySelector('.panel-header').offsetHeight}});return{r,gap:getComputedStyle(group).gap,border:getComputedStyle(group,'::before').borderWidth,inset:getComputedStyle(group,'::before').top,owner:document.getElementById('content').parentElement.getBoundingClientRect().left}});
+assert.equal(geometry.gap,'6px');assert.equal(geometry.border,'1px');assert.equal(geometry.inset,'-7px');assert.equal(geometry.r.length,2);assert.equal(geometry.r[0].left,geometry.r[1].left);assert.equal(geometry.r[0].right,geometry.r[1].right);assert.equal(geometry.r[0].left-geometry.owner,100);assert.equal(geometry.r[1].top-geometry.r[0].bottom,6);assert.deepEqual(geometry.r.map(x=>x.header),[58,58]);
+await page.locator('[data-action="process-map-all"]').click();assert.equal(await page.locator('[data-process-item]').count(),19);
+await page.locator('[data-process-item] .process-item-title').first().click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.locator('[data-process-item]').count(),19);
+await page.evaluate(()=>App.go('permit','land'));assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'land');
+await page.evaluate(()=>App.go('permit','permits'));assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'permits');
+await page.reload();await page.waitForFunction(()=>typeof App!=='undefined'&&App.processMap&&App.ui.tabs.permit==='permits');
+await page.evaluate(()=>App.go('permit'));
+assert.equal(await page.locator('#sidebar [data-view="permit"]').first().innerText(),'공정관리');
+assert.equal(await page.locator('.subtabs button').first().innerText(),'전체 공정');
+const projectIds=await page.evaluate(()=>App.state.projects.filter(p=>!p.deletedAt&&p.active!==false).map(p=>p.id));
+await page.selectOption('#project-select',projectIds[1]);assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'construction');
+await page.selectOption('#project-select',projectIds[0]);assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'construction');
+await page.locator('.construction-stage-group').screenshot({path:'/private/tmp/process277-final.png'});assert.deepEqual(writes,[]);console.log(JSON.stringify({pass:true,geometry,writes}));
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
