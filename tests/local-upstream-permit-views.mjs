@@ -14,6 +14,17 @@ test('새 조치계획 보기는 실제 의견·계획·추적값을 읽으며 �
  assert.match(html,/<section class="panel permit-workspace"/);assert.match(html,/class="panel-body permit-workspace-body"/);
  assert.match(html,/data-permit-review-table/);assert.match(html,/data-inline-command="edit"/);assert.equal(JSON.stringify(A.state),before);
 });
+test('검토의견·조치 본표와 펼침 정보는 값 편집이며 전체 수정·추가·필터 유지',()=>{
+ const {A,p}=fixture(),before=JSON.stringify(A.state),html=A.permitViews.reviewActions(p);
+ assert.equal((html.match(/cell-value-trigger/g)||[]).length,14);
+ assert.doesNotMatch(html,/>수정<\/button>/);
+ assert.match(html,/검토의견·조치 수정/);assert.match(html,/data-action="permit-detail-results-edit"/);
+ assert.match(html,/data-action="permit-review-add"/);assert.equal((html.match(/data-permit-review-filter=/g)||[]).length,7);
+ assert.match(html,/의견 정보/);assert.match(html,/조치 정보/);
+ A.canEditProject=()=>false;A.legal.permitCanEdit=()=>false;
+ assert.doesNotMatch(A.permitViews.reviewActions(p),/cell-value-trigger|data-action="permit-detail-results-edit"/);
+ assert.equal(JSON.stringify(A.state),before);
+});
 test('인허가 값 클릭 수정과 분양·부지의 명시 수정 및 기존 값 보존',()=>{
  const {A,p}=fixture(),before=JSON.stringify(A.state);A.ui.permitLayout='list';
  const permits=A.permitViews.permits(p);
