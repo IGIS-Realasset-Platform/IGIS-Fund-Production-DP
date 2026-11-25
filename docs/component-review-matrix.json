@@ -816275,5 +816275,104 @@
       "상세·회차·결과 진입/취소/복귀"
     ],
     "status": "LOCAL-UI-273: IOTA 코드 치수/흰색테마 적용. 격리1440px 화면 7검사(900/1100px 높이·고정열/헤더·실제 날짜좌표·그래프 상세/회차/조치 연결·휠 경계) 통과, 서버쓰기0/원자료보존. 기존 인허가10검사 통과. 실제 로컬자료 화면 확인. Node24 revision26 캡처/40파일 공유패키지 검증. 푸시 없음."
-  }
+  },
+  "localUi274":{
+  "requirement": "LOCAL-UI-274: 공정현황 아래 인허가·설계·시공 공정맵. 그래프 모든 내용은 하단 표의 등록·수정·삭제 및 기존 원장 입력과 같은 기록으로 연결한다.",
+  "spec": "docs/local-ui-274.md",
+  "components": [
+    "process-map",
+    "group-toggle",
+    "expand-all",
+    "year-week-axis",
+    "source-detail",
+    "process-schedule-table",
+    "process-schedule-add",
+    "process-schedule-edit",
+    "process-schedule-delete",
+    "process-schedule-editor",
+    "cancel-escape-error",
+    "project-permission-boundary",
+    "wide-layout"
+  ],
+  "rows": [
+    {
+      "id": "LOCAL-UI-274-01",
+      "label": "공정맵/3분류/시간축",
+      "purpose": "계획/실제·연도/누적주차·미입력과 전체 항목 날짜 대조",
+      "contentReviewed": "최신 사용자 요구와 확인된 원장 연결 범위 등록",
+      "implementation": "implemented",
+      "automatic": "tests/local-process-map.cjs + tests/local-process-map-ui.cjs",
+      "browser": "범위별 검사: 1440px 접기/표 편집·추가·삭제와 그래프 일치 확인",
+      "localSaveAndReload": "로컬 승인 샘플 revision28 저장/캡처 확인; 폼 저장은 브라우저 메모리 격리검사",
+      "basis": "최신 사용자 지시: 그래프 모든 내용은 아래 테이블 등록수정과 연동"
+    },
+    {
+      "id": "LOCAL-UI-274-02",
+      "label": "설계/시공 일정표·열",
+      "purpose": "processScheduleItems의 ID·그룹·이름·계획/실제 시작종료·상태·상세 공유",
+      "contentReviewed": "최신 사용자 요구와 확인된 원장 연결 범위 등록",
+      "implementation": "implemented",
+      "automatic": "tests/local-process-map.cjs + tests/local-process-map-ui.cjs",
+      "browser": "범위별 검사: 1440px 접기/표 편집·추가·삭제와 그래프 일치 확인",
+      "localSaveAndReload": "로컬 승인 샘플 revision28 저장/캡처 확인; 폼 저장은 브라우저 메모리 격리검사",
+      "basis": "최신 사용자 지시: 그래프 모든 내용은 아래 테이블 등록수정과 연동"
+    },
+    {
+      "id": "LOCAL-UI-274-03",
+      "label": "추가/수정/삭제 버튼·폼",
+      "purpose": "표 CRUD→그래프 반영 및 그래프 선택→동일ID 수정·저장·재진입",
+      "contentReviewed": "최신 사용자 요구와 확인된 원장 연결 범위 등록",
+      "implementation": "implemented",
+      "automatic": "tests/local-process-map.cjs + tests/local-process-map-ui.cjs",
+      "browser": "범위별 검사: 1440px 접기/표 편집·추가·삭제와 그래프 일치 확인",
+      "localSaveAndReload": "로컬 승인 샘플 revision28 저장/캡처 확인; 폼 저장은 브라우저 메모리 격리검사",
+      "basis": "최신 사용자 지시: 그래프 모든 내용은 아래 테이블 등록수정과 연동"
+    },
+    {
+      "id": "LOCAL-UI-274-04",
+      "label": "취소/X/Escape·오류",
+      "purpose": "빈등록·취소·실패의 일부쓰기 금지와 원자료·감사·입력 보존",
+      "contentReviewed": "최신 사용자 요구와 확인된 원장 연결 범위 등록",
+      "implementation": "implemented",
+      "automatic": "tests/local-process-map.cjs + tests/local-process-map-ui.cjs",
+      "browser": "범위별 검사: Escape 취소 확인; X/네트워크 오류 재검수 안함",
+      "localSaveAndReload": "로컬 승인 샘플 revision28 저장/캡처 확인; 폼 저장은 브라우저 메모리 격리검사",
+      "basis": "최신 사용자 지시: 그래프 모든 내용은 아래 테이블 등록수정과 연동"
+    },
+    {
+      "id": "LOCAL-UI-274-05",
+      "label": "대상/사업/권한",
+      "purpose": "수정대상 소실시 신규생성 금지·사업격리·조회권한 수정차단",
+      "contentReviewed": "최신 사용자 요구와 확인된 원장 연결 범위 등록",
+      "implementation": "implemented",
+      "automatic": "tests/local-process-map.cjs + tests/local-process-map-ui.cjs",
+      "browser": "범위별 검사: 프로젝트/권한/소실/충돌은 VM 검사; 계정 화면 미검수",
+      "localSaveAndReload": "로컬 승인 샘플 revision28 저장/캡처 확인; 폼 저장은 브라우저 메모리 격리검사",
+      "basis": "최신 사용자 지시: 그래프 모든 내용은 아래 테이블 등록수정과 연동"
+    },
+    {
+      "id": "LOCAL-UI-274-06",
+      "label": "기존 원장 소비자",
+      "purpose": "인허가 표/상세·착공준공 표/수정 연결 및 계약기간/신규일정 구별",
+      "contentReviewed": "최신 사용자 요구와 확인된 원장 연결 범위 등록",
+      "implementation": "implemented",
+      "automatic": "tests/local-process-map.cjs + tests/local-process-map-ui.cjs",
+      "browser": "범위별 검사: 기존 인허가 타임라인7검사; 착공준공 전체폼 재검수 안함",
+      "localSaveAndReload": "로컬 승인 샘플 revision28 저장/캡처 확인; 폼 저장은 브라우저 메모리 격리검사",
+      "basis": "최신 사용자 지시: 그래프 모든 내용은 아래 테이블 등록수정과 연동"
+    },
+    {
+      "id": "LOCAL-UI-274-07",
+      "label": "폭/높이/접기/스크롤/키보드",
+      "purpose": "고정열·헤더·전체보기·끝행/버튼·편집 후 문맥 유지",
+      "contentReviewed": "최신 사용자 요구와 확인된 원장 연결 범위 등록",
+      "implementation": "implemented",
+      "automatic": "tests/local-process-map.cjs + tests/local-process-map-ui.cjs",
+      "browser": "범위별 검사: 1440px 접기/표 편집·추가·삭제와 그래프 일치 확인",
+      "localSaveAndReload": "로컬 승인 샘플 revision28 저장/캡처 확인; 폼 저장은 브라우저 메모리 격리검사",
+      "basis": "최신 사용자 지시: 그래프 모든 내용은 아래 테이블 등록수정과 연동"
+    }
+  ],
+  "status": "구현 완료. VM 자료/기간/권한 검사, 1440px 격리 브라우저 표 CRUD→그래프·취소/접기·서버쓰기0, 기존 인허가 타임라인7검사 통과. Node24 revision28 캡처·공유40파일 검증. 실제 저장 API를 이용한 폼 저장/재접속은 미검수."
+}
 }
