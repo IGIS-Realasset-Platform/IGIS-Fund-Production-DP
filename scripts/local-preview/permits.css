@@ -149,3 +149,6 @@
 [data-local-screen="permits"] .permit-core-table th:nth-child(2) {width:128px}
 [data-local-screen="permits"] .permit-core-table th:nth-child(3) {width:96px}
 [data-local-screen="permits"] .permit-core-table .permit-name-button {height:auto;max-height:none;overflow:visible}
+
+/* LOCAL-UI-271: filters must not be clipped by the nested panel corners. */
+.dp-app #content[data-local-screen="permits"] .permit-workspace-body > .permit-workspace-list {border-radius:0}
