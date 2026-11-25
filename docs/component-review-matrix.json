@@ -816447,5 +816447,16 @@
   "automatic": "pass: local-process-group.cjs, local-process-map.cjs, local-process-map-style.cjs",
   "browser": "1440x1000 양끝310/1340·간격6·헤더58·바깥7px/1px선, 메뉴명·첫탭·명시적 목적지·새로고침·사업선택 유지, 전체19항목·수정취소 통과. 서버쓰기0",
   "serverSave": "미검수: 로직 변경 없음"
+},
+"localUi278":{
+  "components": [
+    "세분야 자동집계/기준일/결측·제외·요약행",
+    "건수·다음일정→맵강조/해제/사업문맥",
+    "책임자입력 안내/기록일/수정/취소/이력"
+  ],
+  "implementation": "implemented",
+  "automatic": "pass: local-process-summary.cjs, local-process-map.cjs, local-process-group.cjs, local-process-summary-ui.cjs",
+  "browser": "1440px: 키보드 건수 클릭·맵 강조/해제·다음일정·편집취소·수동공정률 보존·메모리 원장변경 재집계·사업격리 통과. 서버쓰기0",
+  "serverSave": "미검수"
 }
 }

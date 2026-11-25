@@ -1,0 +1,29 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const A={on(){},today:'2026-11-25',ui:{},permitMap:{mapProjection:p=>({rows:(p.permits||[]).map(r=>({id:r.id,name:r.name,stage:r.stage,record:r,events:[],periods:[]}))})}};
+vm.runInNewContext(fs.readFileSync('src/process-map.js','utf8'),{App:A,document:{},window:{},Date,Intl,Set,Map,console});
+assert.equal(typeof A.processMap.summary,'function','automatic summary must exist');
+const p={id:'one',construction:{plannedStart:'2020-01-01',plannedCompletion:'2020-12-31',plannedProgress:25,actualProgress:12},permits:[
+{id:'p1',stage:'완료',approval:'2026-11-01'},
+{id:'p2',stage:'조건부 승인',approval:'2026-11-01',expected:'2026-11-20'},
+{id:'p3',stage:'미신청',expected:'2026-11-25',plannedApplication:'2026-11-25'},
+{id:'p4',stage:'해당 없음',expected:'2020-01-01'},
+{id:'p5',stage:'',expected:'2020-01-01'},
+{id:'p6',stage:'진행',expected:'invalid'},
+{id:'p7',stage:'완료',approval:'2026-12-01'},
+{id:'p8',stage:'미신청',expected:'2020-01-01',active:false}
+],processScheduleItems:[
+{id:'d1',group:'design',status:'완료'},
+{id:'d2',group:'design',status:'진행 중',plannedEnd:'2026-11-24'},
+{id:'d3',group:'design',status:'예정',plannedStart:'2026-12-01',plannedEnd:'2026-12-20'},
+{id:'d4',group:'design',status:'예정'},
+{id:'d5',group:'design',status:'완료',deletedAt:'x'},
+{id:'c1',group:'construction',status:'진행 중',actualEnd:'2026-11-24'},
+{id:'c2',group:'construction',status:'진행 중',plannedEnd:'2026-11-25'}]};
+const before=JSON.stringify(p),s=A.processMap.summary(p,'2026-11-25'),[permit,design,work]=s.groups;
+assert.equal(permit.total,6);assert.equal(permit.complete.length,1);assert.equal(permit.delayed.length,1);assert.equal(permit.unknown.length,3);assert.equal(permit.next.id,'p3');assert.equal(permit.next.date,'2026-11-25');
+assert.equal(design.total,4);assert.equal(design.complete.length,1);assert.equal(design.delayed.length,1);assert.equal(design.unknown.length,1);assert.equal(design.next.id,'d3');
+assert.equal(work.total,2,'construction summary must not double count');assert.equal(work.complete.length,1);assert.equal(work.delayed.length,0);
+assert.equal(JSON.stringify(p),before);p.processScheduleItems[1].status='완료';assert.equal(A.processMap.summary(p,'2026-11-25').groups[1].delayed.length,0);assert.equal(p.construction.actualProgress,12);
+assert.equal(A.processMap.summary({id:'empty'},'2026-11-25').groups.reduce((n,g)=>n+g.total,0),0);
+assert.equal(A.processMap.summary(p,'2026-11-26').groups[2].delayed.length,1,'today boundary');
+console.log('PASS summary: dates/status/missing/excluded/deleted/parent dedup/today/update/manual unchanged');
