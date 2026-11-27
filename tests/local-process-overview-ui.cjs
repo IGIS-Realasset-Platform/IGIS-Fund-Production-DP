@@ -6,10 +6,15 @@ await page.goto('http://127.0.0.1:4178/?screen=permits');await page.waitForFunct
 assert.equal(await page.locator('.process-summary-table tbody tr').count(),3);
 assert.equal(await page.locator('.construction-overview-grid').count(),1);
 assert.equal(await page.locator('.construction-manual-progress h3').count(),0);
-assert.deepEqual(await page.locator('.construction-progress-values .construction-progress-label').allInnerTexts(), ['실제\n공정률','계획\n공정률','계획 대비']);
+assert.deepEqual(await page.locator('.construction-progress-values .construction-progress-label').allInnerTexts(), ['실제\n공정률','계획\n공정률','계획\n대비']);
 assert.equal(await page.locator('.process-summary-table thead th').count(),4);
 assert.equal(await page.locator('.process-summary-table').innerText().then(t=>t.includes('0건')),false);
 assert.equal(await page.locator('.construction-progress-values > *').count(),3);
+const gaps = await page.locator('.construction-progress-values').evaluate(row => {
+ const bounds = [...row.children].map(metric => metric.getBoundingClientRect());
+ return [bounds[0].left - row.getBoundingClientRect().left, bounds[1].left - bounds[0].right, bounds[2].left - bounds[1].right];
+});
+assert.deepEqual(gaps, [0, 80, 80]);
 const metricLayout = await page.locator('.construction-progress-values > div').evaluateAll(rows => rows.map(row => {
  const [label, number] = row.children;
  const labelBox = label.getBoundingClientRect();
@@ -26,7 +31,33 @@ assert.match(await page.locator('.process-summary-heading').innerText(),/\d{4}\.
 assert.equal(await page.locator('.process-summary-next span').count()>0,true);
 const layout=await page.locator('.construction-overview-grid').evaluate(el=>{const box=el.getBoundingClientRect(),left=el.firstElementChild.getBoundingClientRect(),right=el.lastElementChild.getBoundingClientRect(),panel=el.closest('.panel').getBoundingClientRect(),number=el.querySelector('.construction-progress-actual [data-construction-field]');return {left:left.x,right:right.x,topDelta:Math.abs(left.y-right.y),height:panel.height,font:getComputedStyle(number).fontSize,width:box.width}});
 await page.locator('.construction-stage-group').screenshot({path:'/private/tmp/process282-initial.png'});console.log('layout',layout);assert.equal(layout.topDelta,0);assert.ok(layout.right>layout.left);assert.ok(layout.height<=280,'compact overview height');assert.equal(layout.font,'32px');
-await page.locator('.construction-manual-progress').screenshot({path:'/private/tmp/igis-progress-287.png'});
+await page.locator('.construction-manual-progress').screenshot({path:'/private/tmp/igis-progress-288.png'});
+const dateWeights = await page.locator('.construction-progress-date').evaluate(row =>
+ Array.from(row.querySelectorAll(':scope > span:first-child, button'), elem => getComputedStyle(elem).fontWeight));
+assert.deepEqual(dateWeights, ['700', '700']);
+
+for (const field of ['construction.actualProgress','construction.plannedProgress','project.progressAsOf']) {
+ const button = page.locator(`[data-construction-field="${field}"] button`);
+ const initialBox = await button.boundingBox();
+ await button.hover();
+ await page.waitForFunction(field => {
+  const hovered = document.querySelector(`[data-construction-field="${field}"] button:hover`);
+  return hovered && getComputedStyle(hovered).backgroundColor !== 'rgba(0, 0, 0, 0)';
+ }, field);
+ assert.deepEqual(await button.boundingBox(), initialBox);
+ assert.equal(await button.evaluate(el => {
+  const text = document.createRange();
+  text.selectNodeContents(el);
+  const glyphs = text.getBoundingClientRect();
+  const box = el.getBoundingClientRect();
+  return box.top <= glyphs.top && box.bottom >= glyphs.bottom
+   && box.left < glyphs.left && box.right > glyphs.right;
+ }), true, `${field} hover background contains text`);
+}
+await page.locator('[data-construction-field="construction.plannedProgress"] button').hover();
+await page.waitForFunction(() =>
+ getComputedStyle(document.querySelector('.construction-progress-planned button')).backgroundColor === 'rgb(232, 237, 246)');
+await page.locator('.construction-manual-progress').screenshot({path:'/private/tmp/igis-progress-288-hover.png'});
 assert.equal(await page.locator('.construction-progress-notice').innerText(),'실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.');
 assert.equal(await page.locator('.construction-progress-date').evaluate(el=>getComputedStyle(el).fontSize),'14px');
 await page.locator('[data-action="construction-detail"]').first().click();await page.locator('#app-dialog[open]').waitFor();assert.match(await page.locator('#app-dialog').innerText(),/공정 이력/);await page.keyboard.press('Escape');
@@ -37,7 +68,7 @@ await page.locator('[data-action="process-summary-clear"]').click();assert.equal
 await page.locator('.process-summary-next').first().click();assert.equal(await page.locator('.process-summary-match').count(),1);await page.locator('.process-summary-match .process-item-title').click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.locator('.process-summary-match').count(),1);
 await page.locator('[data-action="progress-record-add"]').first().click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>JSON.stringify(App.current())),before);
 // Isolated progress values: zero, missing, advance and delay are distinct; 100% stays beside plan.
-const progressCases=await page.evaluate(()=>{const p=App.current(),original=App.clone(p),results=[];for(const [planned,actual] of [[95,100],[25,12],[null,null],[30,30.4],[0,0],[100,null],[0,100],[100,0]]){p.construction.plannedProgress=planned;p.construction.actualProgress=actual;p.progressHistory=[];App.render();const actualBox=document.querySelector('.construction-progress-actual').getBoundingClientRect(),planBox=document.querySelector('.construction-progress-planned').getBoundingClientRect(),gap=document.querySelector('.construction-progress-gap');const deltaBox=gap.getBoundingClientRect(),boundary=document.querySelector('.construction-manual-progress').getBoundingClientRect();results.push({fits:deltaBox.right<=boundary.right && actualBox.right<=planBox.left && planBox.right<=deltaBox.left,text:gap.textContent,cls:gap.className,sameLine:Math.abs(actualBox.bottom-planBox.bottom)<4});}Object.assign(p,original);App.render();return results});
+const progressCases=await page.evaluate(()=>{const p=App.current(),original=App.clone(p),results=[];for(const [planned,actual] of [[95,100],[25,12],[null,null],[30,30.4],[0,0],[100,null],[0,100],[100,0]]){p.construction.plannedProgress=planned;p.construction.actualProgress=actual;p.progressHistory=[];App.render();const actualBox=document.querySelector('.construction-progress-actual').getBoundingClientRect(),planBox=document.querySelector('.construction-progress-planned').getBoundingClientRect(),gap=document.querySelector('.construction-progress-gap');const deltaBox=gap.getBoundingClientRect(),boundary=document.querySelector('.construction-manual-progress').getBoundingClientRect();results.push({fits:deltaBox.right<=boundary.right - 28 && actualBox.right<=planBox.left && planBox.right<=deltaBox.left,text:gap.textContent,cls:gap.className,sameLine:Math.abs(actualBox.bottom-planBox.bottom)<4});}Object.assign(p,original);App.render();return results});
 assert.match(progressCases[0].text,/^\+5%p$/);assert.ok(progressCases[0].cls.includes('ahead'));assert.ok(progressCases[0].sameLine,'large progress values remain on one line');assert.match(progressCases[1].text,/^-13%p$/);assert.ok(progressCases[1].cls.includes('behind'));assert.equal(progressCases[2].text,'미확인');assert.deepEqual(progressCases.slice(3).map(entry=>entry.text),['+0.4%p','0%p','미확인','+100%p','-100%p']);assert.ok(progressCases.every(row=>row.fits && row.sameLine),'all three indicators fit on one row');
 // Isolated in-memory fixture: source edits recompute counts, not manual progress.
 const changes=await page.evaluate(()=>{const p=App.current(),row=p.processScheduleItems.find(r=>r.group==='design'&&r.status!=='완료'),manual=JSON.stringify(p.construction),first=App.processMap.summary(p).groups[1].complete.length;row.status='완료';App.render();return{before:first,after:App.processMap.summary(p).groups[1].complete.length,manual:manual===JSON.stringify(p.construction)}});assert.equal(changes.after,changes.before+1);assert.equal(changes.manual,true);

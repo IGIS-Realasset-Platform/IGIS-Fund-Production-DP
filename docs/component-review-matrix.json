@@ -816479,5 +816479,6 @@
 "LOCAL-UI-284":{"component":"공정맵 연월·주차 헤더","implementation":"공정맵의 위치보정·강제숨김 제거","browser":"0/20/150/550/0px 스크롤 칸내 위치·visibility·transform 검사 통과","preserved":"원장·월경계·오늘표시·다른 인허가맵"},
 "LOCAL-UI-285":{"component":"공정 현황/공정맵 제목","implementation":"18px/650/1.35 통일","browser":"58px·18px·24.3px·상단16.34375px 일치","preserved":"데이터·버튼·범례·스크롤"},
 "LOCAL-UI-286":{"component":"공정 현황 수동 기록 지표·기록일·설명","implementation":"실제·계획·계획 대비 세 지표","browser":"Chrome 1440px 한 줄 배치, 지표 차이 8가지, 기록일·설명·편집 취소·이력 진입 통과","serverSave":"미실행","preserved":"공정 현황 높이 279px, 원자료와 저장 기능"},
-"LOCAL-UI-287":{"component":"공정 현황의 실제·계획·계획 대비 수치","implementation":"라벨 오른쪽 32px 숫자","browser":"라벨과의 위치·동일 크기·최소폭1030px에서 한 줄·긴 값·수정 취소 확인","serverSave":"미실행","preserved":"공정 현황 높이 279px, 숫자 계산·기록일·공정맵"}
+"LOCAL-UI-287":{"component":"공정 현황의 실제·계획·계획 대비 수치","implementation":"라벨 오른쪽 32px 숫자","browser":"라벨과의 위치·동일 크기·최소폭1030px에서 한 줄·긴 값·수정 취소 확인","serverSave":"미실행","preserved":"공정 현황 높이 279px, 숫자 계산·기록일·공정맵"},
+"LOCAL-UI-288":{"component":"공정률 지표 간격·기록일·편집 버튼","implementation":"80px 왼쪽 정렬·계획 대비 두 줄·기록일 700·버튼 높이 자동","browser":"카드 최소폭에서 80px 실측, 기록일·두 수치의 마우스 강조 배경 및 위치 확인, 기존 편집 취소 통과","serverSave":"미실행","preserved":"공정 현황 높이 279px, 지표 값·기록일·공정맵"}
 }

@@ -261,7 +261,7 @@
     <div class="construction-progress-values">
       <div class="construction-progress-actual"><span class="construction-progress-label">실제<br>공정률</span>${percent('actualProgress')}</div>
       <div class="construction-progress-planned"><span class="construction-progress-label">계획<br>공정률</span>${percent('plannedProgress')}</div>
-      <div><span class="construction-progress-label">계획 대비</span><span class="construction-progress-gap ${gap>0?'ahead':gap<0?'behind':''}">${E(gapText)}</span></div>
+      <div><span class="construction-progress-label">계획<br>대비</span><span class="construction-progress-gap ${gap>0?'ahead':gap<0?'behind':''}">${E(gapText)}</span></div>
     </div>
     <div class="construction-progress-date"><span>기록일</span>${value('project','progressAsOf',current.date||'','date')}</div>
     <p class="construction-progress-notice">실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.</p>
