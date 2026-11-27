@@ -172,7 +172,7 @@ const mainActual=page.locator('#content [data-construction-field="construction.a
 assert.equal(await mainPlan.innerText(),'75%');
 assert.equal(await progressNotice.innerText(),originalNotice);
 assert.equal(await mainActual.innerText(),'미입력');
-assert.match(await page.locator('.construction-progress-date').innerText(),/계산일.*2024\.03\.02/s);
+assert.match(await page.locator('.construction-progress-date').innerText(),/기록일.*2024\.03\.02/s);
 assert.equal(await page.locator('.construction-progress-gap').innerText(),'미확인');
 assert.equal(await page.evaluate(()=>App.current().progressHistory.length),0);
 await mainPlan.locator('button').click();
