@@ -4,7 +4,7 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
 await page.route('**/*',r=>{if(!['GET','HEAD'].includes(r.request().method())){writes.push(r.request().url());return r.abort()}return r.continue()});page.on('pageerror',e=>errors.push(e.message));
 await page.goto('http://127.0.0.1:4178/?screen=permits');await page.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);await page.evaluate(()=>App.go('permit'));
 assert.equal(await page.locator('.process-summary-table tbody tr').count(),3);
-assert.match(await page.locator('.construction-progress-notice').innerText(),/담당자 판단으로 기록/);
+assert.match(await page.locator('.construction-progress-notice').innerText(),/실무책임자의 판단에 따라 직접 기록/);
 assert.match(await page.locator('.process-summary-heading').innerText(),/\d{4}\.\d{2}\.\d{2} 기준/);
 assert.equal(await page.locator('.process-summary-next span').count()>0,true);
 const before=await page.evaluate(()=>JSON.stringify(App.current()));

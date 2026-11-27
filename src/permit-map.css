@@ -146,21 +146,20 @@
 /* LOCAL-UI-282: manual progress and schedule attention share a compact overview. */
 .dp-app #content .construction-overview-grid{display:grid;grid-template-columns:minmax(0,28fr) minmax(0,72fr);gap:28px;align-items:stretch}
 .dp-app #content .construction-manual-progress{min-width:0;margin:0;padding:0 28px 0 0;border:0;border-right:1px solid #e3e6ed;display:flex;flex-direction:column;align-items:flex-start}
-.dp-app #content :is(.process-summary-heading,.construction-manual-progress) h3{margin:0;font-size:16px;line-height:22px;font-weight:700;color:#1d1d1f}
-.dp-app #content .construction-progress-values{display:flex;align-items:baseline;gap:26px;margin-top:18px;flex-wrap:wrap}
-.dp-app #content :is(.construction-progress-actual,.construction-progress-planned){display:flex;align-items:baseline;gap:8px;white-space:nowrap}
-.dp-app #content .construction-progress-label{font-size:13px;font-weight:400;color:#6b7380}
+.dp-app #content .process-summary-heading h3{margin:0;font-size:16px;line-height:22px;font-weight:700;color:#1d1d1f}
+.dp-app #content .construction-progress-values{display:flex;width:100%;justify-content:space-between;gap:6px}
+.dp-app #content .construction-progress-values>div{display:grid;grid-template-rows:34px 39px;align-items:baseline;white-space:nowrap}
+.dp-app #content .construction-progress-label{align-self:end;font-size:13px;line-height:17px;font-weight:500;color:#6b7380}
+.dp-app #content .construction-progress-values>div>:last-child{align-self:center}
 .dp-app #content .construction-progress-actual [data-construction-field]{font-size:32px;line-height:1.2;font-weight:800;color:#1d1d1f}
 .dp-app #content .construction-progress-planned [data-construction-field]{font-size:22px;line-height:1.2;font-weight:600;color:#717b8b}
 .dp-app #content .construction-progress-values .permit-detail-value-trigger{font:inherit;color:inherit;letter-spacing:0}
-.dp-app #content .construction-progress-gap{margin:10px 0 16px;font-size:13px;line-height:20px;color:#677181;font-weight:500}
+.dp-app #content .construction-progress-gap{font-size:20px;line-height:1.2;color:#677181;font-weight:600}
 .dp-app #content .construction-progress-gap.ahead{color:#006be6;font-weight:700}
 .dp-app #content .construction-progress-gap.behind{color:#e32436;font-weight:700}
-.dp-app #content .construction-progress-date{display:flex;align-items:baseline;gap:10px;font-size:12px;line-height:20px;color:#6b7380}
-.dp-app #content .construction-progress-notice{position:relative;display:inline-block;margin:3px 0 0;font-size:12px;line-height:20px;color:#77808e;cursor:help}
-.construction-progress-help{position:absolute;bottom:calc(100% + 9px);left:0;width:260px;padding:12px 14px;border:3px solid #293982;border-radius:14px;background:#fff;color:#1d1d1f;font-size:13px;line-height:1.5;box-shadow:0 6px 18px #1d244015;z-index:20;visibility:hidden;opacity:0;transition:opacity .15s;pointer-events:none}
-.construction-progress-help::after{content:"";position:absolute;left:25px;bottom:-7px;width:10px;height:10px;background:#fff;border-right:3px solid #293982;border-bottom:3px solid #293982;transform:rotate(45deg)}
-.construction-progress-notice:is(:hover,:focus-visible) .construction-progress-help{visibility:visible;opacity:1}
+.dp-app #content .construction-progress-date{display:flex;align-items:baseline;gap:10px;margin-top:14px;font-size:14px;line-height:20px;color:#6b7380}
+.dp-app #content .construction-progress-date .permit-detail-value-trigger{font:inherit}
+.dp-app #content .construction-progress-notice{margin:4px 0 0;font-size:12px;line-height:20px;color:#677181;word-break:keep-all}
 .dp-app #content .process-summary{min-width:0}
 .dp-app #content .process-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 8px}
 .dp-app #content .process-summary-heading>span{font-size:12px;color:#77808e}
