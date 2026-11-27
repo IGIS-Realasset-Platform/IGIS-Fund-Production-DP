@@ -32,6 +32,7 @@ try{
  assert.equal(await panel.locator('.panel-title').textContent(),'주요 사업 일정');
  const overviewTable=panel.locator('.dp-schedule-table');
  const scheduleToggle=panel.locator('[data-action=milestones-all]');
+ const scheduleDetails=panel.locator('#overview-schedule-details');
  const assertScheduleOpen=async open=>{
   assert.equal(await scheduleToggle.textContent(),open?'일정 접기':'일정 보기');
   assert.equal(await scheduleToggle.getAttribute('aria-expanded'),String(open));
@@ -41,11 +42,42 @@ try{
     pointsUp:new DOMMatrix(style.transform).b<0};
   });
   assert.deepEqual(arrow,{visible:true,pointsUp:open},'일정 표 상태와 화살표 방향이 일치해야 합니다.');
-  assert.equal(await overviewTable.isVisible(),open);
+  await page.waitForFunction(expanded=>{
+   const el=document.getElementById('overview-schedule-details');
+   return (el.getBoundingClientRect().height>0)===expanded&&el.getAnimations().length===0;
+  },open);
   assert.equal(await dialog.evaluate(el=>el.open),false,'일정 목록 팝업은 열리지 않아야 합니다.');
  };
  const dialog=page.locator('#app-dialog');
  await assertScheduleOpen(false);
+ for(const open of [true,false]){
+  const sizes=await scheduleDetails.evaluate(el=>{
+   const button=document.querySelector('[aria-controls="overview-schedule-details"]');
+   const from=el.getBoundingClientRect().height;
+   button.click();
+   getComputedStyle(el).gridTemplateRows;
+   const motion=el.getAnimations().find(animation=>animation.transitionProperty==='grid-template-rows');
+   if(!motion)return null;
+   const duration=motion.effect.getTiming().duration;
+   motion.pause();
+   motion.currentTime=duration/2;
+   const middle=el.getBoundingClientRect().height;
+   motion.finish();
+   return {from,middle,to:el.getBoundingClientRect().height,duration,inert:el.inert};
+  });
+  assert(sizes,'일정 표가 즉시 나타나거나 사라지는 대신 높이를 전환해야 합니다.');
+  assert.equal(sizes.duration,150);
+  assert.equal(sizes.inert,!open);
+  assert(open?sizes.from<sizes.middle&&sizes.middle<sizes.to:sizes.to<sizes.middle&&sizes.middle<sizes.from);
+  await assertScheduleOpen(open);
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await scheduleToggle.click();
+ assert.equal(await scheduleDetails.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+ await assertScheduleOpen(true);
+ await scheduleToggle.click();
+ await assertScheduleOpen(false);
+ await page.emulateMedia({reducedMotion:'no-preference'});
  const selected=await page.evaluate(()=>App.current().id);
  const step=name=>panel.locator('.dp-timeline-step').filter({has:page.getByText(name,{exact:true})});
  const workspace=()=>page.evaluate(async()=>await(await fetch('/api/workspace')).json());

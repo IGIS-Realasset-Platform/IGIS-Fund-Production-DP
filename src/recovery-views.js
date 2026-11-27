@@ -187,12 +187,13 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
   ]),'dp-schedule-table');
  }
  const openScheduleTables=new Set();
+ const scheduleToggleLabel=open=>open?'일정 접기':'일정 보기';
  A.onCloudReset?.(()=>openScheduleTables.clear());
  A.scheduleTable={panel:p=>{
   const open=openScheduleTables.has(p.id);
-  const toggle=A.btn(open?'일정 접기':'일정 보기','milestones-all',{projectId:p.id})
+  const toggle=A.btn(scheduleToggleLabel(open),'milestones-all',{projectId:p.id})
    .replace('type="button"',`type="button" aria-controls="overview-schedule-details" aria-expanded="${open}"`);
-  const details=`<div id="overview-schedule-details"${open?'':' hidden'}>${open?scheduleTable(p):''}</div>`;
+  const details=`<div id="overview-schedule-details"${open?'':' inert'}><div>${scheduleTable(p)}</div></div>`;
   return A.panel('주요 사업 일정',timeline(p)+milestoneEditor(p)+details,
    toggle+(canWriteSchedule(p)?A.createButton('일정','milestone-add'):''));
  }};
@@ -245,10 +246,15 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  A.on('milestones-all',button=>{
   const {projectId}=button.dataset;
   if(A.ui.view!=='overview'||A.current()?.id!==projectId)return;
-  if(openScheduleTables.has(projectId))openScheduleTables.delete(projectId);
+  const details=document.getElementById('overview-schedule-details');
+  if(!details)return;
+  const open=!openScheduleTables.has(projectId);
+  if(!open)openScheduleTables.delete(projectId);
   else openScheduleTables.add(projectId);
-  A.render();
-  document.querySelector('.dp-overview-row [data-action="milestones-all"]')?.focus({preventScroll:true});
+  details.inert=!open;
+  button.setAttribute('aria-expanded',String(open));
+  button.textContent=scheduleToggleLabel(open);
+  button.focus({preventScroll:true});
  });
  A.on('milestone-table-add',button=>{
   const {projectId,id}=button.dataset;
