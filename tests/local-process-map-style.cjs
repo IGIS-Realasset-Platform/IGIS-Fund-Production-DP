@@ -18,11 +18,13 @@ async function checkTodayStyle(){
   return {
    fills:[tag,head,body].map(element=>getComputedStyle(element).backgroundColor),
    border:[getComputedStyle(tag).borderTopWidth,getComputedStyle(tag).borderLeftWidth],
+   outline:getComputedStyle(tag).borderLeftColor,
    widths:[head,body].map(element=>getComputedStyle(element).width),
    alignment:[Math.abs(middle(tag)-middle(head)),Math.abs(middle(head)-middle(body))]
   };
  });
- assert.deepEqual(result.fills,Array(3).fill('rgb(73, 180, 139)'));
+ assert.equal(result.outline,'rgb(50, 135, 105)');
+ assert.deepEqual(result.fills,['rgb(73, 180, 139)',result.outline,result.outline]);
  assert.deepEqual(result.border,['2px','2px']);
  assert.deepEqual(result.widths,['2px','2px']);
  assert.ok(result.alignment.every(offset=>offset<0.1));

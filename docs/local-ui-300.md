@@ -41,3 +41,11 @@ src/permit-map.css SHA256 `dd4582217899323e714100c7230aaba285a1c6deda781a685711d
 첨부 임시 원본을 읽을 수 없어 채팅에 표시된 녹색을 기준으로 근사값 #49B48B를 적용했다. 외곽선은 같은 계열의 #328769다. Chrome에서 월간·주간의 색상, 2px 굵기와 머리글·본문 좌표를 확인했다. Node 24 캡처 revision 28과 검토 패키지 검사 통과. Excel 검수 기록은 로컬 작업실의 LOCAL-UI-303-검수.xlsx에 남겼다.
 
 src/permit-map.css SHA256 `40b252cd82b4da1d9000082301a9ad320b8f20d948ae794bc520cb64f8cd40ba`
+
+## LOCAL-UI-304 오늘 날짜 세로선의 짙은 녹색
+
+공정맵의 오늘 날짜 머리글과 본문 세로선에 태그 외곽선과 같은 짙은 녹색을 적용한다. 태그 배경색과 2px 굵기는 유지한다.
+
+Chrome에서 수정 전 세로선과 외곽선의 색상 차이를 재현했다. 수정 후 두 보기의 색상 #328769, 2px, 날짜 중심 정렬을 확인했다. Node 24 캡처 revision 28과 검토 패키지 검증 통과. Excel 검수는 로컬 작업실의 LOCAL-UI-304-검수.xlsx에 남겼다.
+
+src/permit-map.css SHA256 `e585482888f0ce6c6a5b2cec34e5e5a205fab2fe6b65c400b53183345dcb5546`
