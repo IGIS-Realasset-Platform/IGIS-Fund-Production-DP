@@ -35,38 +35,16 @@ try{
  const editor=page.locator('#milestone-editor'),workspace=()=>page.evaluate(async()=>await(await fetch('/api/workspace')).json());
  const original=await workspace();
  assert.equal(await panel.locator('[data-action="milestone-source-open"]').count(),0);
- assert.equal(await panel.locator('[data-action="milestone-actual-reference"]').count(),3);
- const reference=name=>step(name).getByRole('button',{name:name+' 실제 기록 보기'});
- const dialog=page.locator('#app-dialog');
+ assert.equal(await panel.locator('[data-action="milestone-actual-reference"]').count(),0);
+ assert.equal(await panel.locator('.dp-timeline-step b button').count(),0);
  assert.match(await step('부지').locator('time').innerText(),/2025[.-]06[.-]26/);
  assert.match(await step('본PF').locator('time').innerText(),/2027[.-]01[.-]31/);
- await reference('인허가').focus();
- await page.keyboard.press('Enter');
- await dialog.getByRole('heading',{name:'인허가 실제 기록'}).waitFor();
- const permit=dialog.getByRole('row').filter({hasText:'건축허가'});
- assert.deepEqual(await permit.getByRole('cell').allTextContents(),['건축허가','2026.08.25','미입력']);
- await page.keyboard.press('Escape');
- await dialog.waitFor({state:'hidden'});
- assert.equal(await reference('인허가').evaluate(element=>element===document.activeElement),true);
- await reference('착공').click();
- assert.match(await dialog.innerText(),/실제 착공일[\s\S]*미입력/);
- assert.doesNotMatch(await dialog.innerText(),/2027[.-]03[.-]31/);
- await dialog.getByRole('button',{name:'닫기',exact:true}).click();
- await reference('준공').click();
- assert.match(await dialog.innerText(),/실제 준공일[\s\S]*미입력/);
- await page.keyboard.press('Escape');
- assert.deepEqual(await workspace(),original);
 
  const editPf=()=>step('본PF').getByRole('button',{name:'본PF 일정 수정'});
  await editPf().click();
  assert.equal(await editor.getByText('기존 일정 연결',{exact:true}).count(),0);
  assert.equal(await editor.locator('[name=sourceKey]').count(),0);
  await editor.locator('[name=expected]').fill('2027-02-12');
- await reference('착공').click();
- await dialog.getByRole('heading',{name:'착공 실제 기록'}).waitFor();
- await page.keyboard.press('Escape');
- await dialog.waitFor({state:'hidden'});
- assert.equal(await editor.locator('[name=expected]').inputValue(),'2027-02-12');
  await editor.getByRole('button',{name:'취소',exact:true}).click();
  assert.deepEqual(await workspace(),original);
  await editPf().click();
@@ -75,13 +53,22 @@ try{
  await editor.waitFor({state:'hidden'});
  assert.match(await step('본PF').locator('time').innerText(),/2027[.-]02[.-]12/);
 
- await panel.getByRole('button',{name:'+ 일정 추가',exact:true}).click();
+ await editPf().click();
+ await editor.getByRole('button',{name:'+ 다음 일정 추가',exact:true}).click();
  await editor.locator('[name=name]').fill('투자심의');
  await editor.locator('[name=expected]').fill('2026-12-10');
  await editor.getByRole('button',{name:'저장',exact:true}).click();
  await editor.waitFor({state:'hidden'});
+ const timelineNames=()=>panel.locator('.dp-timeline-step b').allTextContents();
+ const names=await timelineNames();
+ assert.equal(names[names.indexOf('본PF')+1],'투자심의');
+ await step('투자심의').getByRole('button',{name:'투자심의 일정 수정'}).click();
+ await editor.getByRole('button',{name:'앞으로',exact:true}).click();
+ await editor.getByRole('button',{name:'취소',exact:true}).click();
  await page.reload();
  await panel.getByText('사업 일정',{exact:true}).waitFor();
+ const reloadedNames=await timelineNames();
+ assert.equal(reloadedNames[reloadedNames.indexOf('본PF')-1],'투자심의');
  assert.match(await step('본PF').locator('time').innerText(),/2027[.-]02[.-]12/);
  assert.match(await step('투자심의').locator('time').innerText(),/2026[.-]12[.-]10/);
 
@@ -96,5 +83,5 @@ try{
  await page.locator('#sidebar [data-view="permit"]').click();
  await page.getByText('공정맵',{exact:true}).first().waitFor();
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
- console.log(JSON.stringify({manualOverview:true,actualReferences:3,keyboardAndDraftPreserved:true,cancelAndSaveReload:true,portfolioUsesOverview:true,processMap:true,externalWrites:0}));
+ console.log(JSON.stringify({manualOverview:true,manualPlacement:true,cancelAndSaveReload:true,portfolioUsesOverview:true,processMap:true,externalWrites:0}));
 }finally{await browser?.close();if(server.listening)await new Promise(resolve=>server.close(resolve));}

@@ -86,36 +86,7 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  };
  function canWriteSchedule(p){return!!p&&!p.deletedAt&&p.active!==false&&A.ui.projectId===p.id&&A.current()?.id===p.id&&A.canEditProject(p.id);}
  function scheduleOwner(projectId,id='',expected){const matches=A.state.projects.filter(project=>project.id===projectId&&!project.deletedAt&&project.active!==false),p=matches.length===1?matches[0]:null;if(!canWriteSchedule(p))throw A.inputError({name:'사업이나 수정 권한이 변경되어 저장하지 않았습니다. 입력값을 확인하고 다시 열어 주세요.'});const rows=id?listMilestones(p).filter(row=>row.id===id&&row.active!==false):[],row=rows.length===1?rows[0]:null;if(id&&(!row||expected!==undefined&&JSON.stringify(milestoneFormSource(row))!==JSON.stringify(expected)))throw A.inputError({name:'일정이 변경되거나 삭제됐습니다. 입력값을 보관한 뒤 다시 열어 주세요.'});return{project:p,row};}
- const actualScheduleNames=new Set(['인허가','착공','준공']);
- function actualScheduleDate(value){
-  return typeof value==='string'&&value&&A.nativeFieldType('date',value)==='date'
-   ?'<time datetime="'+E(value)+'">'+E(value.replaceAll('-','.'))+'</time>'
-   :'<span class="muted">미입력</span>';
- }
- A.on('milestone-actual-reference',button=>{
-  const p=A.current();
-  if(!p||p.id!==button.dataset.projectId||p.deletedAt||!A.canUseView('permit'))return;
-  const row=listMilestones(p).find(item=>item.id===button.dataset.id&&item.active!==false),name=row?.name?.trim();
-  if(!actualScheduleNames.has(name))return;
-  A.hideTooltip?.();
-  if(name==='인허가'){
-   const permits=live(p.permits).filter(permit=>permit.active!==false);
-   const rows=permits.map(permit=>[E(permit.name||permit.category||'미입력'),actualScheduleDate(permit.application),actualScheduleDate(permit.approval)]);
-   const body=rows.length?A.table(['인허가명','실제 신청일','실제 승인일'],rows):A.empty('등록된 인허가가 없습니다.');
-   return A.modal('인허가 실제 기록','<div class="dp-schedule-reference-permits">'+body+'</div>');
-  }
-  const actual=name==='착공'?p.construction?.actualStart:p.construction?.actualCompletion;
-  return A.modal(name+' 실제 기록','<dl class="dp-schedule-reference-date"><div><dt>실제 '+name+'일</dt><dd>'+actualScheduleDate(actual)+'</dd></div></dl>');
- });
- function timeline(p){
-  const rows=listMilestones(p),editable=canWriteSchedule(p),canReadActual=A.canUseView('permit')&&A.canUseAction('milestone-actual-reference');
-  return `<div class="dp-timeline" style="--steps:${Math.max(1,rows.length)}">${rows.map(x=>{
-   const edit=editable&&x.active!==false,reference=canReadActual&&x.active!==false&&actualScheduleNames.has(x.name?.trim());
-   const action=edit?A.btn('수정','milestone-edit',{id:x.id},'small').replace('<button ','<button aria-label="'+E(x.name+' 일정 수정')+'" '):'';
-   const label=reference?A.btn(x.name,'milestone-actual-reference',{id:x.id,projectId:p.id},'table-link dp-timeline-reference').replace('<button ','<button aria-haspopup="dialog" aria-label="'+E(x.name+' 실제 기록 보기')+'" '):E(x.name);
-   return `<div class="dp-timeline-step ${x.actual?'done':x.status==='진행'?'current':''}" role="group"${edit||reference?'':' tabindex="0"'} style="cursor:default" data-id="${E(x.id)}" data-tip="${E(x.name+'\n'+(x.detail||'')+'\n계획 '+(x.planned||'—')+'\n예상 '+(x.expected||'—')+'\n실제 '+(x.actual||'—'))}"><span class="dp-timeline-marker"><span class="dp-timeline-dot"></span></span><b>${label}</b><time>${E(x.actual||x.expected||x.planned||'—')}</time>${action}</div>`;
-  }).join('')}</div>`;
- }
+ function timeline(p){const rows=listMilestones(p),editable=canWriteSchedule(p);return `<div class="dp-timeline" style="--steps:${Math.max(1,rows.length)}">${rows.map(x=>{const edit=editable&&x.active!==false,action=edit?A.btn('수정','milestone-edit',{id:x.id},'small').replace('<button ','<button aria-label="'+E(x.name+' 일정 수정')+'" '):'';return `<div class="dp-timeline-step ${x.actual?'done':x.status==='진행'?'current':''}" role="group"${edit?'':' tabindex="0"'} style="cursor:default" data-id="${E(x.id)}" data-tip="${E(x.name+'\n'+(x.detail||'')+'\n계획 '+(x.planned||'—')+'\n예상 '+(x.expected||'—')+'\n실제 '+(x.actual||'—'))}"><span class="dp-timeline-marker"><span class="dp-timeline-dot"></span></span><b>${E(x.name)}</b><time>${E(x.actual||x.expected||x.planned||'—')}</time>${action}</div>`;}).join('')}</div>`}
  // The selected milestone owns its draft; saved project data changes only at Save.
  let scheduleDraft=null;
  const milestoneFormSource=row=>row?Object.fromEntries(['id','name','detail','planned','expected','actual','status'].map(key=>[key,row[key]??''])):null;

@@ -22,32 +22,10 @@ const h=makeHarness({seed:{projects:[fixture]},modules:['core','report-form','re
 const {A}=h,p=A.current(),timeline=()=>A.recoveryViews.timeline(p);
 assert.doesNotMatch(timeline(),/data-action="milestone-source-open"/,'개요 일정의 담당 메뉴 상세 연결 제거');
 assert(!A.hasAction('milestone-mode'));
-assert.equal(timeline().match(/data-action="milestone-actual-reference"/g)?.length,3,'세 개 일정에만 실제 기록 조회');
+assert.doesNotMatch(timeline(),/data-action="milestone-actual-reference"/,'모든 일정명에 같은 표시 방식 적용');
+assert(!A.hasAction('milestone-actual-reference'));
 assert.match(timeline(),/2026-12-20/);
 assert.match(timeline(),/2027-01-31/);
-let reference;
-A.modal=(title,body)=>{reference={title,body};};
-const openReference=id=>{
- const button={dataset:{action:'milestone-actual-reference',projectId:p.id,id}};
- for(const click of h.listeners.click)click({target:{closest:()=>button},preventDefault(){}});
-};
-p.construction.actualStart='2027-03-02';
-p.construction.actualCompletion='2030-04-07';
-p.permits[0].application='2026-08-25';
-openReference('start');
-assert.equal(reference.title,'착공 실제 기록');
-assert.match(reference.body,/2027\.03\.02/);
-openReference('end');
-assert.match(reference.body,/2030\.04\.07/);
-openReference('permit');
-assert.match(reference.body,/2026\.08\.25/);
-assert.doesNotMatch(reference.body,/2027\.01\.31/);
-const viewer=A.isSampleViewer;
-A.isSampleViewer=()=>true;
-assert.match(timeline(),/milestone-actual-reference/);
-assert.doesNotMatch(timeline(),/milestone-edit/);
-A.isSampleViewer=viewer;
-
 const originalCalendar=timeline();
 A.transaction(()=>{
  p.permits[0].expected='2026-12-01';
@@ -72,12 +50,14 @@ A.scheduleEditor.save(p);
 assert.match(timeline(),/2027-02-01/);
 assert.equal(JSON.stringify([p.construction,p.permits,p.landPaymentSchedule,p.loans]),owners);
 
-A.scheduleEditor.begin(p);
+A.scheduleEditor.begin(p,'','pf');
 A.scheduleEditor.set(p,{name:'투자심의',expected:'2026-12-05',status:'예정'});
 const added=A.scheduleEditor.save(p);
 assert.equal(A.recoveryViews.next(p).name,'투자심의');
 assert.equal(added.planned,'2026-12-05');
+assert.equal(A.milestones.list(p).at(-1).id,added.id);
 assert.equal(A.milestones.move(p,added.id,-1),true);
+assert.equal(A.milestones.list(p).at(-2).id,added.id);
 A.milestones.remove(p,added.id);
 assert.equal(A.recoveryViews.next(p).name,'인허가');
 const report=A.reportForm.createModel(p,'plan','2026-11-27').blocks.find(block=>block.id==='2').rows;
