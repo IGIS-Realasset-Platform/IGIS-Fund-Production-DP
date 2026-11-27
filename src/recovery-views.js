@@ -186,25 +186,16 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
    scheduleField(p,row,'detail','내용','textarea'),...(editable?[actions(row,index)]:[])
   ]),'dp-schedule-table');
  }
- const scheduleTableAdd=p=>canWriteSchedule(p)?A.createButton('일정','milestone-table-add',{projectId:p.id}):'';
- const scheduleDialogBody=p=>'<div data-schedule-dialog="'+E(p.id)+'">'+scheduleTable(p)+'</div>';
- function openScheduleDialog(projectId,scroll={}){
-  const p=A.current();
-  if(!p||p.id!==projectId||p.deletedAt||A.ui.view!=='overview')return A.closeModal();
-  const refreshInlineBody=()=>A.current()?.id===projectId?scheduleDialogBody(A.current()):'';
-  A.modal('일정 내역',scheduleDialogBody(p),scheduleTableAdd(p),{refreshInlineBody});
-  const dialog=document.getElementById('app-dialog'),body=dialog.querySelector?.('.dialog-body'),table=dialog.querySelector?.('.table-wrap');
-  if(body)body.scrollTop=scroll.top||0;
-  if(table)table.scrollLeft=scroll.left||0;
- }
- function scheduleDialogParent(projectId){
-  const dialog=document.getElementById('app-dialog');
-  if(!dialog.open||dialog.querySelector?.('[data-schedule-dialog]')?.dataset.scheduleDialog!==projectId)return {};
-  const scroll={top:dialog.querySelector('.dialog-body').scrollTop,left:dialog.querySelector('.table-wrap')?.scrollLeft||0};
-  return {returnTo:()=>openScheduleDialog(projectId,scroll)};
- }
- A.scheduleTable={panel:p=>A.panel('주요 사업 일정',timeline(p)+milestoneEditor(p)+scheduleTable(p),
-  A.btn('일정 보기','milestones-all')+(canWriteSchedule(p)?A.createButton('일정','milestone-add'):''))};
+ const openScheduleTables=new Set();
+ A.onCloudReset?.(()=>openScheduleTables.clear());
+ A.scheduleTable={panel:p=>{
+  const open=openScheduleTables.has(p.id);
+  const toggle=A.btn(open?'일정 접기':'일정 보기','milestones-all',{projectId:p.id})
+   .replace('type="button"',`type="button" aria-controls="overview-schedule-details" aria-expanded="${open}"`);
+  const details=`<div id="overview-schedule-details"${open?'':' hidden'}>${open?scheduleTable(p):''}</div>`;
+  return A.panel('주요 사업 일정',timeline(p)+milestoneEditor(p)+details,
+   toggle+(canWriteSchedule(p)?A.createButton('일정','milestone-add'):''));
+ }};
  // The selected milestone owns its draft; saved project data changes only at Save.
  let scheduleDraft=null;
  const milestoneFormSource=row=>row?Object.fromEntries(['id','name','detail','planned','expected','actual','status'].map(key=>[key,row[key]??''])):null;
@@ -251,9 +242,16 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  function openSchedule(id='',afterId=''){const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const projectId=p.id,source=id?milestoneFormSource(listMilestones(p).find(row=>row.id===id)):undefined,prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,owner=scheduleOwner(projectId,id,expected).project;beginSchedule(owner,id,afterId);A.render();queueMicrotask(()=>{document.getElementById('milestone-editor')?.scrollIntoView?.({block:'nearest'});document.getElementById('milestone-detail-form')?.querySelector?.('[name="name"]')?.focus()})});}
  A.on('milestone-edit',b=>openSchedule(b.dataset.id));
  A.on('milestone-add',b=>openSchedule('',b.dataset.afterId||''));
- A.on('milestones-all',()=>{const p=A.current();if(p)A.leaveDraft(()=>openScheduleDialog(p.id));});
+ A.on('milestones-all',button=>{
+  const {projectId}=button.dataset;
+  if(A.ui.view!=='overview'||A.current()?.id!==projectId)return;
+  if(openScheduleTables.has(projectId))openScheduleTables.delete(projectId);
+  else openScheduleTables.add(projectId);
+  A.render();
+  document.querySelector('.dp-overview-row [data-action="milestones-all"]')?.focus({preventScroll:true});
+ });
  A.on('milestone-table-add',button=>{
-  const {projectId,id=''}=button.dataset,parent=scheduleDialogParent(projectId);
+  const {projectId,id}=button.dataset;
   const target=scheduleOwner(projectId,id),source=milestoneFormSource(target.row);
   const fields=A.field('name','단계명')+A.field('expected','예정일','','date')+
    A.field('status','상태','예정','select',scheduleStatuses)+A.field('actual','실제 완료일','','date')+A.field('detail','내용','','textarea');
@@ -261,20 +259,20 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
    const {project}=scheduleOwner(projectId,id,id?source:undefined);
    validateScheduleDraft(values);
    A.milestones.add(project,{...values,actual:values.status==='완료'?values.actual:'',planned:values.expected},id);
-  },'저장',{...parent,draftContext:'schedule-add:'+projectId+':'+id});
+  },'저장',{draftContext:'schedule-add:'+projectId+':'+id});
  });
  A.on('milestone-table-move',button=>{
-  const {projectId,id,offset}=button.dataset,parent=scheduleDialogParent(projectId);
+  const {projectId,id,offset}=button.dataset;
   const {project}=scheduleOwner(projectId,id);
   if(!['-1','1'].includes(offset)||!A.milestones.move(project,id,Number(offset)))return;
-  const refresh=()=>{parent.returnTo?.();A.render();};
+  const refresh=()=>A.render();
   if(A.cloudPersistence?.pending?.())return A.cloudPersistence.wait().then(refresh);
   refresh();
  });
  A.on('milestone-table-delete',button=>{
-  const {projectId,id}=button.dataset,parent=scheduleDialogParent(projectId);
+  const {projectId,id}=button.dataset;
   const {row}=scheduleOwner(projectId,id),source=milestoneFormSource(row);
-  A.confirmDelete(row.name,()=>A.milestones.remove(scheduleOwner(projectId,id,source).project,id),parent);
+  A.confirmDelete(row.name,()=>A.milestones.remove(scheduleOwner(projectId,id,source).project,id));
  });
  A.on('milestone-cancel',()=>{cancelSchedule(A.current());A.render()});
  A.on('milestone-move',b=>{const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const id=b.dataset.id,projectId=p.id,source=milestoneFormSource(listMilestones(p).find(row=>row.id===id)),prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,owner=scheduleOwner(projectId,id,expected).project;A.milestones.move(owner,id,Number(b.dataset.offset));beginSchedule(owner,id);A.render();});});

@@ -27,6 +27,14 @@ assert(!A.hasAction('milestone-actual-reference'));
 assert.match(timeline(),/2026-12-20/);
 assert.match(timeline(),/2027-01-31/);
 assert.match(timeline(),/data-inline-entity="milestoneDate"/,'타임라인에서 날짜 필드만 편집');
+assert.match(A.scheduleTable.panel(p),/aria-expanded="false"[\s\S]*id="overview-schedule-details" hidden/);
+const previousView=A.ui.view,render=A.render;
+A.ui.view='overview';
+A.render=()=>{};
+const expand={dataset:{action:'milestones-all',projectId:p.id}};
+for(const listener of h.listeners.click)listener({target:{closest:selector=>selector==='[data-action]'?expand:null},preventDefault(){}});
+A.ui.view=previousView;
+A.render=render;
 assert.match(A.scheduleTable.panel(p),/최초 계획일[\s\S]*예정일[\s\S]*실제 완료일[\s\S]*상태[\s\S]*내용/);
 const originalCalendar=timeline();
 A.transaction(()=>{
