@@ -11,13 +11,30 @@ assert.equal(await panel.getAttribute('data-process-zoom'),'month');
 assert.deepEqual(await p.locator('.process-map-controls button').allInnerTexts(),['월간','주간','오늘','펼쳐보기']);
 assert.ok((await p.locator('.process-year-unit').allInnerTexts()).every(text=>/^\d{4}년$/.test(text)));
 const samples=await p.locator('.process-month-tick').allInnerTexts();
-assert.ok(samples.includes('1M')&&samples.includes('12M'));
-assert.ok(samples.every(text=>/^(?:[1-9]|1[0-2])M$/.test(text)));
+assert.ok(samples.includes('1')&&samples.includes('12'));
+assert.ok(samples.every(text=>/^(?:[1-9]|1[0-2])$/.test(text)));
+const initialFit=await p.locator('.process-timeline-scroll').evaluate(scroll=>{
+ const months=scroll.querySelectorAll('.process-month-tick');
+ const end=months[months.length-1].getBoundingClientRect().right;
+ return {scroll:scroll.scrollWidth,client:scroll.clientWidth,end,visible:scroll.getBoundingClientRect().right,
+  headerLine:getComputedStyle(months[0]).borderRightColor,
+  bodyLine:getComputedStyle(scroll.querySelector('[data-process-month-line]')).borderLeftColor};
+});
+assert.ok(initialFit.scroll<=initialFit.client+1);
+assert.ok(initialFit.end<=initialFit.visible+1);
+assert.equal(initialFit.headerLine,'rgba(0, 0, 0, 0.18)');
+assert.equal(initialFit.bodyLine,'rgba(0, 0, 0, 0.18)');
 const largestMonthLabel=await p.locator('.process-month-tick').evaluateAll(cells=>Math.max(...cells.map(cell=>cell.firstElementChild.getBoundingClientRect().width-cell.clientWidth)));
 assert.ok(largestMonthLabel<=0,'month labels fit their cells');
 // Try a round trip at the minimum card width, where the monthly map has room to scroll.
 await p.setViewportSize({width:1440,height:1000});
-await p.waitForFunction(()=>document.querySelector('[data-process-map]').offsetWidth===1232);
+await p.waitForFunction(()=>document.querySelector('[data-process-map]').offsetWidth===1182);
+assert.equal(await p.locator('.process-month-tick').last().getAttribute('data-process-month'),'2030-03');
+const compactFit=await p.locator('.process-timeline-scroll').evaluate(scroll=>({
+ scroll:scroll.scrollWidth,client:scroll.clientWidth,scheduleEnd:scroll.querySelector('.process-month-tick:last-child').getBoundingClientRect().right
+}));
+assert.ok(compactFit.scroll<=compactFit.client+1);
+assert.ok(compactFit.scheduleEnd<=1440);
 const zoomRoundTrip=await p.evaluate(async()=>{
  const current=()=>document.querySelector('.process-timeline-scroll');
  const width=()=>current().querySelector('table').getBoundingClientRect().width;
@@ -27,7 +44,7 @@ const zoomRoundTrip=await p.evaluate(async()=>{
   return Date.parse(start+'T00:00:00Z')/86400000+(scroll.scrollLeft+(scroll.clientWidth-label)/2)/scale();
  };
  const startMonth=current().querySelector('[data-process-month]').dataset.processMonth+'-01';
- current().scrollLeft=90;
+ current().scrollLeft=0;
  const before=width(),anchor=center(startMonth);
  const sample=async unit=>{
   document.querySelector(`[data-action="process-map-zoom"][data-unit="${unit}"]`).click();
@@ -40,22 +57,39 @@ const zoomRoundTrip=await p.evaluate(async()=>{
   return widths;
  };
  const growing=await sample('week'),weekly=width();
- const startWeek=current().querySelector('.permit-timeline-week').title.slice(0,10).replaceAll('.','-');
- const weekAnchor=center(startWeek);
+ const weekStartOffset=current().scrollLeft;
  const shrinking=await sample('month');
- return {before,weekly,width:width(),growing,shrinking,initial:anchor,weeklyAnchor:weekAnchor,final:center(startMonth)};
+ return {before,weekly,width:width(),growing,shrinking,initial:anchor,weekStartOffset,final:center(startMonth),monthScroll:current().scrollLeft};
 });
 assert.ok(zoomRoundTrip.weekly>zoomRoundTrip.before*4,'the weekly timeline is wider');
 assert.ok(zoomRoundTrip.growing.some(w=>w>zoomRoundTrip.before+16&&w<zoomRoundTrip.weekly-16));
 assert.ok(zoomRoundTrip.shrinking.some(w=>w>zoomRoundTrip.before+16&&w<zoomRoundTrip.weekly-16));
 assert.ok(Math.abs(zoomRoundTrip.width-zoomRoundTrip.before)<1);
-assert.ok(Math.abs(zoomRoundTrip.weeklyAnchor-zoomRoundTrip.initial)<2,JSON.stringify({initial:zoomRoundTrip.initial,weekly:zoomRoundTrip.weeklyAnchor,final:zoomRoundTrip.final,width:zoomRoundTrip.width}));
+assert.equal(zoomRoundTrip.weekStartOffset,0);
+assert.equal(zoomRoundTrip.monthScroll,0);
 assert.ok(Math.abs(zoomRoundTrip.final-zoomRoundTrip.initial)<2);
 await p.emulateMedia({reducedMotion:'reduce'});
+await p.setViewportSize({width:1000,height:1000});
+await p.waitForFunction(()=>document.querySelector('[data-process-map]').offsetWidth===742);
+const narrowFit=await p.locator('.process-timeline-scroll').evaluate(scroll=>{
+ const end=scroll.querySelector('.process-month-tick:last-child').getBoundingClientRect().right;
+ return {end,scrollWidth:scroll.scrollWidth,clientWidth:scroll.clientWidth};
+});
+assert.ok(narrowFit.end<1000&&narrowFit.scrollWidth<=narrowFit.clientWidth+1);
+await p.setViewportSize({width:500,height:900});
+await p.waitForFunction(()=>{
+ const scroll=document.querySelector('.process-timeline-scroll');
+ return scroll.scrollWidth<=scroll.clientWidth+1
+  &&scroll.querySelector('.process-month-tick:last-child').getBoundingClientRect().right<=innerWidth;
+});
+await p.setViewportSize({width:1440,height:1000});
+await p.waitForFunction(()=>document.querySelector('[data-process-map]').offsetWidth===1182);
+
 await today.click();
 await p.waitForFunction(()=>getComputedStyle(document.querySelector('.process-today-head')).visibility==='visible');
 await expand.click();assert.equal(await expand.innerText(),'줄여보기');
 assert.equal(await p.locator('[data-process-item]').count(),19);
+assert.ok(await p.locator('.process-timeline-scroll').evaluate(scroll=>scroll.scrollWidth<=scroll.clientWidth+1));
 await week.click();assert.equal(await week.getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('[data-process-item]').count(),19);
 await expand.click();assert.equal(await expand.innerText(),'펼쳐보기');

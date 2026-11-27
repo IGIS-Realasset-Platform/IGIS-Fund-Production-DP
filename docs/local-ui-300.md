@@ -13,3 +13,13 @@ src/permit-map.js SHA256 `3a32e64a4e3b46b1788b6f9847bbeef73349a74f2782862234331f
 src/process-map.js SHA256 `86cad228576736b9600243258d5ad25f9cb518353a336d6096ccf5821423a5a8`
 
 src/permit-map.css SHA256 `4566001c07ef7dc72a96e0297a1849ae2c000eb632cb0a492d59e67570196f30`
+
+## LOCAL-UI-301 월간 전체 일정 맞춤
+
+월간에서 인허가 시작부터 준공을 포함한 프로젝트 전체 일정이 가로 이동 없이 화면에 들어오게 한다. 날짜의 실제 간격과 월 경계를 사용하고, 창을 바꾸면 월간 시간축을 다시 맞춘다. 월 머리글은 1~12 숫자만 쓰고 월 구분선은 검정 18%를 적용한다. 주간의 32px 폭과 이전 이동·편집, 월간·주간 전환 애니메이션을 유지한다.
+
+Chrome 500·1000·1440·1900px에서 월간 마지막 달과 가로 넘침, 펼친 상태 및 색상 rgba(0, 0, 0, 0.18)을 확인했다. 주간 칸 32px과 최소 카드 폭, 전환 애니메이션, 월간·주간의 지연 링크도 확인했다. Node 24 캡처 revision 28, 검토 패키지 검사 통과. Excel 검수는 로컬 작업실의 LOCAL-UI-301-검수.xlsx에 남겼다.
+
+src/process-map.js SHA256 `4f5b9d867eef7cc75848646221feb2aa8f0b99d4e27ca19a2cfdf989aa0e43ed`
+
+src/permit-map.css SHA256 `3d84064c0978f7774695990c0beb4194ee24ac0c23682d06fee8979e3cdb7202`

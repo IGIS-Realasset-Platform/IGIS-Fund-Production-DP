@@ -7,8 +7,8 @@ assert.deepEqual(Array.from(groups,g=>g.key),['permits','design','construction']
 const monthly=A.processMap.axisFor(groups.flatMap(x=>x.rows),'month');
 assert.equal(monthly.zoom,'month');
 assert.equal(new Date(monthly.startDay*86400000).toISOString().slice(0,10),'2026-12-01');
-assert.equal(monthly.months[0].shortLabel,'12M');
-assert.equal(monthly.months[1].shortLabel,'1M');
+assert.equal(monthly.months[0].shortLabel,'12');
+assert.equal(monthly.months[1].shortLabel,'1');
 assert.equal(monthly.months.find(m=>m.label==='2028년 2월').days,29);
 assert.equal(monthly.years.reduce((n,y)=>n+y.days,0),monthly.dayCount);
 assert(monthly.width<axis.width/5);

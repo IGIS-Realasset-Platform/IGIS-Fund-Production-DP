@@ -9,6 +9,8 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await page.goto('http://127.0.0.1:4178/?screen=permits');
   await page.waitForFunction(() => typeof App !== 'undefined' && App.processMap);
   await page.evaluate(() => App.go('permit'));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('[data-action="process-map-zoom"][data-unit="week"]').click();
 
   const results = [];
   async function check(viewport) {

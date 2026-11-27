@@ -103,7 +103,7 @@
 .dp-app #content .panel.process-map-panel>.panel-body{padding:0}
 .dp-app #content .process-map-panel .process-timeline-scroll{border:0;border-radius:0;margin:0;max-height:calc(100vh - 250px)}
 .process-timeline-inner{position:relative;min-width:100%}
-.dp-app #content .process-map-table{border-radius:0;border-collapse:separate;border-spacing:0}
+.dp-app #content .process-map-table{--permit-label-width:var(--process-label-width,450px);border-radius:0;border-collapse:separate;border-spacing:0}
 .dp-app #content .process-map-table tbody .permit-timeline-name{padding:0 12px;border-bottom:1px solid #dce1e9}
 .dp-app #content .process-map-table tbody .permit-timeline-canvas{background:#f7f8fa;border-bottom:1px solid #dce1e9}
 .dp-app #content .process-map-table tbody tr[data-process-item]{cursor:pointer}
@@ -227,7 +227,13 @@
 /* LOCAL-UI-281: center both calendar header rows independently of table padding. */
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .permit-timeline-unit{display:flex;align-items:center;justify-content:center;padding:0 1px}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-unit{justify-content:flex-start;padding:0}
-.dp-app #content .process-map-table thead .process-year-unit{border-left:1px solid #b8c3d4}
-.dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-tick{height:28px;padding:0;border-right:1px solid #dfe6ee}
-.dp-app #content .process-map-table .process-month-tick .permit-timeline-header-label{font-size:9px;line-height:14px;letter-spacing:-.02em}
+.dp-app #content .process-map-table thead .process-year-unit{border-left:1px solid rgb(0 0 0 / 18%)}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-tick{height:28px;padding:0;border-right:1px solid rgb(0 0 0 / 18%)}
+.dp-app #content .process-map-table .process-month-tick .permit-timeline-header-label{font-size:clamp(7px,calc(var(--process-day-width) * 21),9px);line-height:14px;letter-spacing:-.02em}
+.dp-app #content .process-map-panel[data-process-zoom="month"] .process-timeline-scroll{overflow-x:hidden}
+.process-map-panel[data-process-zoom="month"] .process-month-rule{border-left-color:rgb(0 0 0 / 18%)}
+.process-map-panel[data-process-zoom="month"] .permit-timeline-line{display:none}
+.dp-app #content .process-map-panel.process-map-compact>.panel-header{height:auto;flex-wrap:wrap}
+.process-map-panel.process-map-compact .process-map-controls{flex-wrap:wrap;justify-content:flex-end}
+.dp-app #content .process-map-panel.process-map-compact .process-item-period{display:none}
 .process-map-panel[data-process-zoom="month"] .permit-timeline-event-label{display:none}
