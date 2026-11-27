@@ -53,7 +53,9 @@ for (const field of ['construction.actualProgress','construction.plannedProgress
    && box.left < glyphs.left && box.right > glyphs.right;
  }), true, `${field} hover background contains text`);
 }
-assert.match(await page.locator('.construction-progress-notice').innerText(),/첫 기록 전까지 오늘 기준으로 자동 계산|실무책임자의 판단에 따라 직접 기록/);
+const progressNotice=page.locator('.construction-progress-notice');
+const originalNotice='실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.';
+assert.equal(await progressNotice.innerText(),originalNotice);
 assert.equal(await page.locator('.construction-progress-date').evaluate(el=>getComputedStyle(el).fontSize),'14px');
 await page.locator('[data-action="construction-detail"]').first().click();await page.locator('#app-dialog[open]').waitFor();assert.match(await page.locator('#app-dialog').innerText(),/공정 이력/);await page.keyboard.press('Escape');
 await page.locator('[data-construction-field="construction.actualProgress"] button').click();await page.locator('#app-dialog[open]').waitFor();assert.ok(await page.locator('#app-dialog input').count()>0);await page.keyboard.press('Escape');
@@ -168,6 +170,7 @@ await page.evaluate(()=>{
 const mainPlan=page.locator('#content [data-construction-field="construction.plannedProgress"]');
 const mainActual=page.locator('#content [data-construction-field="construction.actualProgress"]');
 assert.equal(await mainPlan.innerText(),'75%');
+assert.equal(await progressNotice.innerText(),originalNotice);
 assert.equal(await mainActual.innerText(),'미입력');
 assert.match(await page.locator('.construction-progress-date').innerText(),/계산일.*2024\.03\.02/s);
 assert.equal(await page.locator('.construction-progress-gap').innerText(),'미확인');
@@ -208,6 +211,7 @@ await page.evaluate(()=>{
  App.render();
 });
 assert.equal(await mainActual.innerText(),'0%');
+assert.equal(await progressNotice.innerText(),originalNotice);
 assert.equal(await mainPlan.innerText(),'0%');
 assert.match(await page.locator('.construction-progress-date').innerText(),/기록일.*2024\.03\.02/s);
 assert.equal(await page.locator('.construction-progress-gap').innerText(),'0%p');

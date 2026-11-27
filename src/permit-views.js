@@ -395,7 +395,7 @@
       <div><span class="construction-progress-label">계획<br>대비</span><span class="construction-progress-gap ${gap>0?'ahead':gap<0?'behind':''}">${E(gapText)}</span></div>
     </div>
     <div class="construction-progress-date"><span>${dateLabel}</span>${progressValue('project.progressAsOf','공정률 기준일',asOf||'미입력')}</div>
-    <p class="construction-progress-notice">${estimate?'계획 공정률은 첫 기록 전까지 오늘 기준으로 자동 계산됩니다.':'실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.'}</p>
+    <p class="construction-progress-notice">실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.</p>
   </section>`;
   const progress=A.panel('공정 현황','<div class="construction-overview-grid">'+manual+(A.processMap?.renderSummary(p)||'')+'</div>',(editable?modify('progress'):'')+A.btn('공정 이력','construction-detail')+(editable?A.btn('공정률 기록','progress-record-add',{entry:'main'}):''));
 
