@@ -230,9 +230,14 @@
  function timelineScroll(p){return [...document.querySelectorAll?.('[data-permit-time-axis]')||[]].find(el=>el.dataset.scrollKey==='permit-map-'+p.id);}
  function syncTimelineHeaders(scroll){
   if(!scroll?.matches?.('[data-permit-time-axis]'))return;const box=scroll.getBoundingClientRect(),corner=scroll.querySelector('.permit-timeline-corner')?.getBoundingClientRect();if(!corner)return;const left=corner.right+1,right=box.right-2;
+  if(scroll.classList.contains('process-timeline-scroll')){
+   for(const label of scroll.querySelectorAll('[data-permit-header-label]')){label.style.removeProperty('visibility');label.style.removeProperty('transform');label.style.removeProperty('margin');}
+   const marker=scroll.querySelector('.process-today-head');if(marker){const x=parseFloat(marker.firstElementChild.style.left)-scroll.scrollLeft;marker.style.visibility=x>=450&&x<scroll.clientWidth?'visible':'hidden';}
+   return;
+  }
   const updates=[...scroll.querySelectorAll('[data-permit-header-label]')].map(label=>{const cell=label.parentElement.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(label);const text=range.getBoundingClientRect(),width=text.width||label.offsetWidth,availableLeft=Math.max(left+2,cell.left+2),availableRight=Math.min(right-2,cell.right-2),fullWeek=cell.left>=left-1&&cell.right<=right+1,prior=Number(label.style.transform?.match(/translateX\(([-\d.]+)px\)/)?.[1])||0,naturalLeft=text.left-prior;return{label,visible:label.dataset.permitHeaderLabel==='week'?fullWeek:availableRight-availableLeft>=width,shift:label.dataset.permitHeaderLabel==='month'?Math.max(0,availableLeft-naturalLeft):0};});
   for(const{label,visible,shift}of updates){label.style.visibility=visible?'visible':'hidden';label.style.transform='translateX('+shift+'px)';}
-  if(scroll.classList.contains('process-timeline-scroll')){for(const label of scroll.querySelectorAll('[data-permit-header-label="month"]')){const cell=label.parentElement.getBoundingClientRect(),l=Math.max(left,cell.left),r=Math.min(right,cell.right);label.style.margin='0';label.style.transform='translateX('+Math.max(0,(l+r)/2-cell.left-label.offsetWidth/2)+'px)';}const marker=scroll.querySelector('.process-today-head');if(marker){const x=parseFloat(marker.firstElementChild.style.left)-scroll.scrollLeft;marker.style.visibility=x>=450&&x<scroll.clientWidth?'visible':'hidden';}}
+
 
  }
  document.addEventListener('scroll',event=>syncTimelineHeaders(event.target),true);
