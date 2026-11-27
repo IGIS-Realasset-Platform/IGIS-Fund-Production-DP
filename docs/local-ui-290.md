@@ -21,3 +21,13 @@ src/permit-map.css SHA256 `afcdfc032924ef012a862710f85e006fd2dc8283de709ce8aed5c
 src/permit-views.js SHA256 `baf8b008f7e3705a9c65b562f04ec3f12d19ef7ece4545044cda648cbd431cc4`
 
 src/permit-map.css SHA256 `4d23ce185e8a68195584696acdb62333ea6560095c91a4a706dd1c2dbcd3c6e5`
+
+## LOCAL-UI-292 실제 공정률 입력 안내
+
+공정 현황 수정 창과 공정률 기록 창에서 실제 공정률 입력칸 바로 오른쪽에 안내를 표시한다. 기록일 기준 실제 진행 상황을 종합해 책임자가 판단한 공정률을 입력하도록 안내한다. 좁은 창에서도 입력란과 설명을 함께 읽을 수 있게 하며 기존 값과 저장, 취소 동작을 유지한다.
+
+Chrome에서 두 입력 창의 1440px·500px 너비, 입력칸과 안내의 연결, 기존 입력값과 취소를 확인했다. Node 24 캡처 revision 28, 공유 패키지 검사 통과. Excel 검수 기록은 로컬 작업실의 LOCAL-UI-292-검수.xlsx에 남겼다.
+
+src/permit-views.js SHA256 `3e48cfd956d9a69d2d10db7dfa4cecd159370062bf6e655959c95d4f337ab8e4`
+
+src/permit-map.css SHA256 `08fc04bf465c9c39b7ece13fce306bdaca587bd9653d970073e857a40d295260`

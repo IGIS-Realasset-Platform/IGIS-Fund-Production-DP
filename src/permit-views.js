@@ -38,6 +38,10 @@
  function progressRows(p){const byDate=new Map();for(const r of live(p.progressHistory))if(A.legal.isDate(r.date))byDate.set(r.date,{...r,planned:rateValue(r.planned),actual:rateValue(r.actual)});if(!byDate.size){const date=p.progressAsOf||p.asOf,planned=rateValue(p.construction?.plannedProgress),actual=rateValue(p.construction?.actualProgress);if(A.legal.isDate(date)&&(planned!=null||actual!=null))byDate.set(date,{id:'progress-baseline-'+p.id,date,planned,actual,source:'current-values'});}return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));}
  function currentProgress(p){const rows=progressRows(p),r=rows.filter(x=>x.date<=A.today).at(-1)||rows.at(-1);const planned=rateValue(p.construction?.plannedProgress),actual=rateValue(p.construction?.actualProgress);return {date:p.progressAsOf||r?.date||p.asOf||'',planned,actual,gap:planned==null||actual==null?null:actual-planned};}
  function calculatedPlanValue(elapsed){return elapsed?.rate==null?null:String(Number(elapsed.rate.toFixed(1)));}
+ function withActualProgressGuide(field){
+  return field.replace('<input ','<input aria-describedby="progress-actual-guide" ')
+   .replace('</label>','<span id="progress-actual-guide" class="progress-actual-guide">기록일 기준 사업의 실제 진행 상황을 종합해 책임자가 판단한 공정률을 입력해 주세요.</span></label>');
+ }
  function elapsedPercent(elapsed){const value=calculatedPlanValue(elapsed);return value===null?'확인 필요':A.num(value)+'%';}
  function elapsedExplanation(elapsed){
   const displayDate=value=>A.legal.isDate(value)?value.replace(/-/g,'.'):'확인 필요';
@@ -312,7 +316,7 @@
    +section('progress','공정률',constructionField(progressDefinition,progressDate,false,'progressAsOf')
     +constructionField(byKey.get('construction__plannedProgress'),planned)
     +elapsedDisclosure(p,elapsed,originalPlan,prefillProgress)
-    +constructionField(byKey.get('construction__actualProgress'),p.construction?.actualProgress))
+    +withActualProgressGuide(constructionField(byKey.get('construction__actualProgress'),p.construction?.actualProgress)))
    +section('agreements','계약·책임준공 약정',agreementDefinitions.map(row=>constructionField(row,p.projectDates?.[row[1]],A.legal.isDate(p.projectDates?.responsibleCompletion)||A.legal.isDate(p.projectDates?.responsibleExtension))).join(''));
   const opened=constructionFingerprint(p);
   const ordered=[...constructionGroups.flatMap(([, ,keys])=>keys.map(key=>'construction__'+key)),'progressAsOf','construction__plannedProgress','construction__actualProgress',...agreementDefinitions.map(fieldName)];
@@ -353,7 +357,7 @@
  function progressRecordForm(p,record,options={}){if(!p||p.deletedAt||p.active===false||!canEdit(p))return A.toast('이 사업의 공정률을 수정할 권한이 없습니다.');const opened=record?JSON.stringify(record):null,asOf=record?.date??options.defaultDate??A.today;
   const elapsed=A.processMap?.plannedElapsed?.(p,asOf),originalPlan=record?.planned??'';
   const planned=A.field('planned','계획 공정률(%)',calculatedPlanValue(elapsed)??originalPlan,'number');
-  A.form('기준일별 공정률',A.field('date','기준일',asOf,'date').replace('<span>기준일</span>','<span>기준일<b class="permit-required" aria-label="필수">*</b></span>').replace('<input ','<input aria-required="true" ')+'<div class="progress-planned-field">'+planned+elapsedDisclosure(p,elapsed,originalPlan,true)+'</div>'+A.field('actual','실제 공정률(%)',record?.actual??'','number'),values=>{const current=A.state.projects.find(x=>x.id===p.id&&!x.deletedAt&&x.active!==false);if(!current||A.ui.projectId!==p.id||A.current()?.id!==p.id)throw A.inputError({date:'사업이 변경되거나 삭제되어 저장하지 않았습니다. 입력값을 확인한 뒤 다시 열어 주세요.'});if(!canEdit(current))throw A.inputError({date:'이 사업의 수정 권한이 변경되어 저장하지 않았습니다. 입력값을 확인해 주세요.'});if(record&&JSON.stringify(progressRows(current).find(x=>x.id===record.id))!==opened)throw A.inputError({date:'수정할 공정률 기록이 변경되었습니다. 입력값을 보존했으니 다시 확인해 주세요.'});if(!record&&progressRows(current).some(row=>row.date===values.date))throw A.inputError({date:'같은 기준일의 기록이 있습니다. 공정 이력에서 해당 기록을 수정해 주세요.'});return storeProgress(current,values,record?.id);},'저장',{
+  A.form('기준일별 공정률',A.field('date','기준일',asOf,'date').replace('<span>기준일</span>','<span>기준일<b class="permit-required" aria-label="필수">*</b></span>').replace('<input ','<input aria-required="true" ')+'<div class="progress-planned-field">'+planned+elapsedDisclosure(p,elapsed,originalPlan,true)+'</div>'+withActualProgressGuide(A.field('actual','실제 공정률(%)',record?.actual??'','number')),values=>{const current=A.state.projects.find(x=>x.id===p.id&&!x.deletedAt&&x.active!==false);if(!current||A.ui.projectId!==p.id||A.current()?.id!==p.id)throw A.inputError({date:'사업이 변경되거나 삭제되어 저장하지 않았습니다. 입력값을 확인한 뒤 다시 열어 주세요.'});if(!canEdit(current))throw A.inputError({date:'이 사업의 수정 권한이 변경되어 저장하지 않았습니다. 입력값을 확인해 주세요.'});if(record&&JSON.stringify(progressRows(current).find(x=>x.id===record.id))!==opened)throw A.inputError({date:'수정할 공정률 기록이 변경되었습니다. 입력값을 보존했으니 다시 확인해 주세요.'});if(!record&&progressRows(current).some(row=>row.date===values.date))throw A.inputError({date:'같은 기준일의 기록이 있습니다. 공정 이력에서 해당 기록을 수정해 주세요.'});return storeProgress(current,values,record?.id);},'저장',{
    ...(options.direct?{}:A.formParentOptions(()=>restoreProgressHistory(p.id))),
    draftAdapter:{resume:()=>queueMicrotask(()=>refreshElapsed(document.getElementById('app-form'),p))}
   });}

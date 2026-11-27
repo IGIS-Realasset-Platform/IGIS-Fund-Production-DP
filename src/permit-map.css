@@ -164,6 +164,21 @@
 .dp-app #content .construction-progress-notice{margin:4px 0 0;font-size:12px;line-height:20px;color:#677181;word-break:keep-all}
 .progress-elapsed{max-width:100%;min-width:0;margin:4px 0 0;color:#4b566b;font-size:13px;line-height:1.5}
 .progress-planned-field{min-width:0}
+.field:has(>.progress-actual-guide){
+  display:grid;grid-template-columns:minmax(76px,1fr) minmax(0,1.4fr);align-items:center;column-gap:12px;
+}
+.field:has(>.progress-actual-guide)>:is(span:first-child,.field-error){grid-column:1/-1}
+.field>.progress-actual-guide{line-height:1.5;word-break:keep-all}
+.construction-input-fields>.field:has(>.progress-actual-guide){
+  grid-template-columns:minmax(180px,26%) minmax(76px,160px) minmax(0,1fr);column-gap:16px;
+}
+.construction-input-fields>.field:has(>.progress-actual-guide)>span:first-child{grid-column:1;padding-top:0}
+.construction-input-fields>.field:has(>.progress-actual-guide)>.field-error{grid-column:2/-1}
+@media(max-width:600px){
+  .construction-input-fields>.field:has(>.progress-actual-guide){grid-template-columns:minmax(76px,1fr) minmax(0,1.4fr)}
+  .construction-input-fields>.field:has(>.progress-actual-guide)>:is(span:first-child,.field-error){grid-column:1/-1}
+  .construction-input-fields>.field:has(>.progress-actual-guide)>input{grid-column:1}
+}
 .construction-input-fields>.field:has(+.progress-elapsed){padding-bottom:0;border-bottom:0}
 .construction-input-fields>.progress-elapsed{margin:2px 0 0;padding:0 0 8px calc(max(180px,26%) + 16px);border-bottom:1px solid var(--line)}
 @media(max-width:600px){.construction-input-fields>.progress-elapsed{padding-inline-start:0}}
