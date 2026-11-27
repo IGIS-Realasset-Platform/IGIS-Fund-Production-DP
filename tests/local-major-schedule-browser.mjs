@@ -67,24 +67,28 @@ try{
  await page.keyboard.press('Escape');
  await page.locator('#sidebar [data-view="overview"]').click();
 
- async function link(name,sourcePhrase){
-  await panel.getByRole('button',{name:'+ 일정 추가',exact:true}).click();
-  await choice.waitFor();
-  const source=await choice.locator('option').filter({hasText:sourcePhrase}).first().getAttribute('value');
-  await choice.selectOption(source);
-  await editor.locator('[name=name]').fill(name);
-  await editor.getByRole('button',{name:'저장',exact:true}).click();
-  await editor.waitFor({state:'hidden'});
- }
- await link('토지매입 잔금','토지매입 잔금');
- await sourceId('토지매입 잔금').click();
+ await sourceId('부지').click();
  await dialog.getByRole('heading',{name:'토지매입 잔금',exact:true}).waitFor();
  assert.match(await dialog.innerText(),/2025\.06\.26/);
  assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'land');
  await page.keyboard.press('Escape');
  await page.locator('#sidebar [data-view="overview"]').click();
- await link('본PF 약정','본PF 약정');
- await sourceId('본PF 약정').click();
+ await panel.getByRole('button',{name:'+ 일정 추가',exact:true}).click();
+ await choice.waitFor();
+ assert.equal(await choice.locator('option').filter({hasText:/토지매입 잔금|본PF 약정/}).count(),0);
+ assert.equal(await choice.locator('option').filter({hasText:/^토지매입 계약 ·/}).count(),1);
+ await editor.getByRole('button',{name:'본PF 일정에서 연결',exact:true}).click();
+ assert.match(await editor.locator('[data-source-comparison]').innerText(),/2027\.01\.31[\s\S]*2026\.11\.12/);
+ assert.equal(await choice.inputValue(),'');
+ assert.equal(await choice.locator('option').filter({hasText:'본PF 약정'}).count(),2);
+ await editor.getByRole('button',{name:'취소',exact:true}).click();
+ assert.match(await step('본PF').innerText(),/2027\.01\.31/);
+ await step('본PF').getByRole('button',{name:'본PF 일정 연결'}).click();
+ await choice.selectOption(await choice.locator('option').filter({hasText:'엔에이치농협캐피탈'}).getAttribute('value'));
+ await editor.getByRole('button',{name:'저장',exact:true}).click();
+ await editor.waitFor({state:'hidden'});
+ assert.match(await step('본PF').innerText(),/2026\.11\.12/);
+ await sourceId('본PF').click();
  await dialog.getByText('엔에이치농협캐피탈').first().waitFor();
  assert.equal(await page.evaluate(()=>App.ui.view),'finance');
  await page.keyboard.press('Escape');
@@ -93,6 +97,9 @@ try{
  await editor.getByRole('button',{name:'저장',exact:true}).click();
  await editor.getByText('연결할 담당 메뉴 일정을 선택해 주세요.',{exact:true}).waitFor();
  await editor.getByRole('button',{name:'직접 입력'}).click();
+ await editor.locator('[name=name]').fill('본PF 약정');
+ await editor.getByRole('button',{name:'저장',exact:true}).click();
+ await editor.getByText('이미 있는 ‘본PF’ 일정에서 연결하거나 수정해 주세요.',{exact:true}).waitFor();
  await editor.locator('[name=name]').fill('투자심의');
  await editor.locator('[name=expected]').fill('2026-12-10');
  await editor.getByRole('button',{name:'저장',exact:true}).click();
@@ -105,6 +112,8 @@ try{
  const saved=await workspace(),before=original.state.projects.find(p=>p.id===selected),after=saved.state.projects.find(p=>p.id===selected);
  for(const key of ['permits','landContracts','landPaymentSchedule','loans','construction','reportingRules'])assert.deepEqual(after[key],before[key],key);
  assert.equal(after.milestones.find(x=>x.name==='인허가').expected,'2026-12-20');
+ assert.deepEqual(after.milestones.slice(0,before.milestones.length).map(x=>x.id),before.milestones.map(x=>x.id));
+ assert.equal(after.milestones.find(x=>x.name==='본PF').expected,'2027-01-31');
  assert.deepEqual(saved.state.projects.filter(p=>p.id!==selected),original.state.projects.filter(p=>p.id!==selected));
  await sourceId('인허가').click();
  await dialog.getByRole('button',{name:'인허가 정보 수정'}).click();
@@ -118,12 +127,12 @@ try{
  assert.match(await projectRow.locator('[data-pf-label="다음 일정"]').innerText(),/인허가\s+2026\.12\.05/);
  await projectRow.locator('[data-view=overview]').click();
  assert.match(await step('인허가').innerText(),/2026\.12\.05/);
- await step('토지매입 잔금').getByRole('button',{name:'토지매입 잔금 일정 수정'}).click();
+ await step('부지').getByRole('button',{name:'부지 일정 수정'}).click();
  await editor.getByRole('button',{name:'개요에서 제거'}).click();
  await dialog.getByRole('button',{name:'개요에서 제거',exact:true}).click();
- await step('토지매입 잔금').waitFor({state:'hidden'});
+ await step('부지').waitFor({state:'hidden'});
  assert.deepEqual((await workspace()).state.projects.find(p=>p.id===selected).landPaymentSchedule,before.landPaymentSchedule);
- await page.setViewportSize({width:620,height:900});
+ await page.setViewportSize({width:440,height:900});
  assert(await panel.locator('.dp-timeline').evaluate(el=>el.scrollWidth>el.clientWidth));
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
  console.log(JSON.stringify({overview:true,comparedDates:true,detailLinks:4,directEntry:true,saveAndReload:true,sourceEditAndPortfolio:true,removeWithoutDeletingSource:true,externalWrites:0}));

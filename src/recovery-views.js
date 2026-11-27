@@ -79,6 +79,19 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value?value:'';
  const shownDate=value=>value?String(value).replaceAll('-','.'):'—';
  const sourceKey=(kind,id='')=>JSON.stringify([kind,id]);
+ const scheduleName=value=>String(value||'').replace(/\s+/g,'').toUpperCase();
+ function milestoneGroup(name){
+  const key=scheduleName(name);
+  if(['부지','부지확보','토지매입','토지잔금','토지매입잔금','토지대금잔금'].includes(key))return 'landBalance';
+  if(['본PF','본PF약정'].includes(key))return 'mainPf';
+  return '';
+ }
+ function sourceGroup(source){
+  if(source.kind==='landPayment'&&['잔금','잔금지급','토지잔금','토지매입잔금','토지대금잔금'].includes(scheduleName(source.record.category)))return 'landBalance';
+  if(source.kind==='loan'&&scheduleName(source.record.type)==='본PF')return 'mainPf';
+  return '';
+ }
+ const milestoneDate=row=>row.actual||row.expected||row.planned||'';
  const constructionDates=p=>{
   const c=p.construction||{};
   return [validDate(c.plannedStart),validDate(c.actualStart),validDate(c.revisedCompletion)||validDate(c.plannedCompletion),validDate(c.actualCompletion)];
@@ -114,7 +127,7 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
   for(const x of records('sales'))add('sale',x.id,'분양·매각','sales',(x.category||'분양·매각')+' 개시','',x.start,'',validDate(x.start)?'개시일 등록':'',x);
   return sources;
  }
- function automaticRefs(p,rows=listMilestones(p)){
+ function automaticRefs(p,rows=listMilestones(p),sources=sourceCatalog(p)){
   const refs=new Map(),[start,started,completion,completed]=constructionDates(p);
   for(const [kind,name,expected,actual] of [['start','착공',start,started],['completion','준공',completion,completed]]){
    const matches=rows.filter(x=>x.active!==false&&x.name?.trim()===name),row=matches[0];
@@ -122,10 +135,18 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
    if(rows.some(x=>x.active!==false&&x.sourceRef?.kind===kind))continue;
    if((row.actual||'')===actual&&(row.actual||row.expected||row.planned)===(actual||expected))refs.set(row.id,{kind,id:'',reportLabel:row.name});
   }
+  for(const group of ['landBalance','mainPf']){
+   const matches=rows.filter(row=>row.active!==false&&milestoneGroup(row.name)===group),row=matches[0];
+   if(matches.length!==1||row.sourceRef||!validDate(milestoneDate(row)))continue;
+   const related=sources.filter(source=>sourceGroup(source)===group);
+   if(related.some(source=>rows.some(item=>item.active!==false&&item.sourceRef?.kind===source.kind&&item.sourceRef.id===source.id)))continue;
+   const sameDate=related.filter(source=>milestoneDate(source)===milestoneDate(row)&&(!row.actual||row.actual===source.actual));
+   if(sameDate.length===1)refs.set(row.id,{kind:sameDate[0].kind,id:sameDate[0].id,reportLabel:row.name});
+  }
   return refs;
  }
  function displayMilestones(p){
-  const rows=listMilestones(p),refs=automaticRefs(p,rows),sources=new Map(sourceCatalog(p).map(s=>[s.key,s]));
+  const rows=listMilestones(p),catalog=sourceCatalog(p),refs=automaticRefs(p,rows,catalog),sources=new Map(catalog.map(s=>[s.key,s]));
   return rows.map(row=>{
    const ref=row.sourceRef||refs.get(row.id);
    if(!ref)return {...row,linkedSource:null};
@@ -133,19 +154,38 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
    return {...row,planned:source?.expected||'',expected:source?.expected||'',actual:source?.actual||'',status:source?.status||'연결 확인 필요',linkedSource:source||null,sourceRef:ref};
   });
  }
+ function existingScheduleGroup(row){
+  return row.linkedSource&&sourceGroup(row.linkedSource)||milestoneGroup(row.name);
+ }
  function sourceOptions(p,id=''){
   const rows=displayMilestones(p),used=new Set(rows.filter(row=>row.id!==id&&row.active!==false&&row.sourceRef).map(row=>sourceKey(row.sourceRef.kind,row.sourceRef.id)));
-  const current=rows.find(row=>row.id===id)?.linkedSource?.key;
-  return sourceCatalog(p).filter(source=>!used.has(source.key)&&(source.key===current||source.status!=='해당 없음'&&(source.expected||source.actual||source.record)));
+  const target=rows.find(row=>row.id===id),current=target?.linkedSource?.key,targetGroup=target&&existingScheduleGroup(target);
+  const reserved=Map.groupBy(rows.filter(row=>row.id!==id&&row.active!==false),existingScheduleGroup);
+  return sourceCatalog(p).filter(source=>{
+   if(used.has(source.key))return false;
+   if(source.key===current)return true;
+   const group=sourceGroup(source);
+   if(source.status==='해당 없음'||targetGroup&&group!==targetGroup)return false;
+   if(group&&group!==targetGroup&&reserved.get(group)?.some(row=>{
+    const linked=row.linkedSource;
+    if(!linked||!milestoneDate(linked)||!milestoneDate(source))return true;
+    return group==='landBalance'?linked.record?.contractId===source.record.contractId:milestoneDate(linked)===milestoneDate(source);
+   }))return false;
+   return !!(source.expected||source.actual||source.record);
+  });
  }
- // Record a matching legacy reference in the same write that changes its construction dates.
+ // Preserve an already inferred link in the same write that changes its source or makes the match ambiguous.
  function retainAutomaticLinks(before,after){
+  const oldProjects=new Map(before.projects.map(p=>[p.id,p]));
   for(const p of after.projects){
-   const old=before.projects.find(row=>row.id===p.id);
-   if(!old||JSON.stringify(constructionDates(old))===JSON.stringify(constructionDates(p)))continue;
-   const refs=automaticRefs(old);
-   for(const row of listMilestones(p))if(!Object.hasOwn(row,'sourceRef')&&refs.has(row.id)){
-    row.sourceRef=refs.get(row.id);row.sourceType='linked';
+   const old=oldProjects.get(p.id);
+   if(!old||['construction','landContracts','landPaymentSchedule','loans'].every(key=>JSON.stringify(old[key])===JSON.stringify(p[key])))continue;
+   const refs=automaticRefs(old),remaining=automaticRefs(p),oldRows=new Map(listMilestones(old).map(row=>[row.id,row]));
+   for(const row of listMilestones(p)){
+    const ref=refs.get(row.id),previous=oldRows.get(row.id),inferred=remaining.get(row.id);
+    if(!ref||row.sourceRef||row.active===false||row.name!==previous.name||milestoneDate(row)!==milestoneDate(previous))continue;
+    if(inferred?.kind===ref.kind&&inferred.id===ref.id)continue;
+    row.sourceRef=ref;row.sourceType='linked';
    }
   }
  }
@@ -165,10 +205,12 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
   if(!rows.length)return A.empty('등록된 사업 주요 일정이 없습니다.');
   return `<div class="dp-timeline" style="--steps:${rows.length}" data-scroll-key="major-schedule">${rows.map(x=>{
    const edit=editable&&x.active!==false,linked=x.linkedSource&&A.canUseView(x.linkedSource.view)&&A.canUseAction('milestone-source-open');
-   const action=edit?A.btn('수정','milestone-edit',{id:x.id},'small').replace('<button ','<button aria-label="'+E(x.name+' 일정 수정')+'" '):'';
+   const connect=edit&&!x.sourceRef&&milestoneGroup(x.name)&&sourceOptions(p,x.id).length;
+   const label=connect?'연결':'수정';
+   const action=edit?A.btn(label,'milestone-edit',{id:x.id},'small').replace('<button ','<button aria-label="'+E(x.name+' 일정 '+label)+'" '):'';
    const title=linked?A.btn(x.name,'milestone-source-open',{id:x.id,projectId:p.id},'table-link dp-milestone-source').replace('<button ','<button aria-label="'+E(x.name+' 담당 메뉴 상세 보기')+'" '):E(x.name);
    const entered=x.linkedSource?.kind==='loan'&&x.actual?'약정일':x.linkedSource?.kind==='sale'&&x.expected?'개시일':x.actual?'실제':x.expected||x.planned?'예정':'';
-   const status=[entered,x.status].filter((item,index,labels)=>item&&labels.indexOf(item)===index).join(' · ')||'일정 미정';
+   const status=entered==='약정일'?entered:[entered,x.status].filter((item,index,labels)=>item&&labels.indexOf(item)===index).join(' · ')||'일정 미정';
    return `<div class="dp-timeline-step ${x.actual?'done':x.status==='진행'?'current':''}" role="group"${edit||linked?'':' tabindex="0"'} data-id="${E(x.id)}" data-tip="${E(x.name+'\n'+(x.detail||'')+'\n'+(x.linkedSource?.group||'')+'\n예정 '+(x.expected||x.planned||'—')+'\n실제 '+(x.actual||'—'))}">
     <span class="dp-timeline-marker"><span class="dp-timeline-dot"></span></span><b>${title}</b>
     <div class="dp-milestone-date"><time>${E(shownDate(x.actual||x.expected||x.planned))}</time><small>${E(status)}</small></div>${action}</div>`;
@@ -217,7 +259,9 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
    const displayed=id?displayMilestones(p).find(x=>x.id===id):null,candidates=sourceOptions(p,id);
    const values=row?{name:row.name||'',detail:row.detail||'',expected:row.expected||row.planned||'',actual:row.actual||'',status:row.actual?'완료':row.status||'예정'}:{name:'',detail:'',expected:'',actual:'',status:'예정'};
    values.sourceKey=displayed?.linkedSource?.key||'';
-   scheduleDraft={projectId:p.id,id,afterId,values:A.clone(values),baseline:A.clone(values),planned:row?.planned||'',source:milestoneFormSource(row),ref:displayed?.sourceRef,mode:displayed?.sourceRef?'link':defaultMode,candidates};
+   const group=row&&milestoneGroup(row.name);
+   const mode=displayed?.sourceRef||group&&candidates.length?'link':defaultMode;
+   scheduleDraft={projectId:p.id,id,afterId,values:A.clone(values),baseline:A.clone(values),planned:row?.planned||'',source:milestoneFormSource(row),ref:displayed?.sourceRef,mode,candidates,group};
    A.setDraftGuard({scope:'schedule',label:id?row.name:'새 일정',isDirty:()=>scheduleDirty(p),save:()=>saveSchedule(p),discard:()=>cancelSchedule(p),resume:error=>{A.render();queueMicrotask(()=>{const form=document.getElementById('milestone-detail-form');if(error&&form)A.showFormErrors(error,form);else form?.querySelector?.('[name="name"]')?.focus?.()})}});
    return scheduleDraft;
  }
@@ -258,6 +302,11 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
     values={name:v.name,detail:v.detail,expected:v.expected,actual:v.status==='완료'?v.actual:'',status:v.status};
     if(!d.id)values.planned=v.expected;
    }
+   if(!d.id){
+    const group=milestoneGroup(values.name);
+    const duplicate=group&&displayMilestones(p).find(row=>row.active!==false&&existingScheduleGroup(row)===group);
+    if(duplicate)throw A.inputError({name:'이미 있는 ‘'+duplicate.name+'’ 일정에서 연결하거나 수정해 주세요.'});
+   }
    const result=d.id?A.milestones.update(p,d.id,values,ref):A.milestones.add(p,values,d.afterId,ref);
    const finish=()=>{if(scheduleDraft===d&&A.current()?.id===d.projectId){const owner=A.state.projects.find(project=>project.id===d.projectId),id=d.id||result?.id;d.saved=true;d.savedId=id;d.savedSource=milestoneFormSource(owner?.milestones?.find(row=>row.id===id));cancelSchedule(p);}return result;};
    if(A.cloudPersistence?.pending?.()){const pending=A.cloudPersistence.wait().then(finish).finally(()=>{if(d.pendingSubmission===pending)d.pendingSubmission=null;});d.pendingSubmission=pending;return pending;}
@@ -267,9 +316,14 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
   const source=d.candidates.find(item=>item.key===d.values.sourceKey);
   const row=d.source;
   const dates=(label,expected,actual)=>'<div><dt>'+E(label)+'</dt><dd>예정 '+E(shownDate(expected))+' · 실제 '+E(shownDate(actual))+'</dd></div>';
-  if(!source)return d.ref?'연결된 일정을 찾을 수 없습니다. 담당 메뉴의 일정을 다시 선택해 주세요.':'';
-  return '<dl>'+(!d.ref&&row?dates('현재 개요 일정',row.expected||row.planned,row.actual):'')+
-   dates(source.label,source.expected,source.actual)+'</dl>';
+  if(!source&&d.ref)return '연결된 일정을 찾을 수 없습니다. 담당 메뉴의 일정을 다시 선택해 주세요.';
+  const current=!d.ref&&row&&(source||d.group)?dates('현재 개요 일정',row.expected||row.planned,row.actual):'';
+  const uniform=d.group&&d.candidates.length&&d.candidates.every(item=>item.expected===d.candidates[0].expected&&item.actual===d.candidates[0].actual);
+  const candidate=source||(uniform?d.candidates[0]:null);
+  const comparison=candidate&&(candidate.kind==='loan'
+   ?'<div><dt>'+E(candidate.label+(source&&candidate.context?' · '+candidate.context:''))+'</dt><dd>약정일 '+E(shownDate(candidate.actual))+'</dd></div>'
+   :dates(candidate.label,candidate.expected,candidate.actual));
+  return current||comparison?'<dl>'+current+(comparison||'')+'</dl>':'';
  }
  function sourceField(d){
   const groups=Map.groupBy(d.candidates,item=>item.group);
@@ -281,7 +335,9 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
   const d=scheduleDraft;if(!d||d.projectId!==p.id)return '';
   const v=d.values,rows=listMilestones(p),index=rows.findIndex(x=>x.id===d.id),link=d.mode==='link';
   const modes=d.ref?'':'<div class="inline dp-milestone-modes" aria-label="일정 입력 방식">'+[['link','기존 일정 연결'],['manual','직접 입력']].map(([mode,label])=>A.btn(label,'milestone-mode',{mode},d.mode===mode?'primary':'small').replace('<button ','<button aria-pressed="'+(d.mode===mode)+'" ')).join('')+'</div>';
-  const dates=link?sourceField(d):A.field('expected','예정일',v.expected,'date')+A.field('status','상태',v.status,'select',['예정','진행','완료','보류'])+'<div data-completion-field '+(v.status==='완료'?'':'hidden')+'>'+A.field('actual','실제 완료일',v.actual,'date')+'</div>';
+  const existing=!d.id&&link?displayMilestones(p).filter(row=>row.active!==false&&!row.sourceRef&&milestoneGroup(row.name)&&sourceOptions(p,row.id).length):[];
+  const links=existing.length?'<div class="full inline dp-milestone-existing">'+existing.map(row=>A.btn(row.name+' 일정에서 연결','milestone-edit',{id:row.id},'table-link')).join('')+'</div>':'';
+  const dates=link?links+sourceField(d):A.field('expected','예정일',v.expected,'date')+A.field('status','상태',v.status,'select',['예정','진행','완료','보류'])+'<div data-completion-field '+(v.status==='완료'?'':'hidden')+'>'+A.field('actual','실제 완료일',v.actual,'date')+'</div>';
   return '<div class="dp-milestone-editor" id="milestone-editor"><form id="milestone-detail-form" novalidate><div class="dp-inline-editor-heading"><h3>'+E(d.id?'일정 수정':'일정 추가')+'</h3><span data-schedule-dirty class="muted">'+(scheduleDirty(p)?'저장 전 변경':'')+'</span></div>'+modes+'<div class="form-grid">'+
    (link?dates+A.field('name','개요에 표시할 이름 (선택)',v.name):A.field('name','단계명',v.name)+dates)+A.field('detail','내용',v.detail,'textarea')+'</div>'+
    (!link&&d.planned?'<div class="dp-baseline-date">최초 계획일 <time>'+E(d.planned)+'</time></div>':'')+'<p class="field-error" data-error-summary role="alert"></p><div class="dp-editor-footer"><div class="inline">'+

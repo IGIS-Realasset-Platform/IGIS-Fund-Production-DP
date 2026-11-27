@@ -7,7 +7,8 @@ const fixture={
   {id:'start',name:'착공',planned:'2027-03-31',expected:'2027-03-31',status:'예정'},
   {id:'end',name:'준공',planned:'2030-03-31',expected:'2030-03-31',status:'예정'},
   {id:'permit',name:'인허가',planned:'2026-12-20',expected:'2026-12-20',status:'진행'},
-  {id:'land',name:'부지',actual:'2025-06-26',status:'완료'}
+  {id:'land',name:'부지',actual:'2025-06-26',status:'완료'},
+  {id:'pf',name:'본PF',expected:'2027-01-31',status:'예정'}
  ],
  construction:{plannedStart:'2027-03-31',plannedCompletion:'2030-03-31'},
  permits:[{id:'P',name:'건축허가',expected:'2027-01-31',stage:'신청'}],
@@ -22,13 +23,15 @@ const {A}=h,p=A.current(),raw=()=>JSON.stringify(p.milestones),list=()=>A.milest
 const initial=raw();
 assert.equal(find('start').linkedSource.kind,'start');
 assert.equal(find('end').linkedSource.kind,'completion');
+assert.equal(find('land').linkedSource?.id,'L','기존 부지에 잔금 연결');
+assert.equal(find('pf').linkedSource,null);
 assert.equal(find('permit').linkedSource,null);
 assert.equal(find('permit').expected,'2026-12-20');
 assert.equal(raw(),initial);
 const candidates=A.milestoneLinks.options(p);
-assert.deepEqual(Array.from(candidates,s=>s.kind),['landContract','landPayment','loan','permit','design','sale']);
-assert.equal(candidates.find(s=>s.kind==='landPayment').actual,'2025-06-26');
-assert.equal(candidates.find(s=>s.kind==='loan').actual,'2026-11-12');
+assert.deepEqual(Array.from(candidates,s=>s.kind),['landContract','permit','design','sale']);
+assert.equal(A.milestoneLinks.options(p,'land')[0].actual,'2025-06-26');
+assert.equal(A.milestoneLinks.options(p,'pf')[0].actual,'2026-11-12');
 assert.equal(candidates.find(s=>s.kind==='sale').actual,'');
 const permit=candidates.find(s=>s.kind==='permit');
 A.scheduleEditor.begin(p,'permit');
@@ -66,8 +69,8 @@ assert.equal(find('permit'),undefined);
 console.log('기존 날짜, 개별 선택, 원장 변경과 재접속, 삭제 분리 및 프로젝트 범위 통과');
 
 // Stale candidates and project changes preserve the user's draft and existing records.
-const loan=A.milestoneLinks.options(p).find(x=>x.kind==='loan');
-A.scheduleEditor.begin(p);
+const loan=A.milestoneLinks.options(p,'pf')[0];
+A.scheduleEditor.begin(p,'pf');
 A.scheduleEditor.mode(p,'link');
 A.scheduleEditor.set(p,{sourceKey:loan.key,name:'본PF 약정'});
 p.loans[0].start='2026-11-25';
@@ -101,3 +104,43 @@ Object.assign(converted.milestones[2],{
 converted.milestones.unshift({id:'new',name:'인허가',sourceRef:{kind:'design',id:'D'}});
 assert.equal(JSON.stringify(reportRows(converted)),originalReport);
 console.log('오래된 후보·다른 프로젝트 저장 거부 및 기존 보고서 날짜 보존 통과');
+
+const mainPfId='pf';
+A.scheduleEditor.begin(p,mainPfId);
+assert.match(A.scheduleEditor.render(p),/2027\.01\.31[\s\S]*2026\.11\.12/);
+assert.throws(()=>A.scheduleEditor.save(p),error=>!!error.fieldErrors?.sourceKey,'날짜 차이가 나면 명시적 선택 요구');
+A.scheduleEditor.set(p,{sourceKey:loan.key});
+A.scheduleEditor.save(p);
+assert.deepEqual(Array.from(p.milestones,row=>row.id),fixture.milestones.map(row=>row.id));
+assert.equal(p.milestones.find(row=>row.id===mainPfId).expected,'2027-01-31');
+assert.equal(find(mainPfId).actual,'2026-11-12');
+assert.deepEqual(JSON.parse(JSON.stringify(p.loans)),fixture.loans);
+
+const revisedLand=structuredClone(fixture);
+revisedLand.landPaymentSchedule[0].actualDate='2025-06-28';
+const landHarness=makeHarness({seed:{projects:[revisedLand]},modules:['core','recovery-views']}).A;
+const landProject=landHarness.current(),landView=()=>landHarness.milestoneLinks.list(landProject).find(x=>x.id==='land');
+assert.equal(landView().actual,'2025-06-26');
+assert.equal(landView().linkedSource,null);
+landHarness.scheduleEditor.begin(landProject,'land');
+assert.match(landHarness.scheduleEditor.render(landProject),/2025\.06\.26[\s\S]*2025\.06\.28/);
+landHarness.scheduleEditor.set(landProject,{sourceKey:landHarness.milestoneLinks.options(landProject,'land')[0].key});
+landHarness.scheduleEditor.save(landProject);
+assert.equal(landView().actual,'2025-06-28');
+assert.equal(landProject.milestones.length,fixture.milestones.length);
+
+const sameDate=structuredClone(fixture);
+sameDate.milestones.find(x=>x.id==='pf').expected='2026-11-12';
+assert.equal(A.milestoneLinks.list(sameDate).find(x=>x.id==='pf').linkedSource.id,'F');
+sameDate.loans.push({...sameDate.loans[0],id:'other-lender'});
+assert.equal(A.milestoneLinks.list(sameDate).find(x=>x.id==='pf').linkedSource,null,'동일 날짜 대주가 복수면 직접 선택');
+sameDate.landPaymentSchedule[0].paid=false;
+sameDate.landPaymentSchedule[0].plannedDate='2025-06-26';
+assert.equal(A.milestoneLinks.list(sameDate).find(x=>x.id==='land').linkedSource,null,'지급 예정은 실제 지급과 구별');
+
+A.transaction(()=>{p.landPaymentSchedule[0].actualDate='2025-07-01';});
+assert.equal(find('land').linkedSource.id,'L');
+assert.equal(find('land').actual,'2025-07-01');
+assert.equal(p.milestones.find(x=>x.id==='land').actual,'2025-06-26');
+assert.equal(JSON.stringify(reportRows(p)).includes('2025.06.26'),true,'자동 연결 뒤 보고서의 원래 부지 날짜 보존');
+console.log('기존 부지·본PF 유지, 날짜 차이와 복수 대주, 원장 갱신 및 중복 방지 통과');
