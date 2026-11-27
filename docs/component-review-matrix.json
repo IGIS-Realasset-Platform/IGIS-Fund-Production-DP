@@ -816481,5 +816481,6 @@
 "LOCAL-UI-286":{"component":"공정 현황 수동 기록 지표·기록일·설명","implementation":"실제·계획·계획 대비 세 지표","browser":"Chrome 1440px 한 줄 배치, 지표 차이 8가지, 기록일·설명·편집 취소·이력 진입 통과","serverSave":"미실행","preserved":"공정 현황 높이 279px, 원자료와 저장 기능"},
 "LOCAL-UI-287":{"component":"공정 현황의 실제·계획·계획 대비 수치","implementation":"라벨 오른쪽 32px 숫자","browser":"라벨과의 위치·동일 크기·최소폭1030px에서 한 줄·긴 값·수정 취소 확인","serverSave":"미실행","preserved":"공정 현황 높이 279px, 숫자 계산·기록일·공정맵"},
 "LOCAL-UI-288":{"component":"공정률 지표 간격·기록일·편집 버튼","implementation":"80px 왼쪽 정렬·계획 대비 두 줄·기록일 700·버튼 높이 자동","browser":"카드 최소폭에서 80px 실측, 기록일·두 수치의 마우스 강조 배경 및 위치 확인, 기존 편집 취소 통과","serverSave":"미실행","preserved":"공정 현황 높이 279px, 지표 값·기록일·공정맵"},
-"LOCAL-UI-289":{"component":"공정 현황·공정맵 기본 폭과 지표 간격","implementation":"최소 1232px·지표 간격 50px","browser":"창 1000–1900px 축소·복원, 사이드바 접기, 좌우 정렬, 오른쪽 버튼 접근, 50px 실측","serverSave":"미실행","preserved":"공정 현황 높이 279px, 데이터·편집·공정맵 내부 구조"}
+"LOCAL-UI-289":{"component":"공정 현황·공정맵 기본 폭과 지표 간격","implementation":"최소 1232px·지표 간격 50px","browser":"창 1000–1900px 축소·복원, 사이드바 접기, 좌우 정렬, 오른쪽 버튼 접근, 50px 실측","serverSave":"미실행","preserved":"공정 현황 높이 279px, 데이터·편집·공정맵 내부 구조"},
+"LOCAL-UI-290":{"component":"계획 일정 경과율·계산 근거 펼침·기록일 변경","implementation":"유효한 최초 계획 신청일~공정맵 계획 준공일, 기록일 기준 자동 계산","browser":"클릭·Enter, 기준일 변경·누락 안내와 기존 입력·취소 확인","serverSave":"격리 검증, 실서버 쓰기 미실행","preserved":"수동 공정률·계획 대비·공정 이력·보고서 저장자료"}
 }

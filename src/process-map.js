@@ -4,6 +4,26 @@
  const live=xs=>(xs||[]).filter(x=>!x.deletedAt&&x.active!==false),E=value=>A.esc(value),DAY=86400000;
  function day(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;const time=Date.parse(value+'T00:00:00Z');return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value?Math.floor(time/DAY):null;}
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.'),range=(start,end)=>start||end?date(start)+' ~ '+date(end):'—';
+ const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
+ function plannedElapsed(p,asOf){
+  const permits=live(p.permits).filter(row=>![row.stage,row.handling].some(status=>/해당\s*없음/.test(status||''))&&day(row.plannedApplication)!==null);
+  permits.sort((a,b)=>a.plannedApplication.localeCompare(b.plannedApplication));
+  const first=permits[0],c=p.construction||{};
+  const start=first?.plannedApplication,end=plannedCompletion(c);
+  const startDay=day(start),endDay=day(end),recordDay=day(asOf);
+  const result={
+   start,startName:first?.name,end,endLabel:c.revisedCompletion?'변경 준공예정일':'계획 준공일',asOf,
+   rate:null,issues:[]
+  };
+  if(startDay===null)result.issues.push('인허가 계획 신청일');
+  if(endDay===null)result.issues.push(result.endLabel);
+  if(recordDay===null)result.issues.push('공정률 기록일');
+  if(result.issues.length)return result;
+  const totalDays=endDay-startDay;
+  if(totalDays<=0)return {...result,invalidRange:true};
+  const elapsedDays=Math.max(0,Math.min(recordDay-startDay,totalDays));
+  return {...result,totalDays,elapsedDays,rate:elapsedDays/totalDays*100};
+ }
  function workRow(item,action='process-item-open',section=''){
   const events=[],periods=[];
   for(const[kind,start,end]of [['planned','plannedStart','plannedEnd'],['actual','actualStart','actualEnd']]){
@@ -13,7 +33,7 @@
   return {id:item.id,name:item.name,stage:item.status||'',record:item,events,periods,action,section,periodLabels:{planned:"계획 시작~완료",actual:"실제 시작~완료"}};
  }
  function groups(p){
-  const c=p.construction||{},items=live(p.processScheduleItems),construction=workRow({id:'project-construction',name:'착공 ~ 준공',plannedStart:c.plannedStart,plannedEnd:c.revisedCompletion||c.plannedCompletion,actualStart:c.actualStart,actualEnd:c.actualCompletion,status:c.suspended==='예'?'공사 중단':c.actualCompletion?'완료':c.actualStart?'진행 중':'착공 예정'},'process-construction-open');
+  const c=p.construction||{},items=live(p.processScheduleItems),construction=workRow({id:'project-construction',name:'착공 ~ 준공',plannedStart:c.plannedStart,plannedEnd:plannedCompletion(c),actualStart:c.actualStart,actualEnd:c.actualCompletion,status:c.suspended==='예'?'공사 중단':c.actualCompletion?'완료':c.actualStart?'진행 중':'착공 예정'},'process-construction-open');
   return [{key:'permits',name:'인허가',rows:A.permitMap.mapProjection(p).rows},{key:'design',name:'설계',rows:items.filter(x=>x.group==='design').map(x=>workRow(x))},{key:'construction',name:'시공',rows:[construction,...items.filter(x=>x.group==='construction').map(x=>workRow(x))]}];
  }
  // Counts describe individual schedules, never the separately recorded progress percentage.
@@ -120,5 +140,5 @@
  A.on('process-item-add',b=>openItem(A.current(),null,b.dataset.group));
  A.on('process-item-delete',b=>{const p=A.current(),row=live(p?.processScheduleItems).find(r=>r.id===b.dataset.id);if(!row||!A.permitViews.canEdit(p))return A.toast('삭제할 일정과 권한을 확인해 주세요.');const baseline=JSON.stringify(row);A.confirmDelete(row.name,()=>saveItem(p.id,row.id,baseline,{name:row.name,deletedAt:new Date().toISOString()}));});
  A.on('process-construction-open',()=>{const p=A.current();if(A.permitViews.canEdit(p))return A.permitViews.openConstructionEditor(p);const c=p.construction||{};A.modal('착공·준공 일정',A.table(['항목','계획','실제'],[['착공',E(date(c.plannedStart)),E(date(c.actualStart))],['준공',E(date(c.revisedCompletion||c.plannedCompletion)),E(date(c.actualCompletion))]]));});
- A.processMap={groups,summary,renderSummary,axisFor,render,scheduleTables,validate,saveItem,saveNew};
+ A.processMap={groups,summary,plannedElapsed,renderSummary,axisFor,render,scheduleTables,validate,saveItem,saveNew};
 })(App);

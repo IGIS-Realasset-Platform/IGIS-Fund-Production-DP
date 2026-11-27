@@ -162,6 +162,18 @@
 .dp-app #content .construction-progress-gap.behind{color:#e32436}
 .dp-app #content .construction-progress-date{display:flex;align-items:baseline;gap:10px;margin-top:14px;font-size:14px;line-height:20px;font-weight:700;color:#6b7380}
 .dp-app #content .construction-progress-notice{margin:4px 0 0;font-size:12px;line-height:20px;color:#677181;word-break:keep-all}
+.progress-elapsed{max-width:100%;min-width:0;margin:4px 0 0;color:#4b566b;font-size:13px;line-height:1.5}
+.construction-manual-progress .progress-elapsed{margin-top:0}
+.progress-elapsed summary{width:fit-content;padding:2px 0;color:#293982;font-weight:600;cursor:pointer}
+.progress-elapsed summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+.progress-elapsed summary strong{margin-inline:5px;font-size:14px;font-variant-numeric:tabular-nums}
+.progress-elapsed summary small{color:#677181;font-size:12px;font-weight:500}
+.progress-elapsed-detail{margin-top:6px;padding:10px 12px;border:1px solid #dce0e8;border-radius:10px;background:#f3f5f8}
+.progress-elapsed-detail dl{display:grid;gap:4px;margin:0 0 8px}
+.progress-elapsed-detail dl>div{display:flex;flex-wrap:wrap;gap:2px 12px}
+.progress-elapsed-detail dd{margin:0;font-weight:600}
+.progress-elapsed-detail p{margin:0}
+.progress-elapsed-detail .progress-elapsed-formula{margin:0 0 4px;color:#293982;font-weight:700}
 .dp-app #content .process-summary{min-width:0}
 .dp-app #content .process-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 8px}
 .dp-app #content .process-summary-heading>span{font-size:12px;color:#77808e}

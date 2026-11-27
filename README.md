@@ -10,6 +10,8 @@
 
 REVIEW-PREVIEW-04: 작업 저장소는 `IGIS-Realasset-Platform/IGIS-Fund-Production-DP`, 브랜치는 `codex/idm-ui-review`입니다. 에이전트는 최신 로컬 자료 포함·검증·커밋까지만 합니다. 사용자가 GitHub Desktop에서 작업 브랜치를 푸시하면 공유 검토본이 자동 빌드·배포됩니다. [배포 연결 및 검증](docs/review-publication.md).
 
+LOCAL-UI-290 공정 현황과 기록 창에 계획 일정 경과율과 계산 근거를 표시합니다. [검수](docs/local-ui-290.md)
+
 LOCAL-UI-289 공정 현황·공정맵 최소 1232px, 지표 간격 50px. [검수](docs/local-ui-286.md#local-ui-289-공정-현황과-공정맵-기본-폭)
 
 LOCAL-UI-288 공정률 세 지표를 왼쪽부터 80px 간격으로 배치하고 기록일과 편집 강조를 정리했습니다. [검수](docs/local-ui-286.md#local-ui-288-공정률-간격과-편집-강조)
