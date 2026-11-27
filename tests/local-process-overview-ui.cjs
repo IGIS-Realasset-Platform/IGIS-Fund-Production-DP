@@ -10,11 +10,23 @@ assert.deepEqual(await page.locator('.construction-progress-values .construction
 assert.equal(await page.locator('.process-summary-table thead th').count(),4);
 assert.equal(await page.locator('.process-summary-table').innerText().then(t=>t.includes('0건')),false);
 assert.equal(await page.locator('.construction-progress-values > *').count(),3);
+const metricLayout = await page.locator('.construction-progress-values > div').evaluateAll(rows => rows.map(row => {
+ const [label, number] = row.children;
+ const labelBox = label.getBoundingClientRect();
+ const numberBox = number.getBoundingClientRect();
+ return {
+  rightOfLabel: numberBox.left > labelBox.right,
+  centerDifference: Math.abs((labelBox.top + labelBox.bottom) - (numberBox.top + numberBox.bottom)) / 2,
+  size: getComputedStyle(number.firstElementChild || number).fontSize
+ };
+}));
+assert.ok(metricLayout.every(metric => metric.rightOfLabel && metric.centerDifference < 2), 'numbers sit to the right of their labels');
+assert.deepEqual(metricLayout.map(metric => metric.size), ['32px', '32px', '32px']);
 assert.match(await page.locator('.process-summary-heading').innerText(),/\d{4}\.\d{2}\.\d{2} 기준/);
 assert.equal(await page.locator('.process-summary-next span').count()>0,true);
 const layout=await page.locator('.construction-overview-grid').evaluate(el=>{const box=el.getBoundingClientRect(),left=el.firstElementChild.getBoundingClientRect(),right=el.lastElementChild.getBoundingClientRect(),panel=el.closest('.panel').getBoundingClientRect(),number=el.querySelector('.construction-progress-actual [data-construction-field]');return {left:left.x,right:right.x,topDelta:Math.abs(left.y-right.y),height:panel.height,font:getComputedStyle(number).fontSize,width:box.width}});
 await page.locator('.construction-stage-group').screenshot({path:'/private/tmp/process282-initial.png'});console.log('layout',layout);assert.equal(layout.topDelta,0);assert.ok(layout.right>layout.left);assert.ok(layout.height<=280,'compact overview height');assert.equal(layout.font,'32px');
-await page.locator('.construction-manual-progress').screenshot({path:'/private/tmp/igis-progress-286.png'});
+await page.locator('.construction-manual-progress').screenshot({path:'/private/tmp/igis-progress-287.png'});
 assert.equal(await page.locator('.construction-progress-notice').innerText(),'실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.');
 assert.equal(await page.locator('.construction-progress-date').evaluate(el=>getComputedStyle(el).fontSize),'14px');
 await page.locator('[data-action="construction-detail"]').first().click();await page.locator('#app-dialog[open]').waitFor();assert.match(await page.locator('#app-dialog').innerText(),/공정 이력/);await page.keyboard.press('Escape');
