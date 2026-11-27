@@ -816488,5 +816488,6 @@
 "LOCAL-UI-293":{"component":"메인 계획 공정률의 첫 기록 전 표시","implementation":"오늘 기준 자동값·계산일 표시, 첫 기록 후 저장값 표시","browser":"자동값 75%, 수정 창의 동일 기준일, 취소, 첫 기록 뒤 0% 표시와 최소폭 확인","serverSave":"격리 저장 검사, 실서버 쓰기 미실행","preserved":"수동 기록 및 공정 이력·보고서 원자료"},
 "LOCAL-UI-294":{"component":"실제 공정률 미입력·0% 구분","implementation":"초기 미기록과 실제 0% 저장을 구별","browser":"메인·두 편집 창, 계획만 저장 null과 실제 0% 저장·재편집 확인","serverSave":"격리 저장 검사, 실서버 쓰기 미실행","preserved":"직접 저장한 0%, 수동 기록일과 계획 자동값"},
 "LOCAL-UI-295":{"component":"공정 현황 하단 안내 문구","implementation":"이전 문구 복원","browser":"첫 기록 전·후의 정확한 문장과 기존 지표 표시 확인","serverSave":"격리 검사","preserved":"자동 계획값·계산일·실제 미입력과 저장한 0%"},
-"LOCAL-UI-296":{"component":"공정 현황 날짜 라벨","implementation":"기록일 복원","browser":"첫 기록 전·후 동일 라벨, 날짜 값과 자동 계획값 확인","serverSave":"격리 검사","preserved":"자동 계산과 날짜 값·수동 기록"}
+"LOCAL-UI-296":{"component":"공정 현황 날짜 라벨","implementation":"기록일 복원","browser":"첫 기록 전·후 동일 라벨, 날짜 값과 자동 계획값 확인","serverSave":"격리 검사","preserved":"자동 계산과 날짜 값·수동 기록"},
+"LOCAL-UI-297":{"component":"공정 현황 계획 대비","implementation":"실제 미입력은 대시, 저장한 0%는 차이 계산","browser":"첫 기록 전·계획만 저장 후 대시, 실제 0% 저장 후 -75%p 확인","serverSave":"격리 검사","preserved":"계획 자동값·수동 기록"}
 }

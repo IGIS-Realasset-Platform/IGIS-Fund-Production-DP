@@ -386,7 +386,7 @@
   const field=(key,kind='text')=>value('construction',key,c[key],kind),modify=section=>editable?A.btn('수정','construction-section-edit',{section},'small'):'';
   const facts=(rows,className='')=>'<dl class="construction-facts '+className+'">'+rows.map(([label,content])=>'<div><dt>'+E(label)+'</dt><dd>'+content+'</dd></div>').join('')+'</dl>';
   const gap=estimate!==null||current.gap==null?null:Number(current.gap.toFixed(1));
-  const gapText=gap==null?'미확인':(gap>0?'+':'')+A.num(gap)+'%p';
+  const gapText=current.actual==null?'—':gap==null?'미확인':(gap>0?'+':'')+A.num(gap)+'%p';
   const manual=`<section class="construction-manual-progress" aria-label="공정률">
     <div class="construction-progress-values">
       <div class="construction-progress-actual"><span class="construction-progress-label">실제<br>공정률</span>${actual}</div>

@@ -63,3 +63,11 @@ src/permit-views.js SHA256 `4d047cb82f919d72ef079aac168866ac477c21f8eb4be9d70416
 Chrome에서 최초 기록 전 라벨 불일치를 재현했다. 복원 후 첫 기록 전과 저장 후의 라벨 및 기존 날짜와 자동 계획값을 검증했다. Node 24 캡처 revision 28과 검토 패키지 검사 통과. Excel 검수 기록은 로컬 작업실의 LOCAL-UI-296-검수.xlsx에 남겼다.
 
 src/permit-views.js SHA256 `edfff10c46c5ec408685d208ee93a2f7cfc1ca400cf7da80e25b1e4781fcbc81`
+
+## LOCAL-UI-297 실제 미입력 시 계획 대비 표시
+
+공정 현황에서 실제 공정률이 비어 있을 때 계획 대비를 ‘—’로 표시한다. 저장한 실제 0%는 계산에 포함한다. 계획만 비어 있는 경우와 저장된 데이터의 의미는 유지한다.
+
+Chrome에서 기존 미확인 표기를 재현했다. 수정 후 첫 기록 전과 계획만 저장한 경우에 ‘—’를 확인했고, 계획 75%와 실제 0%를 저장하면 −75%p가 표시되는 것을 확인했다. Node 24 캡처 revision 28과 검토 패키지 검사 통과. 검수 Excel은 로컬 작업실의 LOCAL-UI-297-검수.xlsx에 남겼다.
+
+src/permit-views.js SHA256 `e77d30908c0ac5b9612804ab7244cc11ec157b511beeb74725d8f9a003a87c36`
