@@ -65,6 +65,10 @@
 /* LOCAL-UI-274: browser-wide IOTA grouped process schedule (other panels keep their width). */
 .dp-app #content .process-map-panel{max-width:none;box-sizing:border-box;flex-shrink:0}
 .process-map-controls{display:flex;align-items:center;gap:8px;margin-left:auto}
+.process-map-zoom{display:flex;align-items:center;padding:2px;gap:2px;border:1px solid #d2d8e3;border-radius:9px;background:#edf1f8}
+.dp-app #content .panel.process-map-panel .process-map-controls .process-map-zoom .btn{height:28px;min-height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent}
+.dp-app #content .panel.process-map-panel .process-map-controls .process-map-zoom .btn[aria-pressed="true"]{background:#293982;color:#fff}
+.dp-app #content .panel.process-map-panel .process-map-controls .process-map-zoom .btn[aria-pressed="false"]:hover{background:#dfe6f3;color:#293982}
 .dp-app #content .process-map-panel>.panel-body{padding:16px 20px 20px}
 .dp-app #content .process-map-panel .permit-timeline-legend{margin:0 0 12px}
 .dp-app #content .process-map-table tbody :is(th,td){height:48px;min-height:48px}
@@ -223,3 +227,7 @@
 /* LOCAL-UI-281: center both calendar header rows independently of table padding. */
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .permit-timeline-unit{display:flex;align-items:center;justify-content:center;padding:0 1px}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-unit{justify-content:flex-start;padding:0}
+.dp-app #content .process-map-table thead .process-year-unit{border-left:1px solid #b8c3d4}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-tick{height:28px;padding:0;border-right:1px solid #dfe6ee}
+.dp-app #content .process-map-table .process-month-tick .permit-timeline-header-label{font-size:9px;line-height:14px;letter-spacing:-.02em}
+.process-map-panel[data-process-zoom="month"] .permit-timeline-event-label{display:none}

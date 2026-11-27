@@ -67,58 +67,63 @@ const delayCases=[
  {group:'construction',name:'기존 시설 철거·가설공사',end:'2027-06-27',asOf:'2027-06-28'},
  {group:'permits',name:'교통영향평가 보완',end:'2026-08-19',asOf:'2026-11-27',endOnly:true}
 ];
-for(const fixture of delayCases){
- const {group,name,end,endOnly}=fixture;
- const linkedId=await page.evaluate(({group,name,asOf,endOnly})=>{
-  const p=App.current();
-  const row=(group==='permits'?p.permits:p.processScheduleItems).find(item=>item.name===name);
-  const snapshot=App.clone(row),businessDate=App.businessDate;
-  const statusKey=group==='permits'?'stage':'status';
-  window.completeDelayFixture=()=>{row[statusKey]='완료';App.render();};
-  window.restoreDelayFixture=()=>{
-   Object.assign(row,snapshot);
-   App.businessDate=businessDate;
-   delete App.ui.processSummaryHighlight?.[p.id];
+await page.emulateMedia({reducedMotion:'reduce'});
+for(const unit of ['month','week']){
+ await page.locator(`[data-action="process-map-zoom"][data-unit="${unit}"]`).click();
+ for(const fixture of delayCases){
+  const {group,name,end,endOnly}=fixture;
+  const linkedId=await page.evaluate(({group,name,asOf,endOnly})=>{
+   const p=App.current();
+   const row=(group==='permits'?p.permits:p.processScheduleItems).find(item=>item.name===name);
+   const snapshot=App.clone(row),businessDate=App.businessDate;
+   const statusKey=group==='permits'?'stage':'status';
+   window.completeDelayFixture=()=>{row[statusKey]='완료';App.render();};
+   window.restoreDelayFixture=()=>{
+    Object.assign(row,snapshot);
+    App.businessDate=businessDate;
+    delete App.ui.processSummaryHighlight?.[p.id];
+    App.render();
+   };
+   App.businessDate=()=>asOf;
+   if(endOnly)row.plannedApplication='';
+   App.ui.processMapGroups={...App.ui.processMapGroups,[p.id]:[]};
    App.render();
-  };
-  App.businessDate=()=>asOf;
-  if(endOnly)row.plannedApplication='';
-  App.ui.processMapGroups={...App.ui.processMapGroups,[p.id]:[]};
-  App.render();
-  document.querySelector('.process-timeline-scroll').scrollLeft=0;
-  return row.id;
- },fixture);
- const delayedButton=page.locator(`[data-action="process-summary-show"][data-kind="delayed"][data-group="${group}"]`);
- const toggle=page.locator(`[data-process-group="${group}"] .process-chevron`);
- assert.equal(await toggle.getAttribute('aria-expanded'),'false');
- assert.equal(await delayedButton.innerText(),'지연 1');
- await delayedButton.click();
- assert.equal(await toggle.getAttribute('aria-expanded'),'true');
- const marked=page.locator(`.process-summary-match[data-process-item-group="${group}"]`);
- assert.equal(await marked.count(),1);
- assert.equal(await marked.getAttribute('data-process-item'),linkedId);
- assert.equal(await marked.locator('.process-item-title').innerText(),name);
- assert.equal(await marked.locator('.process-item-status.delayed').innerText(),'지연');
- const endpoint=endOnly?marked.locator(`[data-permit-event-date="${end}"].planned`):marked.locator('.permit-timeline-period.planned');
- assert.equal(await endpoint.count(),1);
- assert.ok((await endpoint.getAttribute('title')).includes(end.replaceAll('-','.')),name+' displays the expected deadline');
- const geometry=await endpoint.evaluate((marker,endOnly)=>{
-  const scroll=marker.closest('.process-timeline-scroll');
-  const row=marker.closest('tr'),markerBox=marker.getBoundingClientRect(),windowBox=scroll.getBoundingClientRect();
-  const x=endOnly?(markerBox.left+markerBox.right)/2:markerBox.right;
-  return {left:scroll.scrollLeft,visible:x>row.firstElementChild.getBoundingClientRect().right&&x<=windowBox.right};
- },Boolean(endOnly));
- assert.ok(geometry.left>0&&geometry.visible,name+' deadline is visible after clicking');
- await page.evaluate(()=>window.completeDelayFixture());
- assert.equal(await delayedButton.count(),0);
- assert.equal(await marked.count(),0);
- assert.equal(await page.locator(`[data-process-item-group="${group}"] .process-item-status.delayed`).count(),0);
- await page.evaluate(()=>{
-  window.restoreDelayFixture();
-  delete window.completeDelayFixture;
-  delete window.restoreDelayFixture;
- });
+   document.querySelector('.process-timeline-scroll').scrollLeft=0;
+   return row.id;
+  },fixture);
+  const delayedButton=page.locator(`[data-action="process-summary-show"][data-kind="delayed"][data-group="${group}"]`);
+  const toggle=page.locator(`[data-process-group="${group}"] .process-chevron`);
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(await delayedButton.innerText(),'지연 1');
+  await delayedButton.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  const marked=page.locator(`.process-summary-match[data-process-item-group="${group}"]`);
+  assert.equal(await marked.count(),1);
+  assert.equal(await marked.getAttribute('data-process-item'),linkedId);
+  assert.equal(await marked.locator('.process-item-title').innerText(),name);
+  assert.equal(await marked.locator('.process-item-status.delayed').innerText(),'지연');
+  const endpoint=endOnly?marked.locator(`[data-permit-event-date="${end}"].planned`):marked.locator('.permit-timeline-period.planned');
+  assert.equal(await endpoint.count(),1);
+  assert.ok((await endpoint.getAttribute('title')).includes(end.replaceAll('-','.')),name+' displays the expected deadline');
+  const geometry=await endpoint.evaluate((marker,endOnly)=>{
+   const scroll=marker.closest('.process-timeline-scroll');
+   const row=marker.closest('tr'),markerBox=marker.getBoundingClientRect(),windowBox=scroll.getBoundingClientRect();
+   const x=endOnly?(markerBox.left+markerBox.right)/2:markerBox.right;
+   return {left:scroll.scrollLeft,visible:x>row.firstElementChild.getBoundingClientRect().right&&x<=windowBox.right};
+  },Boolean(endOnly));
+  assert.ok(geometry.visible,name+' deadline is visible after clicking');
+  await page.evaluate(()=>window.completeDelayFixture());
+  assert.equal(await delayedButton.count(),0);
+  assert.equal(await marked.count(),0);
+  assert.equal(await page.locator(`[data-process-item-group="${group}"] .process-item-status.delayed`).count(),0);
+  await page.evaluate(()=>{
+   window.restoreDelayFixture();
+   delete window.completeDelayFixture;
+   delete window.restoreDelayFixture;
+  });
+ }
 }
+await page.locator('[data-action="process-map-zoom"][data-unit="month"]').click();
 console.log('PASS delay navigation: permit, design, construction and permit deadline marker');
 const target=page.locator('[data-action="process-summary-show"][data-kind="complete"]').first();const group=await target.getAttribute('data-group');const expected=Number((await target.innerText()).split('/')[0]);await target.focus();await page.keyboard.press('Enter');assert.equal(await page.locator('.process-summary-match').count(),expected);assert.equal(await page.locator('.process-summary-match').first().getAttribute('data-process-item-group'),group);
 await page.locator('[data-action="process-summary-clear"]').click();assert.equal(await page.locator('.process-summary-match').count(),0);

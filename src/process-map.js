@@ -58,35 +58,68 @@
   const data=summary(p),count=(g,key,label)=>A.btn(label,'process-summary-show',{group:g.key,kind:key},'text process-summary-count '+key);
   return '<section class="process-summary" aria-label="공정별 일정"><div class="process-summary-heading"><span>'+E(date(data.asOf))+' 기준</span></div><table class="process-summary-table"><colgroup><col style="width:11%"><col style="width:15%"><col style="width:23%"><col></colgroup><thead><tr><th scope="col">공정</th><th scope="col">완료</th><th scope="col">주의사항</th><th scope="col">다음 일정</th></tr></thead><tbody>'+data.groups.map(g=>'<tr><th scope="row">'+g.name+'</th><td>'+(g.complete.length?count(g,'complete',g.complete.length+'/'+g.total+' 완료'):'<span class="process-summary-total">0/'+g.total+' 완료</span>')+'</td><td><div class="process-summary-alerts">'+(g.delayed.length?count(g,'delayed','지연 '+g.delayed.length):'')+(g.unknown.length?count(g,'unknown','확인 필요 '+g.unknown.length):'')+(!g.delayed.length&&!g.unknown.length?'<span class="process-summary-zero">—</span>':'')+'</div></td><td>'+(g.next?'<button type="button" class="btn text process-summary-next" data-action="process-summary-show" data-group="'+g.key+'" data-kind="next"><span class="process-summary-next-name">'+E(g.next.name||'일정')+'</span><span class="process-summary-next-date">'+E(date(g.next.date))+' · '+g.next.event+'</span></button>':'<span class="process-summary-zero">예정 일정 없음</span>')+'</td></tr>').join('')+'</tbody></table></section>';
  }
- function axisFor(rows){
-  const dates=rows.flatMap(r=>r.events.map(e=>e.day).concat(r.periods.flatMap(p=>[p.fromDay,p.toDay]))).filter(Number.isFinite),startDay=dates.length?Math.min(...dates):day(A.today),last=dates.length?Math.max(...dates):startDay+83,dayCount=Math.max(84,Math.ceil((last-startDay+1)/7)*7),endDay=startDay+dayCount-1,dayWidth=32/7,weeks=[],years=[],months=[];
-  for(let from=startDay,number=1;from<=endDay;from+=7,number++)weeks.push({from,to:from+6,days:7,number,label:number+'W'});
-  for(let from=startDay;from<=endDay;){const year=new Date(from*DAY).getUTCFullYear(),to=Math.min(endDay,day((year+1)+'-01-01')-1);years.push({from,to,days:to-from+1,label:year+'년',key:String(year)});from=to+1;}
-  for(let from=startDay;from<=endDay;){const d=new Date(from*DAY),year=d.getUTCFullYear(),month=d.getUTCMonth(),next=Date.UTC(year,month+1,1)/DAY,to=Math.min(endDay,next-1);months.push({from,to,days:to-from+1,label:year+'년 '+(month+1)+'월',key:year+'-'+String(month+1).padStart(2,'0')});from=to+1;}
-  return {startDay,endDay,dayCount,dayWidth,width:dayCount*dayWidth,weeks,years,months,zoom:'week'};
+ function axisFor(rows,zoom='week'){
+  const dates=rows.flatMap(row=>row.events.map(event=>event.day).concat(row.periods.flatMap(period=>[period.fromDay,period.toDay]))).filter(Number.isFinite);
+  const first=dates.length?Math.min(...dates):day(A.today),last=dates.length?Math.max(...dates):first+83;
+  const monthly=zoom==='month',firstDate=new Date(first*DAY);
+  const startDay=monthly?Date.UTC(firstDate.getUTCFullYear(),firstDate.getUTCMonth(),1)/DAY:first;
+  const minimumEnd=new Date(Math.max(last,startDay+83)*DAY);
+  const dayCount=monthly?Date.UTC(minimumEnd.getUTCFullYear(),minimumEnd.getUTCMonth()+1,1)/DAY-startDay:Math.max(84,Math.ceil((last-startDay+1)/7)*7);
+  const endDay=startDay+dayCount-1,dayWidth=monthly?20/30.4375:32/7,weeks=[],years=[],months=[];
+  if(!monthly)for(let from=startDay,number=1;from<=endDay;from+=7,number++)weeks.push({from,to:from+6,days:7,number,label:number+'W'});
+  for(let from=startDay;from<=endDay;){
+   const year=new Date(from*DAY).getUTCFullYear(),to=Math.min(endDay,day((year+1)+'-01-01')-1);
+   years.push({from,to,days:to-from+1,label:year+'년',key:String(year)});
+   from=to+1;
+  }
+  for(let from=startDay;from<=endDay;){
+   const date=new Date(from*DAY),year=date.getUTCFullYear(),month=date.getUTCMonth()+1;
+   const to=Math.min(endDay,Date.UTC(year,month,1)/DAY-1);
+   months.push({from,to,days:to-from+1,label:year+'년 '+month+'월',shortLabel:month+'M',key:year+'-'+String(month).padStart(2,'0')});
+   from=to+1;
+  }
+  return {startDay,endDay,dayCount,dayWidth,width:dayCount*dayWidth,weeks,years,months,zoom};
  }
+ const mapZoom=p=>A.ui.processMapZoom?.[p.id]==='week'?'week':'month';
+ const positionCSS=days=>`calc(${days} * var(--process-day-width))`;
  function groupRow(group){
   const points=group.rows.flatMap(r=>r.events),periods=[];
   for(const kind of ['planned','actual']){const dates=points.filter(e=>e.kind===kind&&Number.isFinite(e.day)).map(e=>e.day);if(dates.length>1){const fromDay=Math.min(...dates),toDay=Math.max(...dates);periods.push({kind,fromDay,toDay,from:iso(fromDay),to:iso(toDay)});}}
   return {id:group.key,name:group.name,events:[],periods,periodLabels:{planned:'계획 일정',actual:'실제 일정'},action:'process-group-toggle'};
  }
  function state(p){return A.ui.processMapGroups?.[p.id]||[];}
- function label(row,axis){const values=row.events.map(e=>e.day).filter(Number.isFinite);if(!values.length)return '일정 미입력';const week=n=>Math.floor((n-axis.startDay)/7)+1;const first=Math.min(...values),last=Math.max(...values);return week(first)+'W'+(first!==last?' ~ '+week(last)+'W':'');}
+ function label(row,axis){
+  const days=row.events.map(event=>event.day).filter(Number.isFinite);
+  if(!days.length)return '일정 미입력';
+  const show=axis.zoom==='month'?n=>iso(n).slice(2,7).replace('-','.'):n=>(Math.floor((n-axis.startDay)/7)+1)+'W';
+  const first=show(Math.min(...days)),last=show(Math.max(...days));
+  return first===last?first:first+' ~ '+last;
+ }
  function statusTone(value){return /완료|승인/.test(value)?'complete':/보류|중단|보완/.test(value)?'hold':/진행|신청/.test(value)&&!/미신청/.test(value)?'progress':'pending';}
  function render(p){
-  const list=groups(p),axis=axisFor(list.flatMap(g=>g.rows)),opened=state(p),all=list.every(g=>opened.includes(g.key));
+  const list=groups(p),zoom=mapZoom(p),monthly=zoom==='month';
+  const axis={...axisFor(list.flatMap(group=>group.rows),zoom),positionCSS},opened=state(p),all=list.every(g=>opened.includes(g.key));
   const delayedIds=new Map(summary(p,undefined,list).groups.map(group=>[group.key,new Set(group.delayed.map(row=>row.id))]));
   const selection=A.ui.processSummaryHighlight?.[p.id];
   const selectedIds=selection?.kind==='delayed'?delayedIds.get(selection.group):new Set(selection?.ids);
   const highlighted=selectedIds?.size?selection:null;
-  const months=axis.months.map(m=>'<div class="permit-timeline-unit process-month-unit" data-process-month="'+m.key+'" style="width:'+(m.days*axis.dayWidth)+'px"><span class="permit-timeline-header-label" data-permit-header-label="month">'+m.label+'</span></div>').join('');
-  const weeks=axis.weeks.map(w=>'<div class="permit-timeline-unit permit-timeline-week" style="width:'+(w.days*axis.dayWidth)+'px" title="'+date(iso(w.from))+' ~ '+date(iso(w.to))+'"><span class="permit-timeline-header-label" data-permit-header-label="week">'+w.label+'</span>'+axis.months.filter(m=>m.from>=w.from&&m.from<=w.to).map(m=>'<i class="process-month-rule" style="left:'+((m.from-w.from)*axis.dayWidth)+'px" aria-hidden="true"></i>').join('')+'</div>').join('');
-  const heads='<thead><tr><th class="permit-timeline-corner" rowspan="2">공정 / 일정</th><th class="process-axis-cell"><div class="process-axis-strip">'+months+'</div></th></tr><tr><th class="process-axis-cell"><div class="process-axis-strip">'+weeks+'</div></th></tr></thead>';
+  const upper=(monthly?axis.years:axis.months).map(unit=>
+   `<div class="permit-timeline-unit ${monthly?'process-year-unit':'process-month-unit'}" ${monthly?'data-process-year':'data-process-month'}="${unit.key}" style="width:${positionCSS(unit.days)}"><span class="permit-timeline-header-label" data-permit-header-label="${monthly?'year':'month'}">${unit.label}</span></div>`
+  ).join('');
+  const lower=monthly?axis.months.map(month=>
+   `<div class="permit-timeline-unit process-month-tick" data-process-month="${month.key}" style="width:${positionCSS(month.days)}" title="${month.label}"><span class="permit-timeline-header-label" data-permit-header-label="month">${month.shortLabel}</span></div>`
+  ).join(''):axis.weeks.map(week=>{
+   const monthLines=axis.months.filter(month=>month.from>=week.from&&month.from<=week.to).map(month=>
+    `<i class="process-month-rule" style="left:${positionCSS(month.from-week.from)}" aria-hidden="true"></i>`
+   ).join('');
+   return `<div class="permit-timeline-unit permit-timeline-week" style="width:${positionCSS(week.days)}" title="${date(iso(week.from))} ~ ${date(iso(week.to))}"><span class="permit-timeline-header-label" data-permit-header-label="week">${week.label}</span>${monthLines}</div>`;
+  }).join('');
+  const heads='<thead><tr><th class="permit-timeline-corner" rowspan="2">공정 / 일정</th><th class="process-axis-cell"><div class="process-axis-strip">'+upper+'</div></th></tr><tr><th class="process-axis-cell"><div class="process-axis-strip">'+lower+'</div></th></tr></thead>';
 
   const track=row=>{
    // A paired period already exposes its exact start/end. Keep standalone events and history clickable.
    const projected={...row,events:row.events.filter(e=>!row.periods.some(r=>r.kind===e.kind&&(e.day===r.fromDay||e.day===r.toDay)&&!['round','result'].includes(e.source)))};
-   return A.permitMap.timelineTrack(projected,axis,row.action||'permit-record-detail').replace('class="permit-timeline-track"','class="permit-timeline-track'+(!row.events.length&&!row.periods.length?' process-unscheduled':'')+'"').replace('</div>',axis.months.slice(1).map(m=>'<i class="process-month-rule" data-process-month-line="'+m.key+'" style="left:'+((m.from-axis.startDay)*axis.dayWidth)+'px" aria-hidden="true"></i>').join('')+'</div>')+(!row.events.length&&!row.periods.length?'<span class="process-unscheduled-label">일정 미정</span>':'');
+   return A.permitMap.timelineTrack(projected,axis,row.action||'permit-record-detail').replace('class="permit-timeline-track"','class="permit-timeline-track'+(!row.events.length&&!row.periods.length?' process-unscheduled':'')+'"').replace('</div>',axis.months.slice(1).map(m=>'<i class="process-month-rule" data-process-month-line="'+m.key+'" style="left:'+positionCSS(m.from-axis.startDay)+'" aria-hidden="true"></i>').join('')+'</div>')+(!row.events.length&&!row.periods.length?'<span class="process-unscheduled-label">일정 미정</span>':'');
   };
   const body=list.map(group=>{
    const expanded=opened.includes(group.key),summary=groupRow(group),summaryLabel={...summary,events:group.rows.flatMap(r=>r.events)};
@@ -94,9 +127,14 @@
    if(expanded)html+=group.rows.length?group.rows.map(row=>'<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+(delayedIds.get(group.key)?.has(row.id)?'<span class="process-item-status delayed" title="계획 완료일 경과">지연</span>':'')+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div><div class="process-label-secondary"><span>'+E(row.record?.group&&group.key==='permits'?row.record.group:group.name)+'</span></div></div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row)+'</td></tr>').join(''):'<tr><th class="permit-timeline-name">등록된 일정이 없습니다.</th><td class="permit-timeline-canvas" colspan="1"></td></tr>';
    return html;
   }).join('');
-  const today=day(A.today),todayX=450+(today-axis.startDay+.5)*axis.dayWidth,todayOverlay=today!==null&&today>=axis.startDay&&today<=axis.endDay?'<div class="process-today-head" aria-hidden="true"><span style="left:'+todayX+'px">'+date(A.today)+'</span><i style="left:'+todayX+'px"></i></div><i class="process-today-line" style="left:'+todayX+'px" aria-label="오늘 '+date(A.today)+'"></i>':'';
+  const today=day(A.today),todayX=`calc(450px + ${positionCSS(today-axis.startDay+.5)})`;
+  const todayOverlay=today!==null&&today>=axis.startDay&&today<=axis.endDay?`<div class="process-today-head" aria-hidden="true"><span style="left:${todayX}">${date(A.today)}</span><i style="left:${todayX}"></i></div><i class="process-today-line" style="left:${todayX}" aria-label="오늘 ${date(A.today)}"></i>`:'';
+  const zoomControls=['month','week'].map(unit=>A.btn(unit==='month'?'월간':'주간','process-map-zoom',{unit},'small').replace('type="button"',`type="button" aria-pressed="${zoom===unit}"`)).join('');
+  const controls=`<div class="process-map-zoom" role="group" aria-label="공정맵 보기 단위">${zoomControls}</div>`
+   +A.btn('오늘','process-map-jump',{position:'today'},'small')+A.btn(all?'줄여보기':'펼쳐보기','process-map-all',{},'small')
+   +(highlighted?A.btn('강조 해제','process-summary-clear',{},'small'):'');
   queueMicrotask(mount);
-  return '<section class="panel process-map-panel" data-process-map="'+E(p.id)+'"><div class="panel-header"><h2>공정맵</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">'+(highlighted?A.btn('강조 해제','process-summary-clear',{},'small'):'')+A.btn('첫 일정','process-map-jump',{position:'first'},'small')+A.btn('오늘','process-map-jump',{position:'today'},'small')+A.btn(all?'전체접기':'전체보기','process-map-all',{},'small')+'</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="전체 공정 일정표" data-permit-time-axis="week" data-scroll-key="process-map-'+E(p.id)+'"><div class="process-timeline-inner" style="width:'+(450+axis.width)+'px">'+todayOverlay+'<table class="permit-map-table permit-timeline-table process-map-table" style="--permit-time-width:'+axis.width+'px"><colgroup><col class="permit-timeline-label-col"><col style="width:'+axis.width+'px"></colgroup>'+heads+'<tbody>'+body+'</tbody></table></div></div></div></section>';
+  return `<section class="panel process-map-panel" data-process-map="${E(p.id)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정맵</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="전체 공정 일정표" data-permit-time-axis="${zoom}" data-scroll-key="process-map-${E(p.id)}" style="--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(450px + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div></section>`;
  }
  let observer=null;
  function mount(){
@@ -116,7 +154,17 @@
   if(owner){fit();observer?.disconnect();observer=new ResizeObserver(fit);observer.observe(owner);}
   scroll.addEventListener('wheel',A.permitMap.timelineWheel,{passive:false});A.permitMap.syncTimelineHeaders(scroll);
  }
- function rerender(focus){const scroll=document.querySelector('.process-timeline-scroll'),left=scroll?.scrollLeft||0,top=scroll?.scrollTop||0;A.render();queueMicrotask(()=>{const next=document.querySelector('.process-timeline-scroll');if(next){next.scrollLeft=left;next.scrollTop=Math.min(top,next.scrollHeight-next.clientHeight);}document.querySelector(focus)?.focus({preventScroll:true});});}
+ function rerender(focus){
+  const scroll=document.querySelector('.process-timeline-scroll');
+  scaleAnimations.get(scroll)?.finish();
+  const left=scroll?.scrollLeft||0,top=scroll?.scrollTop||0;
+  A.render();
+  queueMicrotask(()=>{
+   const next=document.querySelector('.process-timeline-scroll');
+   if(next){next.scrollLeft=left;next.scrollTop=Math.min(top,next.scrollHeight-next.clientHeight);}
+   document.querySelector(focus)?.focus({preventScroll:true});
+  });
+ }
  A.on('process-summary-show',b=>{
   const p=A.current(),g=summary(p).groups.find(g=>g.key===b.dataset.group),kind=b.dataset.kind;if(!g||!['complete','delayed','unknown','next'].includes(kind))return;
   const rows=kind==='next'?(g.next?[g.next]:[]):g[kind];if(!rows.length)return;
@@ -130,7 +178,7 @@
    scroll.scrollTop+=row.getBoundingClientRect().top-scroll.getBoundingClientRect().top-64;
    const targetDay=day(rows.find(item=>item.id===row.dataset.processItem)?.date);
    if(targetDay!==null){
-    const axis=axisFor(groups(p).flatMap(group=>group.rows));
+    const axis=axisFor(groups(p).flatMap(group=>group.rows),mapZoom(p));
     scroll.scrollLeft=Math.max(0,(targetDay-axis.startDay)*axis.dayWidth-100);
    }
    row.querySelector('.process-item-title')?.focus({preventScroll:true});
@@ -139,7 +187,60 @@
  A.on('process-summary-clear',()=>{const p=A.current();if(A.ui.processSummaryHighlight)delete A.ui.processSummaryHighlight[p.id];rerender('[data-action="process-map-all"]');});
  A.on('process-group-toggle',b=>{const p=A.current(),key=b.dataset.id;if(!p||!groups(p).some(g=>g.key===key))return;const open=new Set(state(p));open.has(key)?open.delete(key):open.add(key);A.ui.processMapGroups={...A.ui.processMapGroups,[p.id]:[...open]};rerender('[data-process-group="'+key+'"] [data-action="process-group-toggle"]');});
  A.on('process-map-all',()=>{const p=A.current(),keys=groups(p).map(g=>g.key),all=keys.every(k=>state(p).includes(k));A.ui.processMapGroups={...A.ui.processMapGroups,[p.id]:all?[]:keys};rerender('[data-action="process-map-all"]');});
- A.on('process-map-jump',b=>{const p=A.current(),axis=axisFor(groups(p).flatMap(g=>g.rows)),scroll=document.querySelector('.process-timeline-scroll');if(scroll)scroll.scrollTo({left:b.dataset.position==='today'?Math.max(0,(day(A.today)-axis.startDay)*axis.dayWidth-100):0,behavior:'smooth'});});
+ const scaleAnimations=new WeakMap();
+ const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ function timelineCenter(scroll){
+  const labelWidth=scroll.querySelector('.permit-timeline-corner')?.offsetWidth||450;
+  return Math.max(0,scroll.clientWidth-labelWidth)/2;
+ }
+ function setTimelineScale(scroll,axis,scale,anchor){
+  scroll.style.setProperty('--process-day-width',scale+'px');
+  scroll.scrollLeft=anchor===null?0:Math.max(0,(anchor-axis.startDay)*scale-timelineCenter(scroll));
+  A.permitMap.syncTimelineHeaders(scroll);
+ }
+ A.on('process-map-zoom',button=>{
+  const p=A.current(),unit=button.dataset.unit,previous=mapZoom(p);
+  const before=document.querySelector('.process-timeline-scroll');
+  if(!before||!['week','month'].includes(unit)||unit===previous)return;
+  const rows=groups(p).flatMap(group=>group.rows),oldAxis=axisFor(rows,previous),axis=axisFor(rows,unit);
+  const startScale=parseFloat(before.style.getPropertyValue('--process-day-width'))||oldAxis.dayWidth;
+  const anchor=before.scrollLeft>1?oldAxis.startDay+(before.scrollLeft+timelineCenter(before))/startScale:null;
+  const top=before.scrollTop;
+  A.ui.processMapZoom={...A.ui.processMapZoom,[p.id]:unit};
+  A.render();
+  queueMicrotask(()=>{
+   const scroll=document.querySelector('.process-timeline-scroll');
+   if(!scroll||scroll===before)return;
+   scroll.scrollTop=top;
+   document.querySelector('.process-map-zoom [data-unit="'+unit+'"]')?.focus({preventScroll:true});
+   if(reducedMotion()){setTimelineScale(scroll,axis,axis.dayWidth,anchor);return;}
+   setTimelineScale(scroll,axis,startScale,anchor);
+   const started=performance.now();
+   const animation={finish:()=>{
+    scaleAnimations.delete(scroll);
+    setTimelineScale(scroll,axis,axis.dayWidth,anchor);
+   }};
+   const step=now=>{
+    if(!scroll.isConnected||scaleAnimations.get(scroll)!==animation)return;
+    const fraction=Math.max(0,Math.min(1,(now-started)/240));
+    if(fraction===1){animation.finish();return;}
+    const eased=1-(1-fraction)**3;
+    setTimelineScale(scroll,axis,startScale+(axis.dayWidth-startScale)*eased,anchor);
+    requestAnimationFrame(step);
+   };
+   scaleAnimations.set(scroll,animation);
+   requestAnimationFrame(step);
+  });
+ });
+ A.on('process-map-jump',()=>{
+  const p=A.current(),scroll=document.querySelector('.process-timeline-scroll');
+  if(!scroll)return;
+  const axis=axisFor(groups(p).flatMap(group=>group.rows),mapZoom(p));
+  scaleAnimations.delete(scroll);
+  scroll.style.setProperty('--process-day-width',axis.dayWidth+'px');
+  scroll.scrollTo({left:Math.max(0,(day(A.today)-axis.startDay+.5)*axis.dayWidth-100),behavior:reducedMotion()?'auto':'smooth'});
+  A.permitMap.syncTimelineHeaders(scroll);
+ });
  function validate(values){const value={...values,name:String(values.name||'').trim()};if(!value.name)throw Error('일정명을 입력해 주세요.');for(const k of ['plannedStart','plannedEnd','actualStart','actualEnd'])if(value[k]&&day(value[k])===null)throw Error('유효한 날짜를 입력해 주세요.');for(const[start,end]of [['plannedStart','plannedEnd'],['actualStart','actualEnd']])if(value[start]&&value[end]&&day(value[end])<day(value[start]))throw Error('완료일은 시작일보다 빠를 수 없습니다.');if(value.actualEnd&&!value.actualStart)throw Error('실제 시작일을 먼저 입력해 주세요.');return value;}
  function saveItem(projectId,id,baseline,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p))throw Error('수정할 프로젝트와 권한을 다시 확인해 주세요.');const row=live(p.processScheduleItems).find(r=>r.id===id);if(!row||JSON.stringify(row)!==baseline)throw Error('일정이 변경되거나 삭제되었습니다. 다시 열어 주세요.');const clean=validate(values);return A.transaction(()=>{const before=A.clone(row);Object.assign(row,clean);A.audit('UPDATE','processSchedule',id,before,A.clone(row),'공정 일정 수정',{view:'permit',tab:'construction',projectId:p.id});});}
  function scheduleTables(p){
