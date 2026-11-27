@@ -166,28 +166,56 @@ await page.evaluate(()=>{
  App.render();
 });
 const mainPlan=page.locator('#content [data-construction-field="construction.plannedProgress"]');
+const mainActual=page.locator('#content [data-construction-field="construction.actualProgress"]');
 assert.equal(await mainPlan.innerText(),'75%');
+assert.equal(await mainActual.innerText(),'미입력');
 assert.match(await page.locator('.construction-progress-date').innerText(),/계산일.*2024\.03\.02/s);
 assert.equal(await page.locator('.construction-progress-gap').innerText(),'미확인');
 assert.equal(await page.evaluate(()=>App.current().progressHistory.length),0);
 await mainPlan.locator('button').click();
 assert.equal(await date.inputValue(),'2024-03-02');
 assert.equal(await planned.inputValue(),'75');
+assert.equal(await actual.inputValue(),'');
 await page.keyboard.press('Escape');
 await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
 await page.locator('[data-action="construction-section-edit"][data-section="progress"]').click();
 assert.equal(await form.locator('[name="progressAsOf"]').inputValue(),'2024-03-02');
 assert.equal(await batchPlan.inputValue(),'75');
-await page.keyboard.press('Escape');
+assert.equal(await batchActual.inputValue(),'');
+await page.evaluate(()=>{
+ window.restoreProgressTestPersistence=()=>{
+  App.transaction=transaction;
+  App.audit=audit;
+ };
+ const {transaction,audit}=App;
+ App.transaction=callback=>callback();
+ App.audit=()=>{};
+});
+await form.locator('button[type="submit"]').click();
+await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
+assert.equal(await mainActual.innerText(),'미입력');
+assert.deepEqual(await page.evaluate(()=>App.current().progressHistory.map(row=>[row.planned,row.actual])),[[75,null]]);
+await mainActual.locator('button').click();
+assert.equal(await actual.inputValue(),'');
+await planned.fill('0');
+await actual.fill('0');
+await form.locator('button[type="submit"]').click();
 await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
 await page.evaluate(()=>{
- App.permitViews.storeProgress(App.current(),{date:'2024-03-02',planned:0,actual:0},null,{audit:false});
+ window.restoreProgressTestPersistence();
+ delete window.restoreProgressTestPersistence;
  App.businessDate=()=> '2024-03-03';
  App.render();
 });
+assert.equal(await mainActual.innerText(),'0%');
 assert.equal(await mainPlan.innerText(),'0%');
 assert.match(await page.locator('.construction-progress-date').innerText(),/기록일.*2024\.03\.02/s);
 assert.equal(await page.locator('.construction-progress-gap').innerText(),'0%p');
+assert.deepEqual(await page.evaluate(()=>App.current().progressHistory.map(row=>[row.planned,row.actual])),[[0,0]]);
+await mainActual.locator('button').click();
+assert.equal(await actual.inputValue(),'0');
+await page.keyboard.press('Escape');
+await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
 await page.evaluate(snapshot=>{
  Object.assign(App.current(),snapshot);
  App.businessDate=window.savedBusinessDate;
