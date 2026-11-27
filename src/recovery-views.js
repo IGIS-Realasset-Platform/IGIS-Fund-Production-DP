@@ -99,7 +99,7 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
    const plannedFallback=!basis.actual&&!basis.expected&&!!basis.planned;
    const date=A.editable({entity:'milestoneDate',id:row.id,projectId:p.id,field,value:shown,type:'date',instance:'timeline-date',
     label:row.name+(basis.actual?' 실제 완료일':' 예정일'),activation:'value',capabilityBasis:basis,
-    display:'<time>'+E(shown||'—')+'</time>'+(plannedFallback?'<small class="dp-timeline-date-source">최초 계획</small>':''),
+    display:shown?`<time datetime="${E(shown)}" aria-label="${E(shown)}">${E(shown).replace(/^(\d{2})(?=\d{2}[-.]\d{2}[-.]\d{2}$)/,'<span class="dp-timeline-century">$1</span>')}</time>`+(plannedFallback?'<small class="dp-timeline-date-source">최초 계획</small>':''):'<time>—</time>',
     editScope:editable&&row.active!==false?'field':'record'});
    const tip=[row.name,row.detail||'','최초 계획 '+(row.planned||'—'),'예정 '+(row.expected||'—'),'실제 '+(row.actual||'—')].join('\n');
    return `<div class="dp-timeline-step ${row.actual?'done':row.status==='진행'?'current':''}" role="group"${editable&&row.active!==false?'':' tabindex="0"'} data-id="${E(row.id)}" data-tip="${E(tip)}">

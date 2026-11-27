@@ -212,8 +212,13 @@ textarea.spec-json { display:block; width:100%; resize:none; border:0; border-ra
 .dp-timeline-dot { position:relative; z-index:1; width:18px; height:18px; border:3px solid #91a1b3; border-radius:50%; background:white; }
 .dp-timeline-step.done .dp-timeline-dot { border-color:var(--navy); background:var(--navy); }
 .dp-timeline-step.current .dp-timeline-dot { border-color:var(--blue); box-shadow:0 0 0 4px #e7eefb; }
-.dp-timeline-step b { font-size:14px; padding:0 4px; }
-.dp-timeline-step time { color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums; white-space:normal; overflow-wrap:anywhere; }
+.dp-timeline-step b { font-size:14px; word-break:keep-all; overflow-wrap:anywhere; }
+.dp-timeline-date { container:schedule-date / inline-size; }
+.dp-timeline-step time { color:var(--muted); font-size:min(var(--timeline-date-font,14px),15cqi); font-variant-numeric:tabular-nums; white-space:nowrap; }
+@container schedule-date (width < 64px) {
+  .dp-timeline-century { display:none; }
+  .dp-timeline-step time { font-size:min(var(--timeline-date-font,14px),19cqi); }
+}
 .dp-cost-mini-line { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:5px 12px; margin-bottom:10px; }
 .dp-cost-mini-line .progress-track { grid-column:1/-1; }
 .progress-track { height:8px; background:#edf1f5; border-radius:2px; overflow:hidden; }
@@ -292,7 +297,9 @@ table[data-inline-layout-locked] .cell-edit-input { box-sizing:border-box; width
 
 .dp-timeline-date-source { display:block; font-size:11px; color:var(--muted); }
 .dp-timeline-step :is(b,.dp-timeline-date,.cell-editable,.cell-value-trigger) { min-width:0; max-width:100%; }
-.dp-timeline-step .cell-value-trigger { white-space:normal; overflow-wrap:anywhere; text-align:center; }
+.dp-timeline-step .cell-editable { display:block; }
+.dp-timeline-step .cell-value-trigger { white-space:normal; word-break:keep-all; overflow-wrap:anywhere; text-align:center; }
+#content .dp-timeline-date .cell-value-trigger { margin-inline:0; padding-inline:0; }
 .dp-timeline-step .cell-edit-input { width:100%; min-width:0; }
 .dp-inline-completion, .dp-inline-completion > label { display:grid; min-width:0; gap:4px; }
 .dp-inline-completion .cell-edit-input { width:100%; min-width:0; }

@@ -55,9 +55,30 @@ try{
   const box=el.getBoundingClientRect(),markers=[...el.querySelectorAll('.dp-timeline-marker')].map(node=>node.getBoundingClientRect());
   return {sameRow:new Set(markers.map(rect=>rect.top)).size===1,fits:el.scrollWidth===el.clientWidth&&markers.every(rect=>rect.left>=box.left-1&&rect.right<=box.right+1)};
  });
+ const timelineLines=()=>timeline.evaluate(el=>{
+  const textLines=node=>{
+   const range=document.createRange();
+   range.selectNodeContents(node);
+   return [...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
+  };
+  return [...el.querySelectorAll('.dp-timeline-step')].map(step=>{
+   const name=step.querySelector('b .cell-value-trigger')||step.querySelector('b');
+   const date=step.querySelector('time');
+   const nameRects=textLines(name),dateRects=textLines(date),box=step.getBoundingClientRect();
+   return {name:name.textContent,date:date.innerText,storedDate:date.getAttribute('datetime'),nameLines:new Set(nameRects.map(rect=>Math.round(rect.top))).size,
+    dateLines:new Set(dateRects.map(rect=>Math.round(rect.top))).size,
+    fits:[...nameRects,...dateRects].every(rect=>rect.left>=box.left-1&&rect.right<=box.right+1)};
+  });
+ });
  for(const width of [1380,620,390]){
   await page.setViewportSize({width,height:1050});
   assert.deepEqual(await measure(),{sameRow:true,fits:true},'일정 8개 한 줄 / '+width);
+  for(const item of await timelineLines()){
+   assert.equal(item.nameLines,width===1380||!item.name.includes(' ')?1:2,`${width}px ${item.name} 일정명 줄 수`);
+   assert.equal(item.dateLines,1,`${width}px ${item.name} 날짜 한 줄`);
+   assert.equal(item.date.replaceAll('.','-'),width===390?item.storedDate.slice(2):item.storedDate,`${width}px ${item.name} 날짜 전체 또는 두 자리 연도`);
+   assert(item.fits,`${width}px ${item.name} 이름·날짜가 칸 안에 들어와야 합니다.`);
+  }
  }
  await page.setViewportSize({width:1440,height:1050});
  const permitProjection=table=>table.evaluate(el=>({
