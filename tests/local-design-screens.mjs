@@ -291,7 +291,7 @@ try {
  const overviewLayout=await overview.evaluate(content=>{
   const rect=selector=>content.querySelector(selector).getBoundingClientRect();
   const facts=content.querySelector('.dp-project-facts');
-  const list=content.querySelector('.studio-overview-permits');
+  const list=content.querySelector('[data-overview-permits] .permit-core-table');
   return {
    headingGap:getComputedStyle(content.querySelector('.project-context')).marginBlockEnd,
    metaAlign:getComputedStyle(content.querySelector('.page-heading .meta')).textAlign,
@@ -308,8 +308,9 @@ try {
     const textEnd=link.getBoundingClientRect().right-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth);
     return body.getBoundingClientRect().right-parseFloat(getComputedStyle(body).paddingRight)-textEnd;
    }),
-   pair:[...content.querySelectorAll('.dp-overview-row > .panel')].map(card=>card.getBoundingClientRect().height),
-   permits:[list.childElementCount,list.scrollHeight-list.clientHeight]
+   scheduleWidth:rect('.dp-overview-row > .panel').width,
+   permitWidth:rect('[data-overview-permits]').width,
+   permits:list.tBodies[0].rows.length
   };
  });
  assert.equal(overviewLayout.headingGap,'12px');
@@ -329,9 +330,8 @@ try {
   const top=card.querySelector('.table-wrap').getBoundingClientRect().top;
   return top-card.querySelector('.panel-header').getBoundingClientRect().bottom;
  }),18);
- assert.equal(overviewLayout.pair.length,2);
- assert.equal(overviewLayout.pair[0],overviewLayout.pair[1]);
- assert.deepEqual(overviewLayout.permits,[1,0]);
+ assert.equal(overviewLayout.scheduleWidth,overviewLayout.permitWidth);
+ assert.equal(overviewLayout.permits,1);
  await overviewSummary.press('Enter');
  await overviewEdit.waitFor({state:'hidden'});
  await overviewSummary.press('Enter');

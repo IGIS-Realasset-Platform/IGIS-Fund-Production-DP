@@ -54,12 +54,15 @@ function pair(cell, entries) {
 
 export function decoratePermits(A, content, p) {
   const workspace = content.querySelector('[data-permit-workspace]');
+  if (!workspace || !p) return;
+  const title = workspace.querySelector('.permit-workspace-heading h2');
+  if (title) title.textContent = '등록 인허가';
+  decoratePermitList(A, workspace, p);
+}
+
+export function decoratePermitList(A, workspace, p) {
   if (!workspace || !p || workspace.dataset.localPermitDecorated) return;
   workspace.dataset.localPermitDecorated = 'true';
-  const heading = workspace.querySelector('.permit-workspace-heading');
-  if (!heading) return;
-  const title = heading.querySelector('h2');
-  if (title) title.textContent = '등록 인허가';
   for (const filter of workspace.querySelectorAll('[data-action="permit-status-filter"]')) {
     filter.dataset.lpPermitStatus = filter.dataset.key;
   }

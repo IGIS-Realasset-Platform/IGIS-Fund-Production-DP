@@ -1,5 +1,5 @@
 /* Keep list/map switching, the domain filters and native table resizing intact. */
-[data-local-screen="permits"] .permit-workspace { --lp-rule: #d8e2ec; --lp-caption: #53677b; }
+[data-local-screen="permits"] .permit-workspace, [data-overview-permits] { --lp-rule: #d8e2ec; --lp-caption: #53677b; }
 [data-local-screen="permits"] .permit-workspace-heading { align-items:center; gap:12px; margin:4px 0 12px; }
 [data-local-screen="permits"] .permit-workspace-heading h2 { font-size:16px; margin:0; }
 [data-local-screen="permits"] .permit-workspace-additions { gap:10px; }
@@ -7,24 +7,24 @@
 [data-local-screen="permits"] .permit-workspace-views { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--lp-rule); border-radius:6px; background:#eef2f6; }
 [data-local-screen="permits"] .permit-workspace-views .btn { min-height:32px; padding:3px 12px; border:1px solid transparent; border-radius:4px; color:#41566c; background:transparent; }
 [data-local-screen="permits"] .permit-workspace-views .btn[aria-pressed="true"] { color:#12344e; border-color:#c5d4e1; background:white; font-weight:650; }
-[data-local-screen="permits"] .permit-workspace-list > .permit-status-filters { gap:3px 8px; padding:9px 0; border-bottom:0; }
-[data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn { border-color:transparent; background:transparent; color:#526478; }
-[data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn[aria-pressed="true"] { color:#164e85; background:#eaf2fb; }
-[data-local-screen="permits"] .permit-workspace-list .permit-core-table { min-width:1120px; }
-[data-local-screen="permits"] .permit-core-table th:first-child { min-width:130px; }
-[data-local-screen="permits"] .permit-core-table thead th:first-child,
-[data-local-screen="permits"] .permit-core-table tbody td:first-child:not([colspan]) {
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list > .permit-status-filters { gap:3px 8px; padding:9px 0; border-bottom:0; }
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list .permit-status-filters .btn { border-color:transparent; background:transparent; color:#526478; }
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list .permit-status-filters .btn[aria-pressed="true"] { color:#164e85; background:#eaf2fb; }
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list .permit-core-table { min-width:1120px; }
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table th:first-child { min-width:130px; }
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table thead th:first-child,
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table tbody td:first-child:not([colspan]) {
   position:sticky; left:0; z-index:1; background:#fff; box-shadow:1px 0 var(--lp-rule);
 }
-[data-local-screen="permits"] .permit-core-table thead th:first-child { z-index:3; background:#edf2f6; }
-[data-local-screen="permits"] .permit-core-table .permit-name-button { font-weight:650; color:#205889; white-space:normal; overflow-wrap:anywhere; }
-[data-local-screen="permits"] .lp-dates { display:grid; gap:3px; margin:0; text-align:left; font-variant-numeric:tabular-nums; }
-[data-local-screen="permits"] .lp-dates > div { display:grid; grid-template-columns:72px minmax(96px,1fr); column-gap:12px; align-items:baseline; }
-[data-local-screen="permits"] .lp-dates dt { font-size:12px; color:var(--lp-caption); font-weight:400; white-space:nowrap; }
-[data-local-screen="permits"] .lp-dates dd { margin:0; white-space:nowrap; }
-[data-local-screen="permits"] .lp-date-empty { color:var(--lp-caption); }
-[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(4),
-[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(5) { width:212px; min-width:212px; padding-left:16px; padding-right:16px; text-align:left; border-left:1px solid #e2e6ec; }
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table thead th:first-child { z-index:3; background:#edf2f6; }
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table .permit-name-button { font-weight:650; color:#205889; white-space:normal; overflow-wrap:anywhere; }
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates { display:grid; gap:3px; margin:0; text-align:left; font-variant-numeric:tabular-nums; }
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates > div { display:grid; grid-template-columns:72px minmax(96px,1fr); column-gap:12px; align-items:baseline; }
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dt { font-size:12px; color:var(--lp-caption); font-weight:400; white-space:nowrap; }
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dd { margin:0; white-space:nowrap; }
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-date-empty { color:var(--lp-caption); }
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table :is(th,td):nth-child(4),
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table :is(th,td):nth-child(5) { width:212px; min-width:212px; padding-left:16px; padding-right:16px; text-align:left; border-left:1px solid #e2e6ec; }
 [data-local-screen="permits"] .permit-map-event { font-variant-numeric:tabular-nums; }
 @media(max-width:700px){
   [data-local-screen="permits"] .permit-workspace-heading { align-items:flex-start; }
@@ -92,7 +92,7 @@
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m3 17 14-14 4 4L7 21H3z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;
 }
 
-[data-local-screen="permits"] .permit-core-table .cell-value-trigger,
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table .cell-value-trigger,
 [data-local-screen="permits"] .permit-review-table .cell-value-trigger,
 #app-dialog [data-permit-detail-id] .cell-value-trigger,
 #app-dialog [data-permit-detail-id] .permit-detail-value-trigger {
@@ -101,15 +101,15 @@
   text-align:inherit;transition:background-color 160ms ease,color 160ms ease;
   cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='white' stroke='%23253985' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 21l1-4.5 13-13a2.12 2.12 0 0 1 3 3l-13 13L3 21Z M14.5 6l3 3'/%3E%3C/svg%3E") 3 21,pointer;
 }
-[data-local-screen="permits"] .permit-core-table .cell-value-trigger:hover,
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table .cell-value-trigger:hover,
 [data-local-screen="permits"] .permit-review-table .cell-value-trigger:hover,
 #app-dialog [data-permit-detail-id] .cell-value-trigger:hover,
 #app-dialog [data-permit-detail-id] .permit-detail-value-trigger:hover,
-[data-local-screen="permits"] .permit-core-table .cell-value-trigger:focus-visible,
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table .cell-value-trigger:focus-visible,
 [data-local-screen="permits"] .permit-review-table .cell-value-trigger:focus-visible,
 #app-dialog [data-permit-detail-id] .cell-value-trigger:focus-visible,
 #app-dialog [data-permit-detail-id] .permit-detail-value-trigger:focus-visible {background:#e8edf6;color:#253985}
-[data-local-screen="permits"] .permit-core-table .cell-value-trigger:focus-visible,
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table .cell-value-trigger:focus-visible,
 [data-local-screen="permits"] .permit-review-table .cell-value-trigger:focus-visible,
 #app-dialog [data-permit-detail-id] .cell-value-trigger:focus-visible,
 #app-dialog [data-permit-detail-id] .permit-detail-value-trigger:focus-visible {outline:2px solid #253985;outline-offset:2px}
@@ -117,53 +117,53 @@
 /* LOCAL-UI-266: one shared inset; no nested card margin under the list. */
 [data-local-screen="permits"] .permit-workspace-body:has(> .permit-workspace-list) > .permit-workspace-controls {padding-bottom:0}
 [data-local-screen="permits"] .permit-workspace-body > .permit-workspace-list {margin:0 !important;border:0}
-[data-local-screen="permits"] .permit-core-table th:first-child {width:18%}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table th:first-child {width:18%}
 
 /* LOCAL-UI-267: keep the date close to its label; separate application/approval groups. */
-[data-local-screen="permits"] .lp-dates dd {text-align:left;color:#1d1d1f;}
-[data-local-screen="permits"] .lp-dates .cell-editable {justify-content:flex-start;}
-[data-local-screen="permits"] .lp-dates > div:has(input) {align-items:start;}
-[data-local-screen="permits"] .lp-dates dd:has(input) {white-space:normal;}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dd {text-align:left;color:#1d1d1f;}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates .cell-editable {justify-content:flex-start;}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates > div:has(input) {align-items:start;}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dd:has(input) {white-space:normal;}
 
 /* LOCAL-UI-268: list values and filters share the same status palette. */
-[data-local-screen="permits"] [data-lp-permit-status] {--lp-status-ink:#596477;--lp-status-bg:#e9edf2}
+:is([data-local-screen="permits"], [data-overview-permits]) [data-lp-permit-status] {--lp-status-ink:#596477;--lp-status-bg:#e9edf2}
 [data-local-screen="permits"] [data-lp-permit-status="all"] {--lp-status-ink:#293b83;--lp-status-bg:#e8ecf9}
 [data-local-screen="permits"] [data-lp-permit-status="inProgress"] {--lp-status-ink:#275f99;--lp-status-bg:#e5effa}
 [data-local-screen="permits"] [data-lp-permit-status="supplement"] {--lp-status-ink:#8b5d20;--lp-status-bg:#f7edda}
 [data-local-screen="permits"] [data-lp-permit-status="complete"] {--lp-status-ink:#306c58;--lp-status-bg:#e4f0e9}
 [data-local-screen="permits"] [data-lp-permit-status="excluded"] {--lp-status-ink:#72727b;--lp-status-bg:#eeeeF1}
 [data-local-screen="permits"] [data-lp-permit-status="unknown"] {--lp-status-ink:#80586d;--lp-status-bg:#f2e8ee}
-[data-local-screen="permits"] .permit-core-table [data-lp-permit-status] :is(.cell-value-trigger,.lp-status-tag) {
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table [data-lp-permit-status] :is(.cell-value-trigger,.lp-status-tag) {
   display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;margin:0;
   min-height:26px;border:0;border-radius:8px;line-height:20px;font-size:13px;font-weight:600;
   color:var(--lp-status-ink);background:var(--lp-status-bg);white-space:nowrap;
 }
-[data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn[data-lp-permit-status] {
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list .permit-status-filters .btn[data-lp-permit-status] {
   color:var(--lp-status-ink);background:var(--lp-status-bg);border-color:transparent;border-radius:8px;
   transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease;
 }
-[data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn[aria-pressed="true"] {box-shadow:inset 0 0 0 2px currentColor}
-[data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn:hover,
-[data-local-screen="permits"] .permit-core-table [data-lp-permit-status] .cell-value-trigger:hover {box-shadow:inset 0 0 0 1px currentColor}
-[data-local-screen="permits"] .permit-workspace-list .permit-status-filters .btn[aria-pressed="true"]:hover {box-shadow:inset 0 0 0 2px currentColor}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list .permit-status-filters .btn[aria-pressed="true"] {box-shadow:inset 0 0 0 2px currentColor}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list .permit-status-filters .btn:hover,
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table [data-lp-permit-status] .cell-value-trigger:hover {box-shadow:inset 0 0 0 1px currentColor}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list .permit-status-filters .btn[aria-pressed="true"]:hover {box-shadow:inset 0 0 0 2px currentColor}
 
 /* LOCAL-UI-270: use the action-column space for planned/actual day differences. */
-[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(4),
-[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(5) {width:256px;min-width:256px}
-[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(5) {border-right:1px solid #e2e6ec}
-[data-local-screen="permits"] .permit-core-table :is(th,td):nth-child(7) {width:120px;min-width:120px;padding-inline:10px;white-space:nowrap}
-[data-local-screen="permits"] .lp-dates dd {display:flex;align-items:baseline;gap:8px}
-[data-local-screen="permits"] .lp-dates dd>.cell-editable {flex:0 0 auto}
-[data-local-screen="permits"] .lp-date-delta {font-size:12px;font-weight:650;line-height:20px;white-space:nowrap;color:#626c7d}
-[data-local-screen="permits"] .lp-date-delta.is-late {color:#e12436}
-[data-local-screen="permits"] .lp-date-delta.is-early {color:#0672e5}
-[data-local-screen="permits"] .lp-dates dd:has(input) {flex-wrap:wrap}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table :is(th,td):nth-child(4),
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table :is(th,td):nth-child(5) {width:256px;min-width:256px}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table :is(th,td):nth-child(5) {border-right:1px solid #e2e6ec}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table :is(th,td):nth-child(7) {width:120px;min-width:120px;padding-inline:10px;white-space:nowrap}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dd {display:flex;align-items:baseline;gap:8px}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dd>.cell-editable {flex:0 0 auto}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-date-delta {font-size:12px;font-weight:650;line-height:20px;white-space:nowrap;color:#626c7d}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-date-delta.is-late {color:#e12436}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-date-delta.is-early {color:#0672e5}
+:is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dd:has(input) {flex-wrap:wrap}
 /* Keep names readable while borrowing unused field/status space at laptop width. */
-[data-local-screen="permits"] .permit-workspace-list .permit-core-table {min-width:1144px}
-[data-local-screen="permits"] .permit-core-table th:first-child {width:160px;min-width:160px}
-[data-local-screen="permits"] .permit-core-table th:nth-child(2) {width:128px}
-[data-local-screen="permits"] .permit-core-table th:nth-child(3) {width:96px}
-[data-local-screen="permits"] .permit-core-table .permit-name-button {height:auto;max-height:none;overflow:visible}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list .permit-core-table {min-width:1144px}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table th:first-child {width:160px;min-width:160px}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table th:nth-child(2) {width:128px}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table th:nth-child(3) {width:96px}
+:is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table .permit-name-button {height:auto;max-height:none;overflow:visible}
 
 /* LOCAL-UI-271: filters must not be clipped by the nested panel corners. */
 .dp-app #content[data-local-screen="permits"] .permit-workspace-body > .permit-workspace-list {border-radius:0}

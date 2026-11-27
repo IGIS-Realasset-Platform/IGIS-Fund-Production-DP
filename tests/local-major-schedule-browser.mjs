@@ -34,6 +34,41 @@ try{
  const step=name=>panel.locator('.dp-timeline-step').filter({has:page.getByText(name,{exact:true})});
  const workspace=()=>page.evaluate(async()=>await(await fetch('/api/workspace')).json());
  const original=await workspace(),before=original.state.projects.find(p=>p.id===selected);
+ const overviewPermit=page.locator('[data-overview-permits] .permit-core-table');
+ const issuePanel=page.locator('#content [data-action="issue-add"]').locator('xpath=ancestor::section[contains(@class,"panel")][1]');
+ assert.equal(await issuePanel.evaluate(el=>!!el.nextElementSibling?.matches('[data-overview-permits]')),true);
+ assert.equal(await panel.locator('.dp-timeline-step').count(),8);
+ assert(await panel.locator('.dp-timeline').evaluate(el=>el.scrollWidth===el.clientWidth));
+ assert.equal(await overviewPermit.locator('tbody tr').count(),before.permits.filter(p=>!p.deletedAt).length);
+ const timeline=panel.locator('.dp-timeline');
+ const measure=()=>timeline.evaluate(el=>{
+  const box=el.getBoundingClientRect(),markers=[...el.querySelectorAll('.dp-timeline-marker')].map(node=>node.getBoundingClientRect());
+  return {sameRow:new Set(markers.map(rect=>rect.top)).size===1,fits:el.scrollWidth===el.clientWidth&&markers.every(rect=>rect.left>=box.left-1&&rect.right<=box.right+1)};
+ });
+ for(const width of [1380,620,390]){
+  await page.setViewportSize({width,height:1050});
+  assert.deepEqual(await measure(),{sameRow:true,fits:true},'일정 8개 한 줄 / '+width);
+ }
+ await page.setViewportSize({width:1440,height:1050});
+ const permitProjection=table=>table.evaluate(el=>({
+  headers:[...el.tHead.rows[0].cells].map(cell=>cell.textContent.trim()),
+  rows:[...el.tBodies[0].rows].map(row=>({id:row.querySelector('[data-action="permit-record-detail"]')?.dataset.id,cells:[...row.cells].map(cell=>cell.textContent.trim())}))
+ }));
+ const overviewPermitData=await permitProjection(overviewPermit);
+ assert(overviewPermitData.headers.includes('신청 일정')&&overviewPermitData.headers.includes('승인 일정'));
+ await page.locator('[data-overview-permits] [data-action="go"][data-tab=permits]').click();
+ const permitTable=page.locator('#content[data-local-screen=permits] .permit-core-table');
+ await permitTable.waitFor();
+ assert.deepEqual(await permitProjection(permitTable),overviewPermitData);
+ await page.locator('#sidebar [data-view=overview]').click();
+ const permitCard=page.locator('[data-overview-permits]');
+ await permitCard.locator('[data-action=permit-status-filter][data-key=notStarted]').click();
+ assert((await permitProjection(overviewPermit)).rows.length<overviewPermitData.rows.length);
+ await permitCard.locator('[data-action=permit-status-filter][data-key=all]').click();
+ assert.deepEqual(await permitProjection(overviewPermit),overviewPermitData);
+ await overviewPermit.locator('[data-action=permit-record-detail]').first().click();
+ await page.locator('#app-dialog [data-permit-detail-id]').waitFor();
+ await page.keyboard.press('Escape');
  const rowId=name=>before.milestones.find(row=>row.name===name).id;
  const cell=(scope,id,field)=>scope.locator('[data-inline-id="'+id+'"][data-inline-field="'+field+'"]');
  const pf=rowId('본PF'),land=rowId('부지');
@@ -139,5 +174,5 @@ try{
  await nav('permit');
  assert.equal(await cell(processTable,added.id,'name').count(),0);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
- console.log(JSON.stringify({overviewDialog:true,sharedFields:true,bidirectionalSave:true,completionPair:true,addMoveDeleteCancelReload:true,compactViewport:true,processMap:true,externalWrites:0}));
+ console.log(JSON.stringify({oneRowEight:true,permitParity:true,overviewDialog:true,sharedFields:true,bidirectionalSave:true,completionPair:true,addMoveDeleteCancelReload:true,compactViewport:true,processMap:true,externalWrites:0}));
 }finally{await browser?.close();if(server.listening)await new Promise(resolve=>server.close(resolve));}

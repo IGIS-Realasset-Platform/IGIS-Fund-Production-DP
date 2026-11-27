@@ -3,7 +3,7 @@
 import {decoratePortfolio,formatDisplayDates,formatDisplayLabels,positionLocalTooltip,registerChartTooltip} from './portfolio.js';
 import {decorateIssues,installIssueForms} from './issues.js';
 import {decorateCostDetail} from './cost-detail.js';
-import {decoratePermits,decorateLand} from './permits.js';
+import {decoratePermits,decoratePermitList,decorateLand} from './permits.js';
 import {installReviewSpec} from './review-spec.js';
 import('./finance-milestones.js').then(({installMilestoneCapture})=>installMilestoneCapture(App)).catch(error=>console.error('단계 입력 연결:',error));
 
@@ -545,25 +545,7 @@ function decorateOverview(_app, content, project){
   displayedDate=reference;
  };
  refreshScheduleToday();
- const body=content.querySelector('.dp-overview-row > .panel:last-child > .panel-body');
- const buttons=[...(body?.querySelectorAll(':scope > .dp-permit-mini-row')||[])];
- if(!buttons.length)return;
- const list=document.createElement('nav');
- list.className='studio-overview-permits';
- list.setAttribute('aria-label','인허가 목록');
- body.append(list);
- list.append(...buttons);
- const permits=(project.permits||[]).filter(permit=>!permit.deletedAt);
- for(const permit of permits.slice(buttons.length)){
-  const button=buttons[0].cloneNode(true);
-  const date=permit.approval||permit.expected||'—';
-  button.children[0].textContent=permit.name||permit.category||'';
-  button.children[1].textContent=permit.stage||'';
-  button.children[2].textContent=date;
-  button.dataset.tip=[permit.agency||'',permit.detail||permit.name||'',(permit.approval?'실제 승인일: ':'계획 완료일: ')+date].join('\n');
-  list.append(button);
- }
- if(permits.length>5)list.tabIndex=0;
+ decoratePermitList(_app, content.querySelector('[data-overview-permits]'), project);
 }
 
 function decorateCostOverview(_app, content){
