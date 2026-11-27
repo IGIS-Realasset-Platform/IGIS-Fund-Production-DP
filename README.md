@@ -10,9 +10,7 @@
 
 REVIEW-PREVIEW-04: 작업 저장소는 `IGIS-Realasset-Platform/IGIS-Fund-Production-DP`, 브랜치는 `codex/idm-ui-review`입니다. 에이전트는 최신 로컬 자료 포함·검증·커밋까지만 합니다. 사용자가 GitHub Desktop에서 작업 브랜치를 푸시하면 공유 검토본이 자동 빌드·배포됩니다. [배포 연결 및 검증](docs/review-publication.md).
 
-LOCAL-UI-306 개요의 기존 부지·본PF에 담당 메뉴 일정을 연결하고 중복 추가를 막았습니다. [명세와 검수](docs/local-ui-305.md#local-ui-306-기존-부지본pf-연결)
-
-LOCAL-UI-305 프로젝트 개요의 사업 주요 일정을 담당 메뉴의 날짜·상태와 연결했습니다. [명세와 검수](docs/local-ui-305.md)
+LOCAL-UI-307 개요의 ‘사업 일정’을 이전처럼 직접 작성하고 수정하는 방식으로 복원했습니다. [명세와 검수](docs/local-ui-305.md#local-ui-307-개요-사업-일정-직접-관리-복원)
 
 LOCAL-UI-304 공정맵 오늘 세로선을 태그 외곽선과 같은 짙은 녹색으로 맞췄습니다. [검수](docs/local-ui-300.md#local-ui-304-오늘-날짜-세로선의-짙은-녹색)
 

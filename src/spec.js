@@ -94,7 +94,7 @@
  A.spec.requirements.push({id:'DECISIONS-103',source:'현재 사용자 확정',decision:'계약first 대신 항목별 지급현황. 10개총액만 제공하는 안 제외. 빈항목만삭제. 기본비용은 펼치고 공종만 선택세분화.'});
  A.spec.history.push({version:'v0.10.3',summary:'재무모델 기본관리항목·대상별 작업·항목별 지급일정·부가세 독립원장, 일정/초기자료/등록 흐름과 문서·협력사·시장지표 정비. 실제 화면·인쇄 검수는 별도 상태.'});
  A.spec.dataContracts.managementItems=['id','code','parentId','name','managementAccount','templateDefault','templateKey','budgetState','applicability','includedInId','assetAttribution','procurementScope','vatStatus','sourceIds','mappingStatus','mergedIntoId','initial','current','sortOrder','deletedAt'];
- A.spec.dataContracts.milestones=['id','name','detail','planned','expected','actual','status','sortOrder','sourceType','sourceRef','deletedAt'];
+ A.spec.dataContracts.milestones=['id','name','detail','planned','expected','actual','status','sortOrder','sourceType','deletedAt'];
  A.spec.dataContracts.vatRecords=['id','kind','sourceId','mode(budget/evidence)','version','asOf','transactionType','attribution','deduction','reviewStatus','net','vat','gross','calculation.deductible/nonDeductible/pending/costAmount','apportionment','sourcePath','reviewer','taxpayer','period','sourceSnapshot','amountBasis','supersedesId','createdAt'];
  A.spec.dataContracts.vatReconciliations=['id','legacyAmount','allocations[].vatRecordId/sourceId/amount','reviewer','sourcePath','note','at'];
  A.spec.dataContracts.vatApplications=['id','vatRecordId','sourceId','previousValue','value','poolOwnerId','previousPoolValue','poolValue','legacyReclassified','legacyMovement','at'];

@@ -525,7 +525,7 @@ function decorateOverview(_app, content, project){
   _app.recoveryViews?.refreshReportCountdown?.(content);
   if(!timeline?.isConnected||displayedDate===scheduleKoreaToday())return;
  const steps=[...content.querySelectorAll('.dp-timeline-step')];
- const milestones=_app.milestoneLinks.list(project);
+ const milestones=_app.milestones.list(project);
  const reference=scheduleKoreaToday();
  const position=scheduleDatePosition(milestones,reference);
  for(const step of steps){step.classList.remove('current');step.removeAttribute('aria-current');}
