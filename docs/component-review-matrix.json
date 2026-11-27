@@ -816496,5 +816496,6 @@
 "LOCAL-UI-301":{"component":"월간 시간축 자동 맞춤과 월 구분선","implementation":"월간 가용 폭 전체 기간 맞춤·1~12·검정18%","browser":"500·1000·1440·1900px에서 마지막 달·가로 넘침 확인, 확대 전환·주간32px·지연 링크 통과","serverSave":"격리 검사","preserved":"주간 축과 일정 원장·기존 상세 및 전환"},
 "LOCAL-UI-302":{"component":"월간 월·연도·행 구분선","implementation":"월·행 12%, 연도 25%, 달력 경계 절대 좌표","browser":"월·연도 경계 좌표와 선 농도, 창 폭과 펼침 상태 확인","serverSave":"격리 검사","preserved":"화면 맞춤과 주간 보기"},
 "LOCAL-UI-303":{"component":"공정맵 오늘 태그·머리글·본문 세로선","implementation":"첨부 예시 근사색 #49B48B·외곽선과 기준선 2px","browser":"월간·주간 색·두께·중심 및 오늘 버튼 확인","serverSave":"격리 검사","preserved":"공정맵 일정·날짜·구분선"},
-"LOCAL-UI-304":{"component":"오늘 날짜 세로선 색상","implementation":"태그 테두리와 같은 #328769","browser":"월간·주간 색상 일치, 2px와 정렬 확인","serverSave":"격리 검사","preserved":"태그 배경과 날짜·일정"}
+"LOCAL-UI-304":{"component":"오늘 날짜 세로선 색상","implementation":"태그 테두리와 같은 #328769","browser":"월간·주간 색상 일치, 2px와 정렬 확인","serverSave":"격리 검사","preserved":"태그 배경과 날짜·일정"},
+"LOCAL-UI-305":{"component":"사업 주요 일정, 기존 일정 연결 및 날짜 비교, 담당 메뉴 상세, 다음 일정, 국토부 보고","implementation":"원장 ID 연결·기존 착공/준공 일치 연결·인허가 수동 확인","browser":"격리 Chrome 상세·날짜 비교·취소·직접 입력·재접속·담당 원장 수정과 다음 일정·개요에서 제거 확인","serverSave":"정적 검토본 브라우저 저장 검증. 운영 DB 미실행","preserved":"개요 기존 날짜, 담당 메뉴 원장, 보고서·법정 기준일"}
 }

@@ -4,7 +4,7 @@
  const field=(p,path,label,type='text',display)=>A.editable({entity:'projectBasic',id:p.id,projectId:p.id,field:path,value:path.split('.').reduce((o,k)=>o?.[k],p),type,label,display,editScope:'record'});
  const delta=n=>n==null?'—':`<span class="${n>0?'increase':n<0?'decrease':''}">${n>0?'▲ ':n<0?'▼ ':''}${money(Math.abs(n))}</span>`;
  const unit=p=>A.unit(A.total(p),p.building?.gfaTotal);
- const next=p=>live(p.milestones).filter(x=>!x.actual&&(x.expected||x.planned)).sort((a,b)=>(a.expected||a.planned).localeCompare(b.expected||b.planned))[0];
+ const next=p=>displayMilestones(p).filter(x=>x.active!==false&&!x.actual&&x.status!=='완료'&&x.status!=='해당 없음'&&(x.expected||x.planned)).sort((a,b)=>(a.expected||a.planned).localeCompare(b.expected||b.planned))[0];
  const reportDate=p=>{const eligibility=A.legal?.reportingEligibility(p);if(eligibility?.applicable)return {label:'다음 보고기한',date:p.reporting?.initialFiled?eligibility.nextQuarterDue:eligibility.initialDue};return {label:'보고 준비일',date:p.reporting?.nextDue||p.reporting?.nextReportDate||p.reporting?.nextDate||p.nextReportDue||''}};
  const due=p=>reportDate(p).date;
  function reportCountdown(date,today=A.businessDate()){
@@ -37,7 +37,7 @@
  }
  function projectRows(){const q=(A.ui.portfolioSearch||'').toLowerCase();const rows=A.state.projects.filter(p=>!p.isExample&&(!q||[p.id,p.name,p.location].join(' ').toLowerCase().includes(q))&&(!A.ui.portfolioType||p.type===A.ui.portfolioType)&&(!A.ui.portfolioStage||p.stage===A.ui.portfolioStage)&&(!A.ui.portfolioCity||projectRegion(p).city===A.ui.portfolioCity)&&(!A.ui.portfolioDistrict||projectRegion(p).district===A.ui.portfolioDistrict));return sortPortfolioRows(rows)}
  function portfolioChart(rows){if(!rows.length)return A.empty('표시할 프로젝트가 없습니다.');const values=rows.flatMap(p=>[A.total(p),A.total(p,'initial')]).filter(value=>value!==null&&value!==undefined);if(!values.length)return A.empty('입력된 사업비가 없습니다.');const scale=A.charts.numericScale(values,{includeZero:true,tickCount:4,padding:0}),pct=n=>n==null?0:scale.ratio(n)*100,zero=pct(0);return '<div class="portfolio-cost-axis"><span>단위: 억원</span><div class="portfolio-axis-ticks">'+scale.ticks.map((v,i)=>'<span style="left:'+pct(v)+'%;transform:translateX('+(i===0?'0':i===scale.ticks.length-1?'-100%':'-50%')+')">'+A.num(v/1e8,2)+'</span>').join('')+'</div><span class="num">현재 사업비</span><span class="num">평당 총사업비</span></div><div class="portfolio-cost-list">'+rows.map(p=>{const original=A.total(p,'initial'),current=A.total(p),label=A.realMode?p.name:p.id;return '<div class="portfolio-cost-row"><button class="table-link" data-action="go" data-view="overview" data-project-id="'+E(p.id)+'">'+E(label)+'</button><button class="portfolio-cost-track" data-action="portfolio-chart-detail" data-id="'+E(p.id)+'" aria-label="'+E(p.name+' 사업비 상세 보기')+'" data-tip="'+E(p.name+' / 최초 언더라이팅 '+money(original)+' / 현재 '+money(current)+' / '+unit(p))+'">'+(original!=null?'<span class="portfolio-initial-base" style="left:'+Math.min(zero,pct(original))+'%;width:'+Math.abs(pct(original)-zero)+'%"></span>':'')+(original!=null&&current!=null?'<span class="portfolio-cost-change '+(current>=original?'increase-bg':'decrease-bg')+'" style="left:'+pct(Math.min(original,current))+'%;width:'+Math.abs(pct(current)-pct(original))+'%"></span>':'')+(current!=null?'<span class="portfolio-current-marker" style="left:'+pct(current)+'%"></span>':'')+'</button><div class="num">'+money(current)+'</div><div class="num">'+unit(p)+'</div></div>'}).join('')+'</div><div class="legend"><span><i style="background:var(--navy)"></i>최초 언더라이팅 사업비</span><span>│ 현재 기준</span><span class="increase">상승</span><span class="decrease">하락</span></div>';}
- function renderPortfolio(){const rows=projectRows(),options=(values,selected,placeholder)=>'<option value="">'+E(placeholder)+'</option>'+[...new Set(values)].filter(Boolean).map(x=>`<option ${x===selected?'selected':''}>${E(x)}</option>`).join('');return A.panel('프로젝트별 현황',`<div class="table-toolbar"><div class="table-toolbar-left"><input class="control" id="portfolioSearch" aria-label="프로젝트 검색" placeholder="프로젝트 검색" value="${E(A.ui.portfolioSearch||'')}"><select class="control" id="portfolioType" aria-label="유형 선택">${options(A.state.projects.filter(p=>!p.isExample).map(p=>p.type),A.ui.portfolioType,'유형 선택')}</select><select class="control" id="portfolioStage" aria-label="단계 선택">${options(A.state.projects.filter(p=>!p.isExample).map(p=>p.stage),A.ui.portfolioStage,'단계 선택')}</select><select class="control" id="portfolioCity" aria-label="시 선택">${options(A.state.projects.filter(p=>!p.isExample).map(p=>projectRegion(p).city),A.ui.portfolioCity,'시 선택')}</select><select class="control" id="portfolioDistrict" aria-label="구 선택" ${!A.ui.portfolioCity||!A.state.projects.some(p=>!p.isExample&&projectRegion(p).city===A.ui.portfolioCity&&projectRegion(p).district)?'disabled':''}>${options(A.state.projects.filter(p=>!p.isExample&&projectRegion(p).city===A.ui.portfolioCity).map(p=>projectRegion(p).district),A.ui.portfolioDistrict,'구 선택')}</select>${A.btn('검색 조건 초기화','portfolio-reset',{},'small')}</div><span data-portfolio-count>${rows.length}건</span></div>`+A.table(['프로젝트','사업유형','현재단계','소재지','다음 일정','최초 언더라이팅','현재 사업비','최초 대비','국토부 보고'],rows.map(p=>{const n=next(p),initial=A.total(p,'initial'),current=A.total(p);return[A.link(A.realMode?p.name:p.id+' · '+p.name,'overview','',p.id),E(p.type),E(p.stage),E(p.location),E(n?`${n.name} ${n.expected||n.planned}`:`${p.nextMilestone||''} ${p.nextMilestoneDate||''}`),money(initial),`<span class="num">${money(current)}</span><span class="cell-sub">${unit(p)}</span>`,delta(initial==null||current==null?null:current-initial),A.link(due(p)||'보고서','report','generate',p.id)]}),'portfolio-table'),A.createButton('프로젝트','project-add'))+A.panel('프로젝트별 사업비 현황',portfolioChart(rows)).replace('<section class="panel">','<section class="panel" data-portfolio-chart>')+(A.projectRegistration?.renderDrafts?.()||'')}
+ function renderPortfolio(){const rows=projectRows(),options=(values,selected,placeholder)=>'<option value="">'+E(placeholder)+'</option>'+[...new Set(values)].filter(Boolean).map(x=>`<option ${x===selected?'selected':''}>${E(x)}</option>`).join('');return A.panel('프로젝트별 현황',`<div class="table-toolbar"><div class="table-toolbar-left"><input class="control" id="portfolioSearch" aria-label="프로젝트 검색" placeholder="프로젝트 검색" value="${E(A.ui.portfolioSearch||'')}"><select class="control" id="portfolioType" aria-label="유형 선택">${options(A.state.projects.filter(p=>!p.isExample).map(p=>p.type),A.ui.portfolioType,'유형 선택')}</select><select class="control" id="portfolioStage" aria-label="단계 선택">${options(A.state.projects.filter(p=>!p.isExample).map(p=>p.stage),A.ui.portfolioStage,'단계 선택')}</select><select class="control" id="portfolioCity" aria-label="시 선택">${options(A.state.projects.filter(p=>!p.isExample).map(p=>projectRegion(p).city),A.ui.portfolioCity,'시 선택')}</select><select class="control" id="portfolioDistrict" aria-label="구 선택" ${!A.ui.portfolioCity||!A.state.projects.some(p=>!p.isExample&&projectRegion(p).city===A.ui.portfolioCity&&projectRegion(p).district)?'disabled':''}>${options(A.state.projects.filter(p=>!p.isExample&&projectRegion(p).city===A.ui.portfolioCity).map(p=>projectRegion(p).district),A.ui.portfolioDistrict,'구 선택')}</select>${A.btn('검색 조건 초기화','portfolio-reset',{},'small')}</div><span data-portfolio-count>${rows.length}건</span></div>`+A.table(['프로젝트','사업유형','현재단계','소재지','다음 일정','최초 언더라이팅','현재 사업비','최초 대비','국토부 보고'],rows.map(p=>{const n=next(p),initial=A.total(p,'initial'),current=A.total(p);return[A.link(A.realMode?p.name:p.id+' · '+p.name,'overview','',p.id),E(p.type),E(p.stage),E(p.location),E(n?`${n.name} ${n.expected||n.planned}`:p.milestones?.length?'—':`${p.nextMilestone||''} ${p.nextMilestoneDate||''}`),money(initial),`<span class="num">${money(current)}</span><span class="cell-sub">${unit(p)}</span>`,delta(initial==null||current==null?null:current-initial),A.link(due(p)||'보고서','report','generate',p.id)]}),'portfolio-table'),A.createButton('프로젝트','project-add'))+A.panel('프로젝트별 사업비 현황',portfolioChart(rows)).replace('<section class="panel">','<section class="panel" data-portfolio-chart>')+(A.projectRegistration?.renderDrafts?.()||'')}
  A.register('portfolio',renderPortfolio);
  A.on('portfolio-reset',()=>{A.ui.portfolioSearch='';A.ui.portfolioType='';A.ui.portfolioStage='';A.ui.portfolioCity='';A.ui.portfolioDistrict='';A.ui.portfolioSort='';A.ui.portfolioSortDirection='';A.persistUI();A.render()});
  A.on('portfolio-sort',b=>{const key=b.dataset.key;if(!['initial','unit','delta'].includes(key))return;
@@ -76,29 +76,163 @@ function refreshLawImpacts(){const result=A.legal?.refreshProjectImpacts?.(A.sta
 A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.projectRegistration?.validateBasic?.({[path]:value},{partial:true});if(validation&&!validation.valid)throw A.inputError(validation.errors);if(validation&&Object.prototype.hasOwnProperty.call(validation.normalized,path))value=validation.normalized[path];const before=A.clone(basicAuditSlice(p,path));if(path==='floors'){const m=String(value).match(/^\s*지상\s*(\d+)\s*층\s*[,，/]?\s*지하\s*(\d+)\s*층\s*$/);if(!m)throw Error('지상 28층, 지하 7층 형식으로 입력해 주세요.');p.building.floorsAbove=Number(m[1]);p.building.floorsBelow=Number(m[2])}else if(path==='basic.operator'&&p.entityId){A.renameEntity(p,value);return}else if(path==='period'){const m=String(value).match(/^(\d{4}-\d{2})\s*[~∼]\s*(\d{4}-\d{2})$/);if(!m||m[1]>m[2])throw Error('2024-06 ~ 2030-06 형식으로 입력해 주세요.');p.basic.periodStart=m[1];p.basic.periodEnd=m[2]}else {const keys=path.split('.'),last=keys.pop();if(!['name','type','stage','location','basic','building'].includes(path.split('.')[0]))throw Error('편집할 수 없는 항목입니다.');let obj=p;for(const key of keys)obj=obj[key]||(obj[key]={});if(typeof value==='number'&&value<0)throw Error('0 이상으로 입력해 주세요.');if(path.startsWith('building.')&&A.areas&&['gfaTotal','siteArea','buildingArea','gfaAbove','gfaBelow','farArea','acquisitionLandArea'].includes(last)){A.areas.save(p,{...A.areas.current(p),[last]:value});return}obj[last]=value}if(['type','stage','location','basic.method','building.gfaTotal'].includes(path))refreshLawImpacts();A.audit('UPDATE','projectBasic',p.id,before,basicAuditSlice(p,path),`${p.id} 사업개요 변경`,{view:'overview',projectId:p.id})});
  function overviewInfo(p){const f=(path,label,type,display)=>field(p,path,label,type,display),b=p.building||{},sourceValue=value=>E(value)||'—',sourceRows=p.sourceFacts?.origin==='notion'?[['비히클',sourceValue(p.sourceFacts.vehicle),'원본 구분',sourceValue(p.sourceFacts.sourceStatus)],['담당 실무',sourceValue(p.sourceFacts.manager),'담당 팀장',sourceValue(p.sourceFacts.teamLead)]]:[],floor=value=>value===null||value===undefined||value===''?'—':A.num(value,0)+'층',floorText=`지상 ${floor(b.floorsAbove)}, 지하 ${floor(b.floorsBelow)}`,period=[p.basic.periodStart,p.basic.periodEnd].every(Boolean)?p.basic.periodStart+' ~ '+p.basic.periodEnd:'';const rows=[...sourceRows,['사업명',f('name','사업명'),'사업유형',f('type','사업유형')],['현재단계',f('stage','현재단계'),'사업방식',f('basic.method','사업방식')],['사업시행자',f('basic.operator','사업시행자'),'담당자',f('basic.manager','담당자')],['소재지',f('location','소재지'),'대표지번',f('building.representativeLot','대표지번')],['사업기간',A.editable({entity:'projectBasic',field:'period',value:period,label:'사업기간',editScope:'record'}),'법인 설립일',f('basic.established','법인 설립일','date')],['용도지역',f('building.zone','용도지역'),'주용도',f('building.mainUse','주용도')],['대지면적',f('building.siteArea','대지면적','number',A.num(b.siteArea)+'㎡'),'건축면적',f('building.buildingArea','건축면적','number',A.num(b.buildingArea)+'㎡')],['연면적',f('building.gfaTotal','연면적','number',A.num(b.gfaTotal)+'㎡'),'층수',A.editable({entity:'projectBasic',field:'floors',value:floorText,label:'층수',editScope:'record'})],['용적률',f('building.far','용적률','number',A.num(b.far)+'%'),'건폐율',f('building.bcr','건폐율','number',A.num(b.bcr)+'%')]];rows.splice(sourceRows.length+1,0,['펀드명',f('basic.fundName','펀드명'),'파이낸스 구조',f('basic.financeStructure','파이낸스 구조')]);return A.details('overview-basic','사업개요',`<div class="dp-project-facts-frame">${A.canEditProject(p.id)&&p.active!==false&&!p.deletedAt?'<div class="table-toolbar"><div class="table-toolbar-left"></div><div class="table-toolbar-right">'+A.btn('사업개요 수정','overview-basic-edit',{},'small')+'</div></div>':''}<dl class="dp-project-facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd><dt>${r[2]}</dt><dd>${r[3]}</dd>`).join('')}</dl></div>`)}
  const listMilestones=p=>(p.milestones||[]).filter(x=>!x.deletedAt).slice().sort((a,b)=>(a.sortOrder??p.milestones.indexOf(a))-(b.sortOrder??p.milestones.indexOf(b)));
+ const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value?value:'';
+ const shownDate=value=>value?String(value).replaceAll('-','.'):'—';
+ const sourceKey=(kind,id='')=>JSON.stringify([kind,id]);
+ const constructionDates=p=>{
+  const c=p.construction||{};
+  return [validDate(c.plannedStart),validDate(c.actualStart),validDate(c.revisedCompletion)||validDate(c.plannedCompletion),validDate(c.actualCompletion)];
+ };
+ function sourceCatalog(p){
+  const records=key=>{
+   const rows=live(p[key]),counts=new Map();
+   for(const row of rows)counts.set(row.id,(counts.get(row.id)||0)+1);
+   return rows.filter(row=>row.active!==false&&row.id&&counts.get(row.id)===1);
+  };
+  const [start,started,completion,completed]=constructionDates(p),sources=[];
+  const add=(kind,id,group,tab,label,context,expected,actual,status,record)=>{
+    expected=validDate(expected);actual=validDate(actual);
+    sources.push({key:sourceKey(kind,id),kind,id,group,view:tab==='loans'?'finance':'permit',tab,label,context,expected,actual,status:status||(actual?'완료':expected?'예정':'일정 미정'),record});
+  };
+  const land=records('landContracts');
+  for(const x of land)add('landContract',x.id,'부지·토지계약','land','토지매입 계약',x.name,'',x.contractDate,'',x);
+  for(const x of records('landPaymentSchedule')){
+    const contract=land.find(c=>c.id===x.contractId);if(!contract)continue;
+    add('landPayment',x.id,'부지·토지계약','land','토지매입 '+(x.category||'지급'),contract.name,x.plannedDate,x.paid===true?x.actualDate:'',x.paid===true&&!validDate(x.actualDate)?'실제 지급일 확인':'',x);
+  }
+  for(const x of records('loans'))add('loan',x.id,'파이낸싱','loans',(x.type||'대출')+' 약정',x.institution,'',x.start,validDate(x.start)?'약정일 등록':'',x);
+  for(const x of records('permits')){
+    const excluded=[x.stage,x.handling].includes('해당 없음');
+    add('permit',x.id,'인허가·심의','permits',(x.name||x.category||'인허가')+' 승인','',excluded?'':x.expected,excluded?'':x.approval,excluded?'해당 없음':x.stage,x);
+  }
+  add('start','','전체 공정','construction','착공','',start,started,p.construction?.startDelayed==='예'&&!started?'지연':'');
+  add('completion','','전체 공정','construction','준공','',completion,completed,p.construction?.completionDelayed==='예'&&!completed?'지연':'');
+  for(const x of records('processScheduleItems')){
+    if(!['design','construction'].includes(x.group))continue;
+    add(x.group,x.id,'전체 공정','construction',x.name,x.group==='design'?'설계':'시공',x.plannedEnd,x.actualEnd,x.status,x);
+  }
+  for(const x of records('sales'))add('sale',x.id,'분양·매각','sales',(x.category||'분양·매각')+' 개시','',x.start,'',validDate(x.start)?'개시일 등록':'',x);
+  return sources;
+ }
+ function automaticRefs(p,rows=listMilestones(p)){
+  const refs=new Map(),[start,started,completion,completed]=constructionDates(p);
+  for(const [kind,name,expected,actual] of [['start','착공',start,started],['completion','준공',completion,completed]]){
+   const matches=rows.filter(x=>x.active!==false&&x.name?.trim()===name),row=matches[0];
+   if(matches.length!==1||Object.hasOwn(row,'sourceRef')||!(expected||actual))continue;
+   if(rows.some(x=>x.active!==false&&x.sourceRef?.kind===kind))continue;
+   if((row.actual||'')===actual&&(row.actual||row.expected||row.planned)===(actual||expected))refs.set(row.id,{kind,id:'',reportLabel:row.name});
+  }
+  return refs;
+ }
+ function displayMilestones(p){
+  const rows=listMilestones(p),refs=automaticRefs(p,rows),sources=new Map(sourceCatalog(p).map(s=>[s.key,s]));
+  return rows.map(row=>{
+   const ref=row.sourceRef||refs.get(row.id);
+   if(!ref)return {...row,linkedSource:null};
+   const source=sources.get(sourceKey(ref.kind,ref.id));
+   return {...row,planned:source?.expected||'',expected:source?.expected||'',actual:source?.actual||'',status:source?.status||'연결 확인 필요',linkedSource:source||null,sourceRef:ref};
+  });
+ }
+ function sourceOptions(p,id=''){
+  const rows=displayMilestones(p),used=new Set(rows.filter(row=>row.id!==id&&row.active!==false&&row.sourceRef).map(row=>sourceKey(row.sourceRef.kind,row.sourceRef.id)));
+  const current=rows.find(row=>row.id===id)?.linkedSource?.key;
+  return sourceCatalog(p).filter(source=>!used.has(source.key)&&(source.key===current||source.status!=='해당 없음'&&(source.expected||source.actual||source.record)));
+ }
+ // Record a matching legacy reference in the same write that changes its construction dates.
+ function retainAutomaticLinks(before,after){
+  for(const p of after.projects){
+   const old=before.projects.find(row=>row.id===p.id);
+   if(!old||JSON.stringify(constructionDates(old))===JSON.stringify(constructionDates(p)))continue;
+   const refs=automaticRefs(old);
+   for(const row of listMilestones(p))if(!Object.hasOwn(row,'sourceRef')&&refs.has(row.id)){
+    row.sourceRef=refs.get(row.id);row.sourceType='linked';
+   }
+  }
+ }
+ A.milestoneLinks={list:displayMilestones,options:sourceOptions,next,retainAutomaticLinks};
  function validateMilestone(v){const out={};for(const key of ['name','detail','planned','expected','actual','status'])if(key in v){const value=String(v[key]??'').trim();if(key==='name'&&(!value||value.length>80))throw Error('단계명은 1~80자로 입력해 주세요.');if(['planned','expected','actual'].includes(key)&&value&&(!/^\d{4}-\d{2}-\d{2}$/.test(value)||Number.isNaN(Date.parse(value))||new Date(value).toISOString().slice(0,10)!==value))throw Error('유효한 날짜를 입력해 주세요.');out[key]=value}return out}
  A.milestones={
    list:listMilestones,
-   add(p,values,afterId){return A.transaction(()=>{const clean=validateMilestone(values);if(!clean.name)throw Error('단계명을 입력해 주세요.');p.milestones=p.milestones||[];const rows=listMilestones(p),anchor=afterId?rows.findIndex(x=>x.id===afterId):rows.length-1;if(afterId&&anchor<0)throw Error('추가할 위치를 찾을 수 없습니다.');const x={id:A.uid('milestone'),name:clean.name,detail:'',planned:'',expected:'',actual:'',status:'예정',...clean,sourceType:'manual',createdAt:new Date().toISOString()};rows.splice(anchor+1,0,x);rows.forEach((item,i)=>item.sortOrder=i);p.milestones.push(x);A.audit('CREATE','milestone',x.id,null,x,p.id+' '+x.name+' 일정 추가',{view:'overview',projectId:p.id});return x})},
-   update(p,id,values){return A.transaction(()=>{const x=listMilestones(p).find(x=>x.id===id);if(!x)throw Error('일정을 찾을 수 없습니다.');const before=A.clone(x);Object.assign(x,validateMilestone(values));if(JSON.stringify(before)!==JSON.stringify(x))A.audit('UPDATE','milestone',id,before,x,p.id+' '+x.name+' 일정 변경',{view:'overview',projectId:p.id});return x})},
+   add(p,values,afterId,ref=null){return A.transaction(()=>{const clean=validateMilestone(values);if(!clean.name)throw Error('단계명을 입력해 주세요.');p.milestones=p.milestones||[];const rows=listMilestones(p),anchor=afterId?rows.findIndex(x=>x.id===afterId):rows.length-1;if(afterId&&anchor<0)throw Error('추가할 위치를 찾을 수 없습니다.');const x={id:A.uid('milestone'),name:clean.name,detail:'',planned:'',expected:'',actual:'',status:'예정',...clean,sourceType:ref?'linked':'manual',sourceRef:ref,createdAt:new Date().toISOString()};rows.splice(anchor+1,0,x);rows.forEach((item,i)=>item.sortOrder=i);p.milestones.push(x);A.audit('CREATE','milestone',x.id,null,x,p.id+' '+x.name+' 일정 추가',{view:'overview',projectId:p.id});return x})},
+   update(p,id,values,ref){return A.transaction(()=>{const x=listMilestones(p).find(x=>x.id===id);if(!x)throw Error('일정을 찾을 수 없습니다.');const before=A.clone(x);Object.assign(x,validateMilestone(values));if(ref){x.sourceRef=ref;x.sourceType='linked';}if(JSON.stringify(before)!==JSON.stringify(x))A.audit('UPDATE','milestone',id,before,x,p.id+' '+x.name+' 일정 변경',{view:'overview',projectId:p.id});return x})},
    move(p,id,offset){return A.transaction(()=>{const rows=listMilestones(p),index=rows.findIndex(x=>x.id===id),next=index+Number(offset);if(index<0||next<0||next>=rows.length)return false;const before=rows.map(x=>x.id),x=rows.splice(index,1)[0];rows.splice(next,0,x);rows.forEach((item,i)=>item.sortOrder=i);A.audit('REORDER','milestone',id,before,rows.map(x=>x.id),p.id+' 사업 일정 순서 변경',{view:'overview',projectId:p.id});return true})},
    remove(p,id){return A.transaction(()=>{const x=listMilestones(p).find(x=>x.id===id);if(!x)throw Error('일정을 찾을 수 없습니다.');const before=A.clone(x);x.deletedAt=new Date().toISOString();A.audit('DELETE','milestone',id,before,x,p.id+' '+x.name+' 일정 삭제',{view:'overview',projectId:p.id})})}
  };
  function canWriteSchedule(p){return!!p&&!p.deletedAt&&p.active!==false&&A.ui.projectId===p.id&&A.current()?.id===p.id&&A.canEditProject(p.id);}
  function scheduleOwner(projectId,id='',expected){const matches=A.state.projects.filter(project=>project.id===projectId&&!project.deletedAt&&project.active!==false),p=matches.length===1?matches[0]:null;if(!canWriteSchedule(p))throw A.inputError({name:'사업이나 수정 권한이 변경되어 저장하지 않았습니다. 입력값을 확인하고 다시 열어 주세요.'});const rows=id?listMilestones(p).filter(row=>row.id===id&&row.active!==false):[],row=rows.length===1?rows[0]:null;if(id&&(!row||expected!==undefined&&JSON.stringify(milestoneFormSource(row))!==JSON.stringify(expected)))throw A.inputError({name:'일정이 변경되거나 삭제됐습니다. 입력값을 보관한 뒤 다시 열어 주세요.'});return{project:p,row};}
- function timeline(p){const rows=listMilestones(p),editable=canWriteSchedule(p);return `<div class="dp-timeline" style="--steps:${Math.max(1,rows.length)}">${rows.map(x=>{const edit=editable&&x.active!==false,action=edit?A.btn('수정','milestone-edit',{id:x.id},'small').replace('<button ','<button aria-label="'+E(x.name+' 일정 수정')+'" '):'';return `<div class="dp-timeline-step ${x.actual?'done':x.status==='진행'?'current':''}" role="group"${edit?'':' tabindex="0"'} style="cursor:default" data-id="${E(x.id)}" data-tip="${E(x.name+'\n'+(x.detail||'')+'\n계획 '+(x.planned||'—')+'\n예상 '+(x.expected||'—')+'\n실제 '+(x.actual||'—'))}"><span class="dp-timeline-marker"><span class="dp-timeline-dot"></span></span><b>${E(x.name)}</b><time>${E(x.actual||x.expected||x.planned||'—')}</time>${action}</div>`;}).join('')}</div>`}
+ function timeline(p){
+  const rows=displayMilestones(p),editable=canWriteSchedule(p);
+  if(!rows.length)return A.empty('등록된 사업 주요 일정이 없습니다.');
+  return `<div class="dp-timeline" style="--steps:${rows.length}" data-scroll-key="major-schedule">${rows.map(x=>{
+   const edit=editable&&x.active!==false,linked=x.linkedSource&&A.canUseView(x.linkedSource.view)&&A.canUseAction('milestone-source-open');
+   const action=edit?A.btn('수정','milestone-edit',{id:x.id},'small').replace('<button ','<button aria-label="'+E(x.name+' 일정 수정')+'" '):'';
+   const title=linked?A.btn(x.name,'milestone-source-open',{id:x.id,projectId:p.id},'table-link dp-milestone-source').replace('<button ','<button aria-label="'+E(x.name+' 담당 메뉴 상세 보기')+'" '):E(x.name);
+   const entered=x.linkedSource?.kind==='loan'&&x.actual?'약정일':x.linkedSource?.kind==='sale'&&x.expected?'개시일':x.actual?'실제':x.expected||x.planned?'예정':'';
+   const status=[entered,x.status].filter((item,index,labels)=>item&&labels.indexOf(item)===index).join(' · ')||'일정 미정';
+   return `<div class="dp-timeline-step ${x.actual?'done':x.status==='진행'?'current':''}" role="group"${edit||linked?'':' tabindex="0"'} data-id="${E(x.id)}" data-tip="${E(x.name+'\n'+(x.detail||'')+'\n'+(x.linkedSource?.group||'')+'\n예정 '+(x.expected||x.planned||'—')+'\n실제 '+(x.actual||'—'))}">
+    <span class="dp-timeline-marker"><span class="dp-timeline-dot"></span></span><b>${title}</b>
+    <div class="dp-milestone-date"><time>${E(shownDate(x.actual||x.expected||x.planned))}</time><small>${E(status)}</small></div>${action}</div>`;
+  }).join('')}</div>`;
+ }
+ function openSourceDetail(p,source){
+  const x=source.record||{};
+  if(source.kind==='permit')return A.permitViews.openPermitDetail(source.id);
+  if(source.kind==='loan')return A.contracts.showLoanDetail(p.id,source.id);
+  const facts=[
+   ...(source.context?[['담당 내역',E(source.context)]]:[]),
+   ['상태',E(source.status)],
+   ...(source.kind==='sale'?[['개시일',E(shownDate(source.expected))]]:
+    source.kind==='landContract'?[['계약일',E(shownDate(source.actual))]]:
+    [['예정일',E(shownDate(source.expected))],['실제일',E(shownDate(source.actual))]])
+  ];
+  const addDate=(name,value)=>{if(validDate(value))facts.push([name,E(shownDate(value))]);};
+  if(source.kind==='landContract'){
+   if(x.seller)facts.push(['매도자',E(x.seller)]);
+   addDate('잔금일',x.balanceDate);
+   facts.push(['매매금액',money(x.amount)]);
+  }
+  if(source.kind==='landPayment')facts.push(['지급회차',E(x.category)],['회차 금액',money(x.amount)]);
+  if(['design','construction'].includes(source.kind)){
+   addDate('계획 시작일',x.plannedStart);addDate('실제 시작일',x.actualStart);
+   if(x.detail)facts.push(['진행내용',E(x.detail)]);
+  }
+  if(source.kind==='start')addDate('착공신고일',p.construction?.noticeDate);
+  if(source.kind==='completion'&&p.construction?.plannedCompletion!==source.expected)addDate('최초 준공예정일',p.construction?.plannedCompletion);
+  return A.modal(source.label,A.table(['항목','내용'],facts));
+ }
+ A.on('milestone-source-open',button=>{
+  const projectId=button.dataset.projectId,id=button.dataset.id;
+  return A.leaveDraft(()=>{
+   const p=A.current(),source=p?.id===projectId&&!p.deletedAt?displayMilestones(p).find(row=>row.id===id)?.linkedSource:null;
+   if(!source)return A.toast('연결된 일정을 찾을 수 없습니다.');
+   if(A.go(source.view,source.tab,p.id))openSourceDetail(p,source);
+  });
+ });
  // The selected milestone owns its draft; saved project data changes only at Save.
  let scheduleDraft=null;
- const milestoneFormSource=row=>row?Object.fromEntries(['id','name','detail','planned','expected','actual','status'].map(key=>[key,row[key]??''])):null;
+ const milestoneFormSource=row=>row?Object.fromEntries(['id','name','detail','planned','expected','actual','status','sourceRef'].map(key=>[key,key==='sourceRef'?A.clone(row.sourceRef):row[key]??''])):null;
  function scheduleDirty(p){return !!scheduleDraft&&scheduleDraft.projectId===p.id&&JSON.stringify(scheduleDraft.values)!==JSON.stringify(scheduleDraft.baseline)}
- function beginSchedule(p,id='',afterId=''){
+ function beginSchedule(p,id='',afterId='',defaultMode='manual'){
    const target=scheduleOwner(p?.id,id);p=target.project;const row=target.row;
+   const displayed=id?displayMilestones(p).find(x=>x.id===id):null,candidates=sourceOptions(p,id);
    const values=row?{name:row.name||'',detail:row.detail||'',expected:row.expected||row.planned||'',actual:row.actual||'',status:row.actual?'완료':row.status||'예정'}:{name:'',detail:'',expected:'',actual:'',status:'예정'};
-   scheduleDraft={projectId:p.id,id,afterId,values:A.clone(values),baseline:A.clone(values),planned:row?.planned||'',source:milestoneFormSource(row)};
+   values.sourceKey=displayed?.linkedSource?.key||'';
+   scheduleDraft={projectId:p.id,id,afterId,values:A.clone(values),baseline:A.clone(values),planned:row?.planned||'',source:milestoneFormSource(row),ref:displayed?.sourceRef,mode:displayed?.sourceRef?'link':defaultMode,candidates};
    A.setDraftGuard({scope:'schedule',label:id?row.name:'새 일정',isDirty:()=>scheduleDirty(p),save:()=>saveSchedule(p),discard:()=>cancelSchedule(p),resume:error=>{A.render();queueMicrotask(()=>{const form=document.getElementById('milestone-detail-form');if(error&&form)A.showFormErrors(error,form);else form?.querySelector?.('[name="name"]')?.focus?.()})}});
    return scheduleDraft;
  }
- function setSchedule(p,values){if(!scheduleDraft||scheduleDraft.projectId!==p.id)throw Error('일정을 먼저 선택해 주세요.');for(const key of ['name','detail','expected','actual','status'])if(key in values)scheduleDraft.values[key]=String(values[key]??'');if('status' in values&&values.status!=='완료')scheduleDraft.values.actual='';return scheduleDraft.values;}
+ function setSchedule(p,values){
+  if(!scheduleDraft||scheduleDraft.projectId!==p.id)throw Error('일정을 먼저 선택해 주세요.');
+  const d=scheduleDraft;
+  for(const key of ['name','detail','expected','actual','status','sourceKey'])if(key in values)d.values[key]=String(values[key]??'');
+  if('status' in values&&values.status!=='완료')d.values.actual='';
+  return d.values;
+ }
+ function setScheduleMode(p,mode){
+  if(scheduleDraft?.projectId!==p.id||!['link','manual'].includes(mode)||scheduleDraft.ref)return false;
+  scheduleDraft.mode=mode;return true;
+ }
+ const sourceSignature=source=>JSON.stringify([source.expected,source.actual,source.status,source.label,source.context]);
  function cancelSchedule(p){if(scheduleDraft?.projectId===p.id){scheduleDraft=null;A.clearDraftGuard('schedule')}}
  function saveSchedule(p){
    if(!scheduleDraft||!p||scheduleDraft.projectId!==p.id)throw Error('일정을 먼저 선택해 주세요.');
@@ -106,33 +240,65 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
    if(d.pendingSubmission)return d.pendingSubmission;
    p=scheduleOwner(d.projectId,d.id,d.id?d.source:undefined).project;
    if(A.current()?.id!==d.projectId)throw A.inputError({name:'현재 사업이 바뀌었습니다. 원래 사업의 일정을 다시 열어 주세요.'});
-   if(d.id&&JSON.stringify(milestoneFormSource(listMilestones(p).find(x=>x.id===d.id)))!==JSON.stringify(d.source))throw A.inputError({name:'일정이 변경되거나 삭제됐습니다. 입력을 보관한 뒤 최신 일정을 다시 열어 주세요.'});
-   if(!v.name.trim())errors.name='단계명을 입력해 주세요.';
-   if(!['예정','진행','완료','보류'].includes(v.status))errors.status='상태를 선택해 주세요.';
-   if(v.status==='완료'&&!v.actual)errors.actual='실제 완료일을 입력해 주세요.';
-   if(v.actual>A.businessDate())errors.actual='실제 완료일은 오늘 이후일 수 없습니다.';
-   for(const key of ['expected','actual'])if(v[key]){try{validateMilestone({[key]:v[key]})}catch{errors[key]='유효한 날짜를 입력해 주세요.'}}
-   if(Object.keys(errors).length)throw A.inputError(errors);
-   const result=A.transaction(()=>d.id?A.milestones.update(p,d.id,{...v,actual:v.status==='완료'?v.actual:''}):A.milestones.add(p,{...v,planned:v.expected},d.afterId));
+   let values,ref;
+   if(d.mode==='link'){
+    const selected=d.candidates.find(source=>source.key===v.sourceKey),latest=sourceOptions(p,d.id).find(source=>source.key===v.sourceKey);
+    if(!selected)throw A.inputError({sourceKey:'연결할 담당 메뉴 일정을 선택해 주세요.'});
+    if(!latest||sourceSignature(latest)!==sourceSignature(selected))throw A.inputError({sourceKey:'담당 메뉴의 일정이 바뀌었거나 이미 연결됐습니다. 최신 일정을 다시 열어 확인해 주세요.'});
+    values={name:v.name.trim()||latest.label,detail:v.detail};
+    ref={kind:latest.kind,id:latest.id};
+    if(d.id){const reportLabel=d.ref?d.ref.reportLabel:d.source.name;if(reportLabel)ref.reportLabel=reportLabel;}
+   }else{
+    if(!v.name.trim())errors.name='단계명을 입력해 주세요.';
+    if(!['예정','진행','완료','보류'].includes(v.status))errors.status='상태를 선택해 주세요.';
+    if(v.status==='완료'&&!v.actual)errors.actual='실제 완료일을 입력해 주세요.';
+    if(v.actual>A.businessDate())errors.actual='실제 완료일은 오늘 이후일 수 없습니다.';
+    for(const key of ['expected','actual'])if(v[key]){try{validateMilestone({[key]:v[key]})}catch{errors[key]='유효한 날짜를 입력해 주세요.'}}
+    if(Object.keys(errors).length)throw A.inputError(errors);
+    values={name:v.name,detail:v.detail,expected:v.expected,actual:v.status==='완료'?v.actual:'',status:v.status};
+    if(!d.id)values.planned=v.expected;
+   }
+   const result=d.id?A.milestones.update(p,d.id,values,ref):A.milestones.add(p,values,d.afterId,ref);
    const finish=()=>{if(scheduleDraft===d&&A.current()?.id===d.projectId){const owner=A.state.projects.find(project=>project.id===d.projectId),id=d.id||result?.id;d.saved=true;d.savedId=id;d.savedSource=milestoneFormSource(owner?.milestones?.find(row=>row.id===id));cancelSchedule(p);}return result;};
    if(A.cloudPersistence?.pending?.()){const pending=A.cloudPersistence.wait().then(finish).finally(()=>{if(d.pendingSubmission===pending)d.pendingSubmission=null;});d.pendingSubmission=pending;return pending;}
    return finish();
  }
- function milestoneEditor(p){
-   const d=scheduleDraft;if(!d||d.projectId!==p.id)return '';
-   const v=d.values,rows=listMilestones(p),index=rows.findIndex(x=>x.id===d.id);
-   return '<div class="dp-milestone-editor" id="milestone-editor"><form id="milestone-detail-form" novalidate><div class="dp-inline-editor-heading"><h3>'+E(d.id?'일정 수정':'일정 추가')+'</h3><span data-schedule-dirty class="muted">'+(scheduleDirty(p)?'저장 전 변경':'')+'</span></div><div class="form-grid">'+A.field('name','단계명',v.name)+A.field('expected','예정일',v.expected,'date')+A.field('status','상태',v.status,'select',['예정','진행','완료','보류'])+'<div data-completion-field '+(v.status==='완료'?'':'hidden')+'>'+A.field('actual','실제 완료일',v.actual,'date')+'</div>'+A.field('detail','내용',v.detail,'textarea')+'</div>'+(d.planned?'<div class="dp-baseline-date">최초 계획일 <time>'+E(d.planned)+'</time></div>':'')+'<p class="field-error" data-error-summary role="alert"></p><div class="dp-editor-footer"><div class="inline">'+(d.id?(index>0?A.btn('앞으로','milestone-move',{id:d.id,offset:-1}):'')+(index<rows.length-1?A.btn('뒤로','milestone-move',{id:d.id,offset:1}):'')+A.createButton('다음 일정','milestone-add',{afterId:d.id})+A.btn('삭제','milestone-delete',{id:d.id},'danger'):'')+'</div><div class="inline">'+A.btn('취소','milestone-cancel')+'<button class="btn primary" type="submit">저장</button></div></div></form></div>';
+ function sourceComparison(d){
+  const source=d.candidates.find(item=>item.key===d.values.sourceKey);
+  const row=d.source;
+  const dates=(label,expected,actual)=>'<div><dt>'+E(label)+'</dt><dd>예정 '+E(shownDate(expected))+' · 실제 '+E(shownDate(actual))+'</dd></div>';
+  if(!source)return d.ref?'연결된 일정을 찾을 수 없습니다. 담당 메뉴의 일정을 다시 선택해 주세요.':'';
+  return '<dl>'+(!d.ref&&row?dates('현재 개요 일정',row.expected||row.planned,row.actual):'')+
+   dates(source.label,source.expected,source.actual)+'</dl>';
  }
- A.scheduleEditor={begin:beginSchedule,set:setSchedule,save:saveSchedule,cancel:cancelSchedule,isDirty:scheduleDirty,render:milestoneEditor};
+ function sourceField(d){
+  const groups=Map.groupBy(d.candidates,item=>item.group);
+  return '<label class="form-field full" data-field="sourceKey"><span>담당 메뉴 일정</span><select name="sourceKey" class="control"><option value="">연결할 일정 선택</option>'+
+   [...groups].map(([label,items])=>'<optgroup label="'+E(label)+'">'+items.map(s=>'<option value="'+E(s.key)+'"'+(s.key===d.values.sourceKey?' selected':'')+'>'+E([s.label,s.context,shownDate(s.actual||s.expected)].filter(Boolean).join(' · '))+'</option>').join('')+'</optgroup>').join('')+
+   '</select></label><div class="dp-milestone-comparison full" data-source-comparison aria-live="polite">'+sourceComparison(d)+'</div>';
+ }
+ function milestoneEditor(p){
+  const d=scheduleDraft;if(!d||d.projectId!==p.id)return '';
+  const v=d.values,rows=listMilestones(p),index=rows.findIndex(x=>x.id===d.id),link=d.mode==='link';
+  const modes=d.ref?'':'<div class="inline dp-milestone-modes" aria-label="일정 입력 방식">'+[['link','기존 일정 연결'],['manual','직접 입력']].map(([mode,label])=>A.btn(label,'milestone-mode',{mode},d.mode===mode?'primary':'small').replace('<button ','<button aria-pressed="'+(d.mode===mode)+'" ')).join('')+'</div>';
+  const dates=link?sourceField(d):A.field('expected','예정일',v.expected,'date')+A.field('status','상태',v.status,'select',['예정','진행','완료','보류'])+'<div data-completion-field '+(v.status==='완료'?'':'hidden')+'>'+A.field('actual','실제 완료일',v.actual,'date')+'</div>';
+  return '<div class="dp-milestone-editor" id="milestone-editor"><form id="milestone-detail-form" novalidate><div class="dp-inline-editor-heading"><h3>'+E(d.id?'일정 수정':'일정 추가')+'</h3><span data-schedule-dirty class="muted">'+(scheduleDirty(p)?'저장 전 변경':'')+'</span></div>'+modes+'<div class="form-grid">'+
+   (link?dates+A.field('name','개요에 표시할 이름 (선택)',v.name):A.field('name','단계명',v.name)+dates)+A.field('detail','내용',v.detail,'textarea')+'</div>'+
+   (!link&&d.planned?'<div class="dp-baseline-date">최초 계획일 <time>'+E(d.planned)+'</time></div>':'')+'<p class="field-error" data-error-summary role="alert"></p><div class="dp-editor-footer"><div class="inline">'+
+   (d.id?(index>0?A.btn('앞으로','milestone-move',{id:d.id,offset:-1}):'')+(index<rows.length-1?A.btn('뒤로','milestone-move',{id:d.id,offset:1}):'')+A.createButton('다음 일정','milestone-add',{afterId:d.id})+A.btn(d.ref?'개요에서 제거':'삭제','milestone-delete',{id:d.id},'danger'):'')+
+   '</div><div class="inline">'+A.btn('취소','milestone-cancel')+'<button class="btn primary" type="submit">저장</button></div></div></form></div>';
+ }
+ A.scheduleEditor={begin:beginSchedule,set:setSchedule,mode:setScheduleMode,save:saveSchedule,cancel:cancelSchedule,isDirty:scheduleDirty,render:milestoneEditor};
  A.onInline('milestone',({project:p,id,field,value})=>A.milestones.update(p,id,{[field]:value}));
- function openSchedule(id='',afterId=''){const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const projectId=p.id,source=id?milestoneFormSource(listMilestones(p).find(row=>row.id===id)):undefined,prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,owner=scheduleOwner(projectId,id,expected).project;beginSchedule(owner,id,afterId);A.render();queueMicrotask(()=>{document.getElementById('milestone-editor')?.scrollIntoView?.({block:'nearest'});document.getElementById('milestone-detail-form')?.querySelector?.('[name="name"]')?.focus()})});}
+ function openSchedule(id='',afterId=''){const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const projectId=p.id,source=id?milestoneFormSource(listMilestones(p).find(row=>row.id===id)):undefined,prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,owner=scheduleOwner(projectId,id,expected).project;beginSchedule(owner,id,afterId,id?'manual':'link');A.render();queueMicrotask(()=>{document.getElementById('milestone-editor')?.scrollIntoView?.({block:'nearest'});document.getElementById('milestone-detail-form')?.querySelector?.(scheduleDraft?.mode==='link'?'[name="sourceKey"]':'[name="name"]')?.focus()})});}
  A.on('milestone-edit',b=>openSchedule(b.dataset.id));
  A.on('milestone-add',b=>openSchedule('',b.dataset.afterId||''));
  A.on('milestones-all',()=>openSchedule(listMilestones(A.current())[0]?.id||''));
- A.on('milestone-cancel',()=>{cancelSchedule(A.current());A.render()});
+ A.on('milestone-mode',button=>{if(setScheduleMode(A.current(),button.dataset.mode)){A.render();queueMicrotask(()=>document.querySelector?.('#milestone-editor [data-mode="'+button.dataset.mode+'"]')?.focus?.({preventScroll:true}));}});
+ A.on('milestone-cancel',()=>{const id=scheduleDraft?.id;cancelSchedule(A.current());A.render();queueMicrotask(()=>[...document.querySelectorAll('[data-action="milestone-edit"],[data-action="milestone-add"]')].find(button=>id?button.dataset.id===id:!button.dataset.afterId)?.focus?.({preventScroll:true}));});
  A.on('milestone-move',b=>{const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const id=b.dataset.id,projectId=p.id,source=milestoneFormSource(listMilestones(p).find(row=>row.id===id)),prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,owner=scheduleOwner(projectId,id,expected).project;A.milestones.move(owner,id,Number(b.dataset.offset));beginSchedule(owner,id);A.render();});});
- A.on('milestone-delete',b=>{const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const id=b.dataset.id,x=listMilestones(p).find(row=>row.id===id);if(!x)return;const projectId=p.id,source=milestoneFormSource(x),prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,target=scheduleOwner(projectId,id,expected),confirmSource=milestoneFormSource(target.row);A.confirmDelete(target.row.name,()=>{const owner=scheduleOwner(projectId,id,confirmSource).project;A.milestones.remove(owner,id);cancelSchedule(owner);});});});
- document.addEventListener('input',e=>{const form=e.target.closest?.('#milestone-detail-form');if(!form||!e.target.name)return;setSchedule(A.current(),{[e.target.name]:e.target.value});const status=form.querySelector('[data-schedule-dirty]');if(status)status.textContent=scheduleDirty(A.current())?'저장 전 변경':'';if(e.target.name==='status'){const actual=form.querySelector('[data-completion-field]');if(actual)actual.hidden=e.target.value!=='완료';const input=form.querySelector('[name="actual"]');if(input&&e.target.value!=='완료')input.value='';}});
+ A.on('milestone-delete',b=>{const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const id=b.dataset.id,x=listMilestones(p).find(row=>row.id===id);if(!x)return;const projectId=p.id,source=milestoneFormSource(x),prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,target=scheduleOwner(projectId,id,expected),confirmSource=milestoneFormSource(target.row);const remove=()=>{const owner=scheduleOwner(projectId,id,confirmSource).project;A.milestones.remove(owner,id);cancelSchedule(owner);};if(displayMilestones(target.project).find(row=>row.id===id)?.sourceRef)A.form('개요에서 일정 제거','<p class="full">'+E(target.row.name)+' 일정을 개요에서 제거하시겠습니까?</p>',remove,'개요에서 제거');else A.confirmDelete(target.row.name,remove);});});
+ document.addEventListener('input',e=>{const form=e.target.closest?.('#milestone-detail-form');if(!form||!e.target.name)return;setSchedule(A.current(),{[e.target.name]:e.target.value});if(e.target.name==='sourceKey'){const comparison=form.querySelector('[data-source-comparison]');if(comparison)comparison.innerHTML=sourceComparison(scheduleDraft);}const status=form.querySelector('[data-schedule-dirty]');if(status)status.textContent=scheduleDirty(A.current())?'저장 전 변경':'';if(e.target.name==='status'){const actual=form.querySelector('[data-completion-field]');if(actual)actual.hidden=e.target.value!=='완료';const input=form.querySelector('[name="actual"]');if(input&&e.target.value!=='완료')input.value='';}});
  document.addEventListener('submit',async e=>{if(e.target.id!=='milestone-detail-form')return;e.preventDefault();const form=e.target,d=scheduleDraft;if(!d||d.pendingSubmission)return;const buttons=[...(form.querySelectorAll?.('button[type="submit"]')||[])].map(button=>({button,disabled:button.disabled}));try{const result=saveSchedule(A.current());if(result&&typeof result.then==='function'){form.setAttribute?.('aria-busy','true');for(const {button}of buttons)button.disabled=true;await result;}if(d.saved&&A.current()?.id===d.projectId&&!scheduleDraft)A.render();}catch(error){if(scheduleDraft===d&&A.current()?.id===d.projectId){const current=document.getElementById('milestone-detail-form');if(current)A.showFormErrors(error,current);}}finally{form.removeAttribute?.('aria-busy');for(const {button,disabled}of buttons)if(button.isConnected!==false)button.disabled=disabled;}});
  function costMini(p){const total=A.total(p),base=A.total(p,'initial');const info=[['최초 언더라이팅',base],['현재 기준',total]];return info.map(([label,v])=>`<div class="dp-cost-mini-line"><div class="progress-track"><div class="progress-fill" style="width:${v==null?0:v/Math.max(base||1,total||1)*100}%"><div class="overview-cost-bar-content"><span class="overview-cost-label">${label}</span><span class="progress-value">${money(v)}</span></div></div></div></div>`).join('')+`<div class="mini-footer"><span>${unit(p)}</span>${delta(base==null||total==null?null:total-base)}</div>`}
  function financeMini(p){const sum=(rows,key)=>!rows.length||rows.some(x=>x[key]==null||typeof x[key]==='string'&&x[key].trim()===''||!Number.isFinite(Number(x[key])))?null:rows.reduce((n,x)=>n+Number(x[key]),0),equity=sum(live(p.equities),'amount'),loans=live(p.loans).filter(x=>!x.endedAt),debt=sum(loans,'commitment'),balance=sum(loans,'balance'),total=equity==null||debt==null?null:equity+debt,pct=v=>total>0&&v!=null?v/total*100:0,tip=(label,v)=>label+'\n'+money(v)+'\n조달 구성비 '+(total>0&&v!=null?A.num(v/total*100,1)+'%':'—');return '<div class="stack-bar overview-finance-bar"><div class="stack-seg" tabindex="0" style="width:'+pct(equity)+'%;background:var(--studio-capital-equity,var(--navy))" data-tip="'+E(tip('자기자본',equity))+'"><span>'+money(equity)+'</span></div><div class="stack-seg" tabindex="0" style="width:'+pct(debt)+'%;background:var(--studio-capital-debt,var(--blue))" data-tip="'+E(tip('대출 약정',debt))+'"><span>'+money(debt)+'</span></div></div><div class="stack-list overview-finance-list"><div class="mini-footer"><span>자기자본</span><b class="overview-equity-amount">'+money(equity)+'</b></div><div class="mini-footer"><span>대출 약정</span><b class="overview-debt-amount">'+money(debt)+'</b></div><div class="mini-footer"><span>대출 잔액</span><b>'+money(balance)+'</b></div></div>'}
@@ -157,7 +323,7 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  function openProjectHistory(projectId){const p=projectHistoryOwner(projectId);if(p)A.modal('전체 원가 변경이력',history(p,Infinity,true));}
  A.on('project-history',()=>openProjectHistory(A.current()?.id));
  A.on('project-audit-detail',b=>{const projectId=b.dataset.projectId,p=projectHistoryOwner(projectId);if(!p)return;if(!A.state.auditEvents.some(event=>event.id===b.dataset.id&&event.projectId===projectId&&A.isCostAudit(event)))throw Error('변경이력을 찾을 수 없습니다.');A.auditPresentation.openDetail(b.dataset.id,{projectId,costHistory:true,returnTo:()=>openProjectHistory(projectId)});});
- A.register('overview',p=>{A.report?.prepareOverview?.(p)?.catch?.(()=>{});return overviewInfo(p)+`<div class="dp-overview-row">${A.panel('사업 일정',timeline(p)+milestoneEditor(p),canWriteSchedule(p)?A.createButton('일정','milestone-add'):'')}${A.panel('인허가',live(p.permits).slice(0,5).map(x=>`<button class="dp-permit-mini-row" data-action="go" data-view="permit" data-tab="permits" data-tip="${E((x.agency||'')+'\n'+(x.detail||x.name||'')+'\n'+(x.approval?'실제 승인일: ':'계획 완료일: ')+(x.approval||x.expected||'—'))}"><span class="dp-permit-name">${E(x.name||x.category)}</span><span class="dp-permit-state">${E(x.stage||'')}</span><time class="dp-permit-date">${E(x.approval||x.expected||'—')}</time></button>`).join(''),A.link('인허가 현황','permit','permits'))}</div><div class="dp-overview-cards">${A.panel('원가',costMini(p),A.link('원가현황','cost','overview'))}${A.panel('파이낸싱',financeMini(p),A.link('조달 현황','finance','loans'))}${A.panel('국토부 보고',`<div class="overview-report-summary" data-overview-report-summary="${E(p.id)}">${A.report?.overviewSummaryHtml?.(p)||''}</div>`,A.btn('국토부 보고 추가정보','report-participant-input-open',{projectId:p.id})+A.link('보고서','report','generate'))}</div>${A.panel('주요 현안',issueTable(p),A.createButton('현안','issue-add'))}${A.panel('원가 변경이력',history(p,5),A.btn('전체 이력','project-history',{},'small'))}`;});
+ A.register('overview',p=>{A.report?.prepareOverview?.(p)?.catch?.(()=>{});return overviewInfo(p)+`<div class="dp-overview-row">${A.panel('사업 주요 일정',timeline(p)+milestoneEditor(p),canWriteSchedule(p)?A.createButton('일정','milestone-add'):'')}${A.panel('인허가',live(p.permits).slice(0,5).map(x=>`<button class="dp-permit-mini-row" data-action="go" data-view="permit" data-tab="permits" data-tip="${E((x.agency||'')+'\n'+(x.detail||x.name||'')+'\n'+(x.approval?'실제 승인일: ':'계획 완료일: ')+(x.approval||x.expected||'—'))}"><span class="dp-permit-name">${E(x.name||x.category)}</span><span class="dp-permit-state">${E(x.stage||'')}</span><time class="dp-permit-date">${E(x.approval||x.expected||'—')}</time></button>`).join(''),A.link('인허가 현황','permit','permits'))}</div><div class="dp-overview-cards">${A.panel('원가',costMini(p),A.link('원가현황','cost','overview'))}${A.panel('파이낸싱',financeMini(p),A.link('조달 현황','finance','loans'))}${A.panel('국토부 보고',`<div class="overview-report-summary" data-overview-report-summary="${E(p.id)}">${A.report?.overviewSummaryHtml?.(p)||''}</div>`,A.btn('국토부 보고 추가정보','report-participant-input-open',{projectId:p.id})+A.link('보고서','report','generate'))}</div>${A.panel('주요 현안',issueTable(p),A.createButton('현안','issue-add'))}${A.panel('원가 변경이력',history(p,5),A.btn('전체 이력','project-history',{},'small'))}`;});
  // One tooltip contract for chart marks, legends and keyboard focus.
  let tooltip=null,tooltipOwner=null,tooltipFocused=false;
  function hideTooltip(){if(tooltip)tooltip.hidden=true;if(tooltipOwner)tooltipOwner.removeAttribute('aria-describedby');tooltipOwner=null;tooltipFocused=false}
