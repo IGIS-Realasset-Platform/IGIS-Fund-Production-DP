@@ -227,11 +227,18 @@
 /* LOCAL-UI-281: center both calendar header rows independently of table padding. */
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .permit-timeline-unit{display:flex;align-items:center;justify-content:center;padding:0 1px}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-unit{justify-content:flex-start;padding:0}
-.dp-app #content .process-map-table thead .process-year-unit{border-left:1px solid rgb(0 0 0 / 18%)}
-.dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-tick{height:28px;padding:0;border-right:1px solid rgb(0 0 0 / 18%)}
+.process-map-panel[data-process-zoom="month"]{--process-grid-line:rgb(0 0 0 / 12%);--process-year-line:rgb(0 0 0 / 25%)}
+.process-map-panel[data-process-zoom="month"] .process-axis-strip{position:relative}
+.dp-app #content .process-map-panel[data-process-zoom="month"] .process-map-table thead .process-axis-strip .permit-timeline-unit{position:absolute;border-bottom-color:var(--process-grid-line)}
+.dp-app #content .process-map-table thead .process-year-unit:not(:first-child){border-left:1px solid var(--process-year-line)}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-tick{height:28px;padding:0}
+.dp-app #content .process-map-table thead .process-month-tick:not(:first-child){border-left:1px solid var(--process-grid-line)}
+.dp-app #content .process-map-table thead .process-month-tick[data-process-month$="-01"]:not(:first-child){border-left-color:var(--process-year-line)}
 .dp-app #content .process-map-table .process-month-tick .permit-timeline-header-label{font-size:clamp(7px,calc(var(--process-day-width) * 21),9px);line-height:14px;letter-spacing:-.02em}
 .dp-app #content .process-map-panel[data-process-zoom="month"] .process-timeline-scroll{overflow-x:hidden}
-.process-map-panel[data-process-zoom="month"] .process-month-rule{border-left-color:rgb(0 0 0 / 18%)}
+.dp-app #content .process-map-panel[data-process-zoom="month"] .process-map-table :is(tbody th,tbody td,.permit-timeline-corner){border-bottom:1px solid var(--process-grid-line)}
+.process-map-panel[data-process-zoom="month"] .process-month-rule{border-left-color:var(--process-grid-line)}
+.process-map-panel[data-process-zoom="month"] .process-month-rule[data-process-month-line$="-01"]{border-left-color:var(--process-year-line)}
 .process-map-panel[data-process-zoom="month"] .permit-timeline-line{display:none}
 .dp-app #content .process-map-panel.process-map-compact>.panel-header{height:auto;flex-wrap:wrap}
 .process-map-panel.process-map-compact .process-map-controls{flex-wrap:wrap;justify-content:flex-end}

@@ -23,3 +23,13 @@ Chrome 500·1000·1440·1900px에서 월간 마지막 달과 가로 넘침, 펼�
 src/process-map.js SHA256 `4f5b9d867eef7cc75848646221feb2aa8f0b99d4e27ca19a2cfdf989aa0e43ed`
 
 src/permit-map.css SHA256 `3d84064c0978f7774695990c0beb4194ee24ac0c23682d06fee8979e3cdb7202`
+
+## LOCAL-UI-302 월간 경계선 정렬
+
+월간의 월 구분선과 일정 행 구분선은 검정 12%, 연도 경계는 검정 25%로 표시한다. 연도 머리글·월 머리글·일정 행의 같은 날짜 경계는 같은 위치에 그린다. 월간 폭 맞춤과 주간 표시는 유지한다.
+
+기존 머리글의 누적 오차가 약 0.59px까지 생기는 상태를 Chrome에서 재현했다. 수정 후 1000·1440·1900px에서 각 월·연도 경계의 좌표 차이가 0.02px 이내임을 확인했다. 펼친 모든 행에도 같은 검사를 적용했다. Node 24 캡처 revision 28, 검토 패키지 검사 통과. Excel 검수 기록은 로컬 작업실의 LOCAL-UI-302-검수.xlsx에 남겼다.
+
+src/process-map.js SHA256 `dcb29961e26b4922be7c24464baa50c4c40091a99444c06827a465546c20e8ae`
+
+src/permit-map.css SHA256 `dd4582217899323e714100c7230aaba285a1c6deda781a685711da57935c681c`

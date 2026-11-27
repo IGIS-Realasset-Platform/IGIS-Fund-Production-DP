@@ -13,17 +13,44 @@ assert.ok((await p.locator('.process-year-unit').allInnerTexts()).every(text=>/^
 const samples=await p.locator('.process-month-tick').allInnerTexts();
 assert.ok(samples.includes('1')&&samples.includes('12'));
 assert.ok(samples.every(text=>/^(?:[1-9]|1[0-2])$/.test(text)));
+async function checkMonthLines(){
+ const measurements=await p.locator('.process-timeline-scroll').evaluate(scroll=>{
+  const months=[...scroll.querySelectorAll('.process-month-tick')];
+  const rows=[...scroll.querySelectorAll('tbody tr')];
+  const linesFor=row=>new Map([...row.querySelectorAll('[data-process-month-line]')].map(line=>[line.dataset.processMonthLine,line]));
+  const lines=linesFor(rows[0]);
+  const years=[...scroll.querySelectorAll('[data-process-year]')].slice(1);
+  const x=element=>element.getBoundingClientRect().left;
+  const border=element=>getComputedStyle(element).borderLeftColor;
+  return {
+   monthOffsets:rows.flatMap(row=>{
+    const boundaries=linesFor(row);
+    return months.slice(1).map(month=>Math.abs(x(month)-x(boundaries.get(month.dataset.processMonth))));
+   }),
+   yearOffsets:years.map(year=>Math.abs(x(year)-x(lines.get(year.dataset.processYear+'-01')))),
+   monthColors:months.slice(1).map(month=>[month.dataset.processMonth,border(month),border(lines.get(month.dataset.processMonth))]),
+   yearColors:years.map(border),
+   rowColors:rows.flatMap(row=>[...row.cells].map(cell=>getComputedStyle(cell).borderBottomColor))
+  };
+ });
+ const monthColor='rgba(0, 0, 0, 0.12)',yearColor='rgba(0, 0, 0, 0.25)';
+ assert.ok(measurements.monthOffsets.every(dx=>dx<=0.02),JSON.stringify(measurements.monthOffsets));
+ assert.ok(measurements.yearOffsets.every(dx=>dx<=0.02),JSON.stringify(measurements.yearOffsets));
+ for(const [month,header,body] of measurements.monthColors){
+  const expected=month.endsWith('-01')?yearColor:monthColor;
+  assert.equal(header,expected,month+' header');
+  assert.equal(body,expected,month+' body');
+ }
+ assert.ok(measurements.yearColors.every(color=>color===yearColor));
+ assert.ok(measurements.rowColors.every(color=>color===monthColor));
+}
 const initialFit=await p.locator('.process-timeline-scroll').evaluate(scroll=>{
- const months=scroll.querySelectorAll('.process-month-tick');
- const end=months[months.length-1].getBoundingClientRect().right;
- return {scroll:scroll.scrollWidth,client:scroll.clientWidth,end,visible:scroll.getBoundingClientRect().right,
-  headerLine:getComputedStyle(months[0]).borderRightColor,
-  bodyLine:getComputedStyle(scroll.querySelector('[data-process-month-line]')).borderLeftColor};
+ const end=scroll.querySelector('.process-month-tick:last-child').getBoundingClientRect().right;
+ return {scroll:scroll.scrollWidth,client:scroll.clientWidth,end,visible:scroll.getBoundingClientRect().right};
 });
 assert.ok(initialFit.scroll<=initialFit.client+1);
 assert.ok(initialFit.end<=initialFit.visible+1);
-assert.equal(initialFit.headerLine,'rgba(0, 0, 0, 0.18)');
-assert.equal(initialFit.bodyLine,'rgba(0, 0, 0, 0.18)');
+await checkMonthLines();
 const largestMonthLabel=await p.locator('.process-month-tick').evaluateAll(cells=>Math.max(...cells.map(cell=>cell.firstElementChild.getBoundingClientRect().width-cell.clientWidth)));
 assert.ok(largestMonthLabel<=0,'month labels fit their cells');
 // Try a round trip at the minimum card width, where the monthly map has room to scroll.
@@ -35,6 +62,7 @@ const compactFit=await p.locator('.process-timeline-scroll').evaluate(scroll=>({
 }));
 assert.ok(compactFit.scroll<=compactFit.client+1);
 assert.ok(compactFit.scheduleEnd<=1440);
+await checkMonthLines();
 const zoomRoundTrip=await p.evaluate(async()=>{
  const current=()=>document.querySelector('.process-timeline-scroll');
  const width=()=>current().querySelector('table').getBoundingClientRect().width;
@@ -76,6 +104,7 @@ const narrowFit=await p.locator('.process-timeline-scroll').evaluate(scroll=>{
  return {end,scrollWidth:scroll.scrollWidth,clientWidth:scroll.clientWidth};
 });
 assert.ok(narrowFit.end<1000&&narrowFit.scrollWidth<=narrowFit.clientWidth+1);
+await checkMonthLines();
 await p.setViewportSize({width:500,height:900});
 await p.waitForFunction(()=>{
  const scroll=document.querySelector('.process-timeline-scroll');
@@ -90,6 +119,7 @@ await p.waitForFunction(()=>getComputedStyle(document.querySelector('.process-to
 await expand.click();assert.equal(await expand.innerText(),'줄여보기');
 assert.equal(await p.locator('[data-process-item]').count(),19);
 assert.ok(await p.locator('.process-timeline-scroll').evaluate(scroll=>scroll.scrollWidth<=scroll.clientWidth+1));
+await checkMonthLines();
 await week.click();assert.equal(await week.getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('[data-process-item]').count(),19);
 await expand.click();assert.equal(await expand.innerText(),'펼쳐보기');

@@ -103,11 +103,13 @@
   const selection=A.ui.processSummaryHighlight?.[p.id];
   const selectedIds=selection?.kind==='delayed'?delayedIds.get(selection.group):new Set(selection?.ids);
   const highlighted=selectedIds?.size?selection:null;
+  // Use each calendar boundary's absolute day offset to avoid accumulated cell rounding.
+  const calendarBounds=unit=>`left:${positionCSS(unit.from-axis.startDay)};right:${positionCSS(axis.endDay-unit.to)}`;
   const upper=(monthly?axis.years:axis.months).map(unit=>
-   `<div class="permit-timeline-unit ${monthly?'process-year-unit':'process-month-unit'}" ${monthly?'data-process-year':'data-process-month'}="${unit.key}" style="width:${positionCSS(unit.days)}"><span class="permit-timeline-header-label" data-permit-header-label="${monthly?'year':'month'}">${unit.label}</span></div>`
+   `<div class="permit-timeline-unit ${monthly?'process-year-unit':'process-month-unit'}" ${monthly?'data-process-year':'data-process-month'}="${unit.key}" style="${monthly?calendarBounds(unit):'width:'+positionCSS(unit.days)}"><span class="permit-timeline-header-label" data-permit-header-label="${monthly?'year':'month'}">${unit.label}</span></div>`
   ).join('');
   const lower=monthly?axis.months.map(month=>
-   `<div class="permit-timeline-unit process-month-tick" data-process-month="${month.key}" style="width:${positionCSS(month.days)}" title="${month.label}"><span class="permit-timeline-header-label" data-permit-header-label="month">${month.shortLabel}</span></div>`
+   `<div class="permit-timeline-unit process-month-tick" data-process-month="${month.key}" style="${calendarBounds(month)}" title="${month.label}"><span class="permit-timeline-header-label" data-permit-header-label="month">${month.shortLabel}</span></div>`
   ).join(''):axis.weeks.map(week=>{
    const monthLines=axis.months.filter(month=>month.from>=week.from&&month.from<=week.to).map(month=>
     `<i class="process-month-rule" style="left:${positionCSS(month.from-week.from)}" aria-hidden="true"></i>`
