@@ -35,6 +35,12 @@ try{
  const assertScheduleOpen=async open=>{
   assert.equal(await scheduleToggle.textContent(),open?'일정 접기':'일정 보기');
   assert.equal(await scheduleToggle.getAttribute('aria-expanded'),String(open));
+  const arrow=await scheduleToggle.evaluate(el=>{
+   const style=getComputedStyle(el,'::before');
+   return {visible:style.content==='""'&&parseFloat(style.width)>0&&parseFloat(style.borderBottomWidth)>0,
+    pointsUp:new DOMMatrix(style.transform).b<0};
+  });
+  assert.deepEqual(arrow,{visible:true,pointsUp:open},'일정 표 상태와 화살표 방향이 일치해야 합니다.');
   assert.equal(await overviewTable.isVisible(),open);
   assert.equal(await dialog.evaluate(el=>el.open),false,'일정 목록 팝업은 열리지 않아야 합니다.');
  };

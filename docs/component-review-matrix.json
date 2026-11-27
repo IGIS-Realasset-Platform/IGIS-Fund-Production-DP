@@ -816507,5 +816507,6 @@
 "LOCAL-UI-312":{"component":"프로젝트 개요 주요 사업 일정과 일정 보기 팝업","implementation":"전체 공정 하단의 표를 개요 타임라인 아래로 이동","browser":"개요 표·팝업의 양방향 저장·재접속·초점 복귀·좁은 화면과 전체 공정 확인","serverSave":"격리 환경 검수, 로컬 검토본 리비전 29 캡처","preserved":"일정 원장, 공정맵·설계·시공, 전체 프로젝트 다음 일정 및 보고서"},
 "LOCAL-UI-313":{"component":"프로젝트 개요의 일정 보기·일정 접기 버튼과 상세 표","implementation":"최초 접힘, 본문에서 펼치기와 접기, 일정 목록 팝업 제거","browser":"Chrome 버튼 상태·키보드 초점·편집 보호·등록·순서 변경·삭제와 620px 스크롤 확인","serverSave":"격리 환경 검수 및 로컬 리비전 29 캡처","preserved":"일정 값·타임라인·기존 행 조작 및 공정맵"},
 "LOCAL-UI-314":{"component":"프로젝트 개요의 타임라인 이름·날짜 줄바꿈","implementation":"칸 너비에 맞춰 이름 줄바꿈, 날짜 한 줄과 좁은 칸의 두 자리 연도","browser":"Chrome 1380·620·390px의 줄 수·칸 내 표시·날짜 형식·기존 편집 확인","serverSave":"로컬 리비전 30 캡처","preserved":"일정 원본 날짜 및 상세 표·편집 동작"},
-"LOCAL-UI-315":{"component":"프로젝트 개요의 주요 사업 일정 말풍선 날짜","implementation":"최초 계획·예정·실제 날짜 열과 미입력 표시 오른쪽 정렬","browser":"Chrome 포인터·키보드 날짜 값·오른쪽 위치·Escape 닫기 확인","serverSave":"로컬 리비전 30 캡처","preserved":"날짜 원본과 기존 편집 동작"}
+"LOCAL-UI-315":{"component":"프로젝트 개요의 주요 사업 일정 말풍선 날짜","implementation":"최초 계획·예정·실제 날짜 열과 미입력 표시 오른쪽 정렬","browser":"Chrome 포인터·키보드 날짜 값·오른쪽 위치·Escape 닫기 확인","serverSave":"로컬 리비전 30 캡처","preserved":"날짜 원본과 기존 편집 동작"},
+"LOCAL-UI-316":{"component":"프로젝트 개요의 일정 보기·접기 버튼","implementation":"버튼 문구 왼쪽 화살표를 표 상태에 따라 전환","browser":"Chrome 펼침·접힘 방향, 키보드와 좁은 창 확인","serverSave":"로컬 리비전 30 캡처","preserved":"일정 표·버튼 문구·편집 동작"}
 }
