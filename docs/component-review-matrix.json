@@ -816476,5 +816476,6 @@
 "LOCAL-UI-281":{"component":"공정맵 주간폭/헤더/날짜좌표","implementation":"완료","browser":"1440px 주간32px·세로중앙·월경계·오늘·펼치기·상세취소 통과; 서버쓰기0","preserved":"원장·편집·인허가 전용 맵"},
 "LOCAL-UI-282":{"component": "공정현황/공정률/기록일/도움말/일정4열/완료·지연·다음일정/이력차트", "implementation": "implemented", "automatic": "pass: local-process-summary.cjs, local-process-map.cjs", "browser": "1440px 279px 카드·58px 제목·6px 맵간격·좌우정렬/숫자위계/툴팁/편집취소/공정이력/맵 강조/프로젝트변경/100%·미입력·양음수 통과. 서버쓰기0", "serverSave": "미실행. 저장 로직 변경 없음", "preserved": "수동공정률·원장·집계 의미·데이터·편집/취소·공정맵 연결"},
 "LOCAL-UI-283":{"component":"공정 현황·공정맵 최소폭/우측접근","implementation":"min-width1030px","browser":"1000/1200/1440/1600px 폭 검사 통과. 최소1030px·높이279px·맵정렬·우측이력버튼 접근 확인","preserved":"기존 높이·데이터·수정·맵 연결"},
-"LOCAL-UI-284":{"component":"공정맵 연월·주차 헤더","implementation":"공정맵의 위치보정·강제숨김 제거","browser":"0/20/150/550/0px 스크롤 칸내 위치·visibility·transform 검사 통과","preserved":"원장·월경계·오늘표시·다른 인허가맵"}
+"LOCAL-UI-284":{"component":"공정맵 연월·주차 헤더","implementation":"공정맵의 위치보정·강제숨김 제거","browser":"0/20/150/550/0px 스크롤 칸내 위치·visibility·transform 검사 통과","preserved":"원장·월경계·오늘표시·다른 인허가맵"},
+"LOCAL-UI-285":{"component":"공정 현황/공정맵 제목","implementation":"18px/650/1.35 통일","browser":"58px·18px·24.3px·상단16.34375px 일치","preserved":"데이터·버튼·범례·스크롤"}
 }
