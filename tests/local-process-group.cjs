@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-(async()=>{const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}),page=await browser.newPage({viewport:{width:1440,height:1000}}),writes=[];try{
+(async()=>{const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}),page=await browser.newPage({viewport:{width:1900,height:1000}}),writes=[];try{
 await page.route('**/*',r=>{if(!['GET','HEAD'].includes(r.request().method())){writes.push(r.request().url());return r.abort()}return r.continue()});
 await page.goto('http://127.0.0.1:4178/?screen=permits');await page.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);
 await page.evaluate(()=>App.go('permit'));assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'construction');
@@ -18,5 +18,5 @@ assert.equal(await page.locator('.subtabs button').first().innerText(),'전체 �
 const projectIds=await page.evaluate(()=>App.state.projects.filter(p=>!p.deletedAt&&p.active!==false).map(p=>p.id));
 await page.selectOption('#project-select',projectIds[1]);assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'construction');
 await page.selectOption('#project-select',projectIds[0]);assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'construction');
-await page.locator('.construction-stage-group').screenshot({path:'/private/tmp/process277-final.png'});assert.deepEqual(writes,[]);console.log(JSON.stringify({pass:true,geometry,writes}));
+assert.deepEqual(writes,[]);console.log(JSON.stringify({pass:true,geometry,writes}));
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

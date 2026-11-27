@@ -78,7 +78,17 @@
  function mount(){
   const panel=document.querySelector('[data-process-map]');if(!panel)return;const scroll=panel.querySelector('.process-timeline-scroll'),content=document.getElementById('content'),owner=content?.parentElement;
   const frame=panel.closest('.construction-stage-group')||panel;
-  const fit=()=>{if(!panel.isConnected)return;const r=owner.getBoundingClientRect(),c=content.getBoundingClientRect(),inset=100,contentInset=parseFloat(getComputedStyle(content).paddingLeft)||24;frame.style.width=Math.max(640,owner.clientWidth-2*inset)+'px';frame.style.marginLeft=(r.left+inset-c.left-contentInset)+'px';A.permitMap.syncTimelineHeaders(scroll);};
+  const fit=()=>{
+   if(!panel.isConnected)return;
+   const wideInset=100;
+   const wideWidth=Math.max(0,owner.clientWidth-2*wideInset);
+   frame.style.width=wideWidth+'px';
+   const contentStart=content.getBoundingClientRect().left+parseFloat(getComputedStyle(content).paddingLeft);
+   const wideStart=owner.getBoundingClientRect().left+wideInset;
+   // Align with the schedule cards when the minimum width takes effect.
+   frame.style.marginLeft=frame.offsetWidth>wideWidth?'':(wideStart-contentStart)+'px';
+   A.permitMap.syncTimelineHeaders(scroll);
+  };
   if(owner){fit();observer?.disconnect();observer=new ResizeObserver(fit);observer.observe(owner);}
   scroll.addEventListener('wheel',A.permitMap.timelineWheel,{passive:false});A.permitMap.syncTimelineHeaders(scroll);
  }

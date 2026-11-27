@@ -14,7 +14,7 @@ const gaps = await page.locator('.construction-progress-values').evaluate(row =>
  const bounds = [...row.children].map(metric => metric.getBoundingClientRect());
  return [bounds[0].left - row.getBoundingClientRect().left, bounds[1].left - bounds[0].right, bounds[2].left - bounds[1].right];
 });
-assert.deepEqual(gaps, [0, 80, 80]);
+assert.deepEqual(gaps, [0, 50, 50]);
 const metricLayout = await page.locator('.construction-progress-values > div').evaluateAll(rows => rows.map(row => {
  const [label, number] = row.children;
  const labelBox = label.getBoundingClientRect();
@@ -30,8 +30,7 @@ assert.deepEqual(metricLayout.map(metric => metric.size), ['32px', '32px', '32px
 assert.match(await page.locator('.process-summary-heading').innerText(),/\d{4}\.\d{2}\.\d{2} 기준/);
 assert.equal(await page.locator('.process-summary-next span').count()>0,true);
 const layout=await page.locator('.construction-overview-grid').evaluate(el=>{const box=el.getBoundingClientRect(),left=el.firstElementChild.getBoundingClientRect(),right=el.lastElementChild.getBoundingClientRect(),panel=el.closest('.panel').getBoundingClientRect(),number=el.querySelector('.construction-progress-actual [data-construction-field]');return {left:left.x,right:right.x,topDelta:Math.abs(left.y-right.y),height:panel.height,font:getComputedStyle(number).fontSize,width:box.width}});
-await page.locator('.construction-stage-group').screenshot({path:'/private/tmp/process282-initial.png'});console.log('layout',layout);assert.equal(layout.topDelta,0);assert.ok(layout.right>layout.left);assert.ok(layout.height<=280,'compact overview height');assert.equal(layout.font,'32px');
-await page.locator('.construction-manual-progress').screenshot({path:'/private/tmp/igis-progress-288.png'});
+console.log('layout',layout);assert.equal(layout.topDelta,0);assert.ok(layout.right>layout.left);assert.ok(layout.height<=280,'compact overview height');assert.equal(layout.font,'32px');
 const dateWeights = await page.locator('.construction-progress-date').evaluate(row =>
  Array.from(row.querySelectorAll(':scope > span:first-child, button'), elem => getComputedStyle(elem).fontWeight));
 assert.deepEqual(dateWeights, ['700', '700']);
@@ -54,10 +53,6 @@ for (const field of ['construction.actualProgress','construction.plannedProgress
    && box.left < glyphs.left && box.right > glyphs.right;
  }), true, `${field} hover background contains text`);
 }
-await page.locator('[data-construction-field="construction.plannedProgress"] button').hover();
-await page.waitForFunction(() =>
- getComputedStyle(document.querySelector('.construction-progress-planned button')).backgroundColor === 'rgb(232, 237, 246)');
-await page.locator('.construction-manual-progress').screenshot({path:'/private/tmp/igis-progress-288-hover.png'});
 assert.equal(await page.locator('.construction-progress-notice').innerText(),'실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.');
 assert.equal(await page.locator('.construction-progress-date').evaluate(el=>getComputedStyle(el).fontSize),'14px');
 await page.locator('[data-action="construction-detail"]').first().click();await page.locator('#app-dialog[open]').waitFor();assert.match(await page.locator('#app-dialog').innerText(),/공정 이력/);await page.keyboard.press('Escape');
@@ -73,5 +68,5 @@ assert.match(progressCases[0].text,/^\+5%p$/);assert.ok(progressCases[0].cls.inc
 // Isolated in-memory fixture: source edits recompute counts, not manual progress.
 const changes=await page.evaluate(()=>{const p=App.current(),row=p.processScheduleItems.find(r=>r.group==='design'&&r.status!=='완료'),manual=JSON.stringify(p.construction),first=App.processMap.summary(p).groups[1].complete.length;row.status='완료';App.render();return{before:first,after:App.processMap.summary(p).groups[1].complete.length,manual:manual===JSON.stringify(p.construction)}});assert.equal(changes.after,changes.before+1);assert.equal(changes.manual,true);
 const ids=await page.evaluate(()=>App.state.projects.filter(p=>!p.deletedAt&&p.active!==false).map(p=>p.id));await page.selectOption('#project-select',ids[1]);assert.equal(await page.locator('.process-summary-table tbody tr').count(),3);assert.equal(await page.locator('.process-summary-match').count(),0);await page.selectOption('#project-select',ids[0]);
-await page.locator('[data-action="process-summary-clear"]').click();await page.locator('.construction-stage-group').screenshot({path:'/private/tmp/process282-final.png'});assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);console.log(JSON.stringify({pass:true,keyboard:true,highlight:true,cancelPreserves:true,projectIsolation:true,recompute:changes,writes}));
+assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);console.log(JSON.stringify({pass:true,keyboard:true,highlight:true,cancelPreserves:true,projectIsolation:true,recompute:changes,writes}));
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

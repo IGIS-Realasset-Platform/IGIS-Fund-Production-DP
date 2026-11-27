@@ -25,3 +25,13 @@ CSS SHA256 `560e2212b7edcce7b72be7dc6a36bbbce8f3617d950ccf322674ad4e325b39d7`
 src/permit-views.js SHA256 `9f453accc7d7d556a97d480a308a674a41f3c21078173825b517f2b03fcb1c12`
 
 src/permit-map.css SHA256 `8f876bf8e1f7891a5e4170dac0383d04dd68818dedab2058d4ae64001fd8f404`
+
+## LOCAL-UI-289 공정 현황과 공정맵 기본 폭
+
+같은 화면의 기본 카드 너비인 1232px을 상단 공정 현황과 공정맵의 최소 기준으로 적용한다. 창을 줄이면 먼저 좌우 여백을 줄이고, 기본 폭보다 좁은 창에서는 가로 스크롤로 접근한다. 지표 사이 간격은 50px이다. 공정맵 내부와 기존 편집 흐름은 유지한다. 브라우저의 실제 너비, 두 카드 정렬, 오른쪽 버튼 접근은 스크린샷 없이 확인한다.
+
+기존 1030px 제한으로 기본 카드보다 작아지는 재현 확인. 창 너비 1000~1900px에서 축소·복원, 사이드바 접기 전후의 카드 최소폭 1232px와 높이 279px, 오른쪽 이력 버튼의 접근을 확인했다. 공정률 간격은 각각 50px이다. Node 24 저장자료 캡처 revision 28, 공유 패키지 검증 통과. Excel 검수 기록은 로컬 작업실의 LOCAL-UI-289-검수.xlsx에 남겼다.
+
+src/process-map.js SHA256 `8a19e0837943de4fd3bca15a216e220ab845aefb08328493a847cb52e6c4503d`
+
+src/permit-map.css SHA256 `8af8440573f2ceaa1f12c653a75a6437d25a45921e3f6cdb55e98091afe12379`
