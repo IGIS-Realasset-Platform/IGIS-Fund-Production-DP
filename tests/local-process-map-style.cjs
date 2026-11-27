@@ -6,6 +6,27 @@ const month=p.locator('[data-action="process-map-zoom"][data-unit="month"]');
 const week=p.locator('[data-action="process-map-zoom"][data-unit="week"]');
 const today=p.locator('[data-action="process-map-jump"][data-position="today"]');
 const expand=p.locator('[data-action="process-map-all"]');
+async function checkTodayStyle(){
+ const result=await panel.evaluate(map=>{
+  const tag=map.querySelector('.process-today-head > span');
+  const head=map.querySelector('.process-today-head > i');
+  const body=map.querySelector('.process-today-line');
+  const middle=element=>{
+   const box=element.getBoundingClientRect();
+   return (box.left+box.right)/2;
+  };
+  return {
+   fills:[tag,head,body].map(element=>getComputedStyle(element).backgroundColor),
+   border:[getComputedStyle(tag).borderTopWidth,getComputedStyle(tag).borderLeftWidth],
+   widths:[head,body].map(element=>getComputedStyle(element).width),
+   alignment:[Math.abs(middle(tag)-middle(head)),Math.abs(middle(head)-middle(body))]
+  };
+ });
+ assert.deepEqual(result.fills,Array(3).fill('rgb(73, 180, 139)'));
+ assert.deepEqual(result.border,['2px','2px']);
+ assert.deepEqual(result.widths,['2px','2px']);
+ assert.ok(result.alignment.every(offset=>offset<0.1));
+}
 assert.equal(await month.getAttribute('aria-pressed'),'true');
 assert.equal(await panel.getAttribute('data-process-zoom'),'month');
 assert.deepEqual(await p.locator('.process-map-controls button').allInnerTexts(),['월간','주간','오늘','펼쳐보기']);
@@ -116,6 +137,7 @@ await p.waitForFunction(()=>document.querySelector('[data-process-map]').offsetW
 
 await today.click();
 await p.waitForFunction(()=>getComputedStyle(document.querySelector('.process-today-head')).visibility==='visible');
+await checkTodayStyle();
 await expand.click();assert.equal(await expand.innerText(),'줄여보기');
 assert.equal(await p.locator('[data-process-item]').count(),19);
 assert.ok(await p.locator('.process-timeline-scroll').evaluate(scroll=>scroll.scrollWidth<=scroll.clientWidth+1));
@@ -134,6 +156,7 @@ const calendar=await p.evaluate(()=>{const panel=document.querySelector('[data-p
 const weekCell=await p.locator('.process-map-table .permit-timeline-week').first().evaluate(e=>{const a=e.getBoundingClientRect(),b=e.firstElementChild.getBoundingClientRect();return{width:a.width,center:Math.abs((a.top+a.bottom-b.top-b.bottom)/2)}});assert.equal(weekCell.width,32);assert(weekCell.center<1);
 assert(calendar.labels.every(t=>/^\d{4}년 \d{1,2}월$/.test(t)));assert.equal(calendar.lineCount,calendar.monthCount-1);assert(calendar.offsets.every(x=>x<2));
 await p.locator('[data-action="process-map-jump"][data-position="today"]').click();await p.waitForFunction(()=>getComputedStyle(document.querySelector('.process-today-head')).visibility==='visible');
+await checkTodayStyle();
 const marker=await p.locator('.process-today-head').evaluate(e=>({visible:getComputedStyle(e).visibility,height:e.firstElementChild.offsetHeight}));assert.equal(marker.visible,'visible');assert.equal(marker.height,22);
 await p.locator('[data-process-group="design"] .process-chevron').scrollIntoViewIfNeeded();
 await p.locator('[data-process-item] .process-item-period').last().click();await p.locator('#app-dialog[open]').waitFor();await p.keyboard.press('Escape');
