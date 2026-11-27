@@ -26,6 +26,8 @@ assert.doesNotMatch(timeline(),/data-action="milestone-actual-reference"/,'모�
 assert(!A.hasAction('milestone-actual-reference'));
 assert.match(timeline(),/2026-12-20/);
 assert.match(timeline(),/2027-01-31/);
+assert.match(timeline(),/data-inline-entity="milestoneDate"/,'타임라인에서 날짜 필드만 편집');
+assert.match(A.scheduleTable.panel(p),/최초 계획일[\s\S]*예정일[\s\S]*실제 완료일[\s\S]*상태[\s\S]*내용/);
 const originalCalendar=timeline();
 A.transaction(()=>{
  p.permits[0].expected='2026-12-01';
@@ -52,6 +54,9 @@ assert.equal(JSON.stringify([p.construction,p.permits,p.landPaymentSchedule,p.lo
 
 A.scheduleEditor.begin(p,'','pf');
 A.scheduleEditor.set(p,{name:'투자심의',expected:'2026-12-05',status:'예정'});
+A.scheduleEditor.set(p,{actual:'2025-10-12'});
+assert.throws(()=>A.scheduleEditor.save(p),error=>!!error.fieldErrors?.actual);
+A.scheduleEditor.set(p,{actual:''});
 const added=A.scheduleEditor.save(p);
 assert.equal(A.recoveryViews.next(p).name,'투자심의');
 assert.equal(added.planned,'2026-12-05');
@@ -60,6 +65,22 @@ assert.equal(A.milestones.move(p,added.id,-1),true);
 assert.equal(A.milestones.list(p).at(-2).id,added.id);
 A.milestones.remove(p,added.id);
 assert.equal(A.recoveryViews.next(p).name,'인허가');
+const sharedPanel=A.scheduleTable.panel(p);
+assert.doesNotMatch(sharedPanel,/data-inline-field="planned"/);
+const pf=p.milestones.find(row=>row.id==='pf');
+const commit=(entity,field,value,capabilityBasis)=>A.commitInline({entity,projectId:p.id,id:pf.id,field,value,capabilityBasis});
+assert.throws(()=>commit('milestoneField','expected','2027-02-03',{current:'2027-01-31'}),/변경되어/);
+assert.equal(pf.expected,'2027-02-01');
+commit('milestoneField','detail','전체 공정에서 추가한 내용',{current:''});
+assert.match(A.scheduleTable.panel(p),/전체 공정에서 추가한 내용/);
+const completion={actual:'',status:'예정'};
+assert.throws(()=>commit('milestoneCompletion','completion',{status:'완료',actual:''},completion),/실제 완료일을 입력/);
+assert.throws(()=>commit('milestoneCompletion','completion',{status:'완료',actual:'2090-01-01'},completion),/오늘 이후/);
+commit('milestoneCompletion','completion',{status:'완료',actual:'2025-10-12'},completion);
+assert.equal(pf.status,'완료');
+assert.equal(pf.actual,'2025-10-12');
+assert.match(timeline(),/2025-10-12/);
+assert.deepEqual(JSON.stringify([p.construction,p.permits,p.landPaymentSchedule,p.loans]),owners);
 const report=A.reportForm.createModel(p,'plan','2026-11-27').blocks.find(block=>block.id==='2').rows;
 assert.match(JSON.stringify(report),/2026\.12\.20/);
 console.log('개요 직접 추가·수정·취소·순서·다음 일정·담당 메뉴 및 보고서 값 검증 통과');

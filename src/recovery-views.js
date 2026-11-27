@@ -86,7 +86,124 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  };
  function canWriteSchedule(p){return!!p&&!p.deletedAt&&p.active!==false&&A.ui.projectId===p.id&&A.current()?.id===p.id&&A.canEditProject(p.id);}
  function scheduleOwner(projectId,id='',expected){const matches=A.state.projects.filter(project=>project.id===projectId&&!project.deletedAt&&project.active!==false),p=matches.length===1?matches[0]:null;if(!canWriteSchedule(p))throw A.inputError({name:'사업이나 수정 권한이 변경되어 저장하지 않았습니다. 입력값을 확인하고 다시 열어 주세요.'});const rows=id?listMilestones(p).filter(row=>row.id===id&&row.active!==false):[],row=rows.length===1?rows[0]:null;if(id&&(!row||expected!==undefined&&JSON.stringify(milestoneFormSource(row))!==JSON.stringify(expected)))throw A.inputError({name:'일정이 변경되거나 삭제됐습니다. 입력값을 보관한 뒤 다시 열어 주세요.'});return{project:p,row};}
- function timeline(p){const rows=listMilestones(p),editable=canWriteSchedule(p);return `<div class="dp-timeline" style="--steps:${Math.max(1,rows.length)}">${rows.map(x=>{const edit=editable&&x.active!==false,action=edit?A.btn('수정','milestone-edit',{id:x.id},'small').replace('<button ','<button aria-label="'+E(x.name+' 일정 수정')+'" '):'';return `<div class="dp-timeline-step ${x.actual?'done':x.status==='진행'?'current':''}" role="group"${edit?'':' tabindex="0"'} style="cursor:default" data-id="${E(x.id)}" data-tip="${E(x.name+'\n'+(x.detail||'')+'\n계획 '+(x.planned||'—')+'\n예상 '+(x.expected||'—')+'\n실제 '+(x.actual||'—'))}"><span class="dp-timeline-marker"><span class="dp-timeline-dot"></span></span><b>${E(x.name)}</b><time>${E(x.actual||x.expected||x.planned||'—')}</time>${action}</div>`;}).join('')}</div>`}
+ function scheduleField(p,row,field,label,type='text',instance=''){
+  const current=row[field]??'';
+  return A.editable({entity:'milestoneField',id:row.id,projectId:p.id,field,value:current,type,label,instance,
+   activation:'value',capabilityBasis:{current},editScope:canWriteSchedule(p)&&row.active!==false?'field':'record'});
+ }
+ const scheduleDateBasis=row=>({planned:row.planned||'',expected:row.expected||'',actual:row.actual||''});
+ function timeline(p){
+  const rows=listMilestones(p),editable=canWriteSchedule(p);
+  return `<div class="dp-timeline" style="--steps:${Math.max(1,rows.length)}">${rows.map(row=>{
+   const basis=scheduleDateBasis(row),field=basis.actual?'actual':'expected',shown=basis.actual||basis.expected||basis.planned;
+   const plannedFallback=!basis.actual&&!basis.expected&&!!basis.planned;
+   const date=A.editable({entity:'milestoneDate',id:row.id,projectId:p.id,field,value:shown,type:'date',instance:'timeline-date',
+    label:row.name+(basis.actual?' 실제 완료일':' 예정일'),activation:'value',capabilityBasis:basis,
+    display:'<time>'+E(shown||'—')+'</time>'+(plannedFallback?'<small class="dp-timeline-date-source">최초 계획</small>':''),
+    editScope:editable&&row.active!==false?'field':'record'});
+   const tip=[row.name,row.detail||'','최초 계획 '+(row.planned||'—'),'예정 '+(row.expected||'—'),'실제 '+(row.actual||'—')].join('\n');
+   return `<div class="dp-timeline-step ${row.actual?'done':row.status==='진행'?'current':''}" role="group"${editable&&row.active!==false?'':' tabindex="0"'} data-id="${E(row.id)}" data-tip="${E(tip)}">
+    <span class="dp-timeline-marker"><span class="dp-timeline-dot"></span></span>
+    <b>${scheduleField(p,row,'name',row.name+' 일정명','text','timeline-name')}</b><span class="dp-timeline-date">${date}</span></div>`;
+  }).join('')}</div>`;
+ }
+ A.onInline('milestoneField',({project:p,id,field,value,capabilityBasis})=>{
+  const {row}=scheduleOwner(p.id,id);
+  if(!['name','detail','expected'].includes(field)||capabilityBasis?.current!==(row[field]??''))throw Error('일정 값이 변경되어 저장하지 않았습니다. 다시 열어 확인해 주세요.');
+  return A.milestones.update(p,id,{[field]:value});
+ });
+ A.onInline('milestoneDate',({project:p,id,field,value,capabilityBasis})=>{
+  const {row}=scheduleOwner(p.id,id),basis=scheduleDateBasis(row);
+  if(JSON.stringify(capabilityBasis)!==JSON.stringify(basis)||field!==(basis.actual?'actual':'expected'))throw Error('일정의 표시 날짜가 변경되어 저장하지 않았습니다. 다시 열어 확인해 주세요.');
+  if(field==='actual'&&value>A.businessDate())throw Error('실제 완료일은 오늘 이후일 수 없습니다.');
+  if(field==='actual'&&!value&&row.status==='완료')throw Error('완료된 일정의 실제 완료일을 비울 수 없습니다.');
+  return A.milestones.update(p,id,{[field]:value});
+ });
+ const scheduleStatuses=['예정','진행','완료','보류'];
+ const completionSource=row=>({actual:row.actual||'',status:row.status||'예정'});
+ function parseCompletion(raw){
+  let value;
+  try{value=JSON.parse(raw);}catch{throw Error('상태와 실제 완료일을 확인해 주세요.');}
+  if(!value||typeof value.actual!=='string'||!scheduleStatuses.includes(value.status))throw Error('상태와 실제 완료일을 확인해 주세요.');
+  const {actual}=validateMilestone({actual:value.actual});
+  if(value.status==='완료'&&!actual)throw Error('실제 완료일을 입력해 주세요.');
+  if(value.status!=='완료'&&actual)throw Error('완료가 아닌 일정은 실제 완료일을 비워 주세요.');
+  if(actual>A.businessDate())throw Error('실제 완료일은 오늘 이후일 수 없습니다.');
+  return {actual,status:value.status};
+ }
+ A.registerInlineEditor('milestone-completion',{
+  parse:parseCompletion,
+  focus:cell=>cell.querySelector(cell.dataset.inlineInstance==='schedule-actual'?'[data-completion-date]':'[data-completion-status]'),
+  mount({cell,raw,getRaw,setRaw,save,cancel}){
+   const value=JSON.parse(raw),hidden=document.createElement('input'),fields=document.createElement('span');
+   hidden.type='hidden';hidden.dataset.inlineControl='true';hidden.value=raw;
+   fields.className='dp-inline-completion';
+   for(const [key,label] of [['status','상태'],['actual','실제 완료일']]){
+    const group=document.createElement('label'),caption=document.createElement('span'),isStatus=key==='status';
+    const control=document.createElement(isStatus?'select':'input');
+    caption.textContent=label;
+    if(isStatus){
+     control.dataset.completionStatus='true';
+     for(const status of scheduleStatuses){const option=document.createElement('option');option.value=status;option.textContent=status;control.append(option);}
+    }else{control.dataset.completionDate='true';control.type=A.nativeFieldType('date',value.actual);}
+    control.className='cell-edit-input';control.setAttribute('aria-label',label);control.value=value[key];
+    const update=()=>setRaw(JSON.stringify({...JSON.parse(getRaw()),[key]:control.value}));
+    control.addEventListener('input',update);control.addEventListener('change',update);
+    control.addEventListener('keydown',event=>{
+     if(event.isComposing||!['Escape','Enter'].includes(event.key))return;
+     event.preventDefault();event.stopPropagation();
+     if(event.key==='Escape')cancel();else save();
+    });
+    group.append(caption,control);fields.append(group);
+   }
+   cell.append(hidden,fields);return hidden;
+  }
+ });
+ A.onInline('milestoneCompletion',({project:p,id,field,value,capabilityBasis})=>{
+  const {row}=scheduleOwner(p.id,id);
+  if(field!=='completion'||JSON.stringify(capabilityBasis)!==JSON.stringify(completionSource(row)))throw Error('일정 상태가 변경되어 저장하지 않았습니다. 다시 열어 확인해 주세요.');
+  return A.milestones.update(p,id,parseCompletion(JSON.stringify(value)));
+ });
+ function scheduleTable(p){
+  const rows=listMilestones(p),editable=canWriteSchedule(p);
+  const completion=(row,instance,display)=>A.editable({
+   entity:'milestoneCompletion',id:row.id,projectId:p.id,field:'completion',type:'milestone-completion',
+   value:JSON.stringify({actual:row.actual||'',status:row.actual?'완료':row.status||'예정'}),display:E(display||'—'),
+   label:row.name+(instance==='schedule-actual'?' 실제 완료일':' 상태'),instance,activation:'value',
+   capabilityBasis:completionSource(row),editScope:editable&&row.active!==false?'field':'record'
+  });
+  const actions=(row,index)=>{
+   if(row.active===false)return '';
+   const target={id:row.id,projectId:p.id};
+   return '<div class="inline dp-schedule-row-actions">'+
+    (index>0?A.btn('위로','milestone-table-move',{...target,offset:-1},'small'):'')+
+    (index<rows.length-1?A.btn('아래로','milestone-table-move',{...target,offset:1},'small'):'')+
+    A.createButton('다음 일정','milestone-table-add',target)+A.btn('삭제','milestone-table-delete',target,'text')+'</div>';
+  };
+  return A.table(['단계명','최초 계획일','예정일','실제 완료일','상태','내용',...(editable?['']:[])],rows.map((row,index)=>[
+   scheduleField(p,row,'name','단계명'),E(row.planned||'—'),scheduleField(p,row,'expected','예정일','date'),
+   completion(row,'schedule-actual',row.actual),completion(row,'schedule-status',row.actual?'완료':row.status),
+   scheduleField(p,row,'detail','내용','textarea'),...(editable?[actions(row,index)]:[])
+  ]),'dp-schedule-table');
+ }
+ const scheduleTableAdd=p=>canWriteSchedule(p)?A.createButton('일정','milestone-table-add',{projectId:p.id}):'';
+ const scheduleDialogBody=p=>'<div data-schedule-dialog="'+E(p.id)+'">'+scheduleTable(p)+'</div>';
+ function openScheduleDialog(projectId,scroll={}){
+  const p=A.current();
+  if(!p||p.id!==projectId||p.deletedAt||A.ui.view!=='overview')return A.closeModal();
+  const refreshInlineBody=()=>A.current()?.id===projectId?scheduleDialogBody(A.current()):'';
+  A.modal('일정 내역',scheduleDialogBody(p),scheduleTableAdd(p),{refreshInlineBody});
+  const dialog=document.getElementById('app-dialog'),body=dialog.querySelector?.('.dialog-body'),table=dialog.querySelector?.('.table-wrap');
+  if(body)body.scrollTop=scroll.top||0;
+  if(table)table.scrollLeft=scroll.left||0;
+ }
+ function scheduleDialogParent(projectId){
+  const dialog=document.getElementById('app-dialog');
+  if(!dialog.open||dialog.querySelector?.('[data-schedule-dialog]')?.dataset.scheduleDialog!==projectId)return {};
+  const scroll={top:dialog.querySelector('.dialog-body').scrollTop,left:dialog.querySelector('.table-wrap')?.scrollLeft||0};
+  return {returnTo:()=>openScheduleDialog(projectId,scroll)};
+ }
+ A.scheduleTable={panel:p=>A.panel('사업 일정',scheduleTable(p),scheduleTableAdd(p))};
  // The selected milestone owns its draft; saved project data changes only at Save.
  let scheduleDraft=null;
  const milestoneFormSource=row=>row?Object.fromEntries(['id','name','detail','planned','expected','actual','status'].map(key=>[key,row[key]??''])):null;
@@ -100,19 +217,24 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  }
  function setSchedule(p,values){if(!scheduleDraft||scheduleDraft.projectId!==p.id)throw Error('일정을 먼저 선택해 주세요.');for(const key of ['name','detail','expected','actual','status'])if(key in values)scheduleDraft.values[key]=String(values[key]??'');if('status' in values&&values.status!=='완료')scheduleDraft.values.actual='';return scheduleDraft.values;}
  function cancelSchedule(p){if(scheduleDraft?.projectId===p.id){scheduleDraft=null;A.clearDraftGuard('schedule')}}
+ function validateScheduleDraft(v){
+   const errors={};
+   if(!v.name.trim())errors.name='단계명을 입력해 주세요.';
+   if(!scheduleStatuses.includes(v.status))errors.status='상태를 선택해 주세요.';
+   if(v.status==='완료'&&!v.actual)errors.actual='실제 완료일을 입력해 주세요.';
+   if(v.status!=='완료'&&v.actual)errors.actual='실제 완료일을 입력하려면 상태를 완료로 선택해 주세요.';
+   if(v.actual>A.businessDate())errors.actual='실제 완료일은 오늘 이후일 수 없습니다.';
+   for(const key of ['expected','actual'])if(v[key]){try{validateMilestone({[key]:v[key]})}catch{errors[key]='유효한 날짜를 입력해 주세요.'}}
+   if(Object.keys(errors).length)throw A.inputError(errors);
+ }
  function saveSchedule(p){
    if(!scheduleDraft||!p||scheduleDraft.projectId!==p.id)throw Error('일정을 먼저 선택해 주세요.');
-   const d=scheduleDraft,v=d.values,errors={};
+   const d=scheduleDraft,v=d.values;
    if(d.pendingSubmission)return d.pendingSubmission;
    p=scheduleOwner(d.projectId,d.id,d.id?d.source:undefined).project;
    if(A.current()?.id!==d.projectId)throw A.inputError({name:'현재 사업이 바뀌었습니다. 원래 사업의 일정을 다시 열어 주세요.'});
    if(d.id&&JSON.stringify(milestoneFormSource(listMilestones(p).find(x=>x.id===d.id)))!==JSON.stringify(d.source))throw A.inputError({name:'일정이 변경되거나 삭제됐습니다. 입력을 보관한 뒤 최신 일정을 다시 열어 주세요.'});
-   if(!v.name.trim())errors.name='단계명을 입력해 주세요.';
-   if(!['예정','진행','완료','보류'].includes(v.status))errors.status='상태를 선택해 주세요.';
-   if(v.status==='완료'&&!v.actual)errors.actual='실제 완료일을 입력해 주세요.';
-   if(v.actual>A.businessDate())errors.actual='실제 완료일은 오늘 이후일 수 없습니다.';
-   for(const key of ['expected','actual'])if(v[key]){try{validateMilestone({[key]:v[key]})}catch{errors[key]='유효한 날짜를 입력해 주세요.'}}
-   if(Object.keys(errors).length)throw A.inputError(errors);
+   validateScheduleDraft(v);
    const result=A.transaction(()=>d.id?A.milestones.update(p,d.id,{...v,actual:v.status==='완료'?v.actual:''}):A.milestones.add(p,{...v,planned:v.expected},d.afterId));
    const finish=()=>{if(scheduleDraft===d&&A.current()?.id===d.projectId){const owner=A.state.projects.find(project=>project.id===d.projectId),id=d.id||result?.id;d.saved=true;d.savedId=id;d.savedSource=milestoneFormSource(owner?.milestones?.find(row=>row.id===id));cancelSchedule(p);}return result;};
    if(A.cloudPersistence?.pending?.()){const pending=A.cloudPersistence.wait().then(finish).finally(()=>{if(d.pendingSubmission===pending)d.pendingSubmission=null;});d.pendingSubmission=pending;return pending;}
@@ -128,7 +250,31 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  function openSchedule(id='',afterId=''){const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const projectId=p.id,source=id?milestoneFormSource(listMilestones(p).find(row=>row.id===id)):undefined,prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,owner=scheduleOwner(projectId,id,expected).project;beginSchedule(owner,id,afterId);A.render();queueMicrotask(()=>{document.getElementById('milestone-editor')?.scrollIntoView?.({block:'nearest'});document.getElementById('milestone-detail-form')?.querySelector?.('[name="name"]')?.focus()})});}
  A.on('milestone-edit',b=>openSchedule(b.dataset.id));
  A.on('milestone-add',b=>openSchedule('',b.dataset.afterId||''));
- A.on('milestones-all',()=>openSchedule(listMilestones(A.current())[0]?.id||''));
+ A.on('milestones-all',()=>{const p=A.current();if(p)A.leaveDraft(()=>openScheduleDialog(p.id));});
+ A.on('milestone-table-add',button=>{
+  const {projectId,id=''}=button.dataset,parent=scheduleDialogParent(projectId);
+  const target=scheduleOwner(projectId,id),source=milestoneFormSource(target.row);
+  const fields=A.field('name','단계명')+A.field('expected','예정일','','date')+
+   A.field('status','상태','예정','select',scheduleStatuses)+A.field('actual','실제 완료일','','date')+A.field('detail','내용','','textarea');
+  A.form('일정 추가',fields,values=>{
+   const {project}=scheduleOwner(projectId,id,id?source:undefined);
+   validateScheduleDraft(values);
+   A.milestones.add(project,{...values,actual:values.status==='완료'?values.actual:'',planned:values.expected},id);
+  },'저장',{...parent,draftContext:'schedule-add:'+projectId+':'+id});
+ });
+ A.on('milestone-table-move',button=>{
+  const {projectId,id,offset}=button.dataset,parent=scheduleDialogParent(projectId);
+  const {project}=scheduleOwner(projectId,id);
+  if(!['-1','1'].includes(offset)||!A.milestones.move(project,id,Number(offset)))return;
+  const refresh=()=>{parent.returnTo?.();A.render();};
+  if(A.cloudPersistence?.pending?.())return A.cloudPersistence.wait().then(refresh);
+  refresh();
+ });
+ A.on('milestone-table-delete',button=>{
+  const {projectId,id}=button.dataset,parent=scheduleDialogParent(projectId);
+  const {row}=scheduleOwner(projectId,id),source=milestoneFormSource(row);
+  A.confirmDelete(row.name,()=>A.milestones.remove(scheduleOwner(projectId,id,source).project,id),parent);
+ });
  A.on('milestone-cancel',()=>{cancelSchedule(A.current());A.render()});
  A.on('milestone-move',b=>{const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const id=b.dataset.id,projectId=p.id,source=milestoneFormSource(listMilestones(p).find(row=>row.id===id)),prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,owner=scheduleOwner(projectId,id,expected).project;A.milestones.move(owner,id,Number(b.dataset.offset));beginSchedule(owner,id);A.render();});});
  A.on('milestone-delete',b=>{const p=A.current();if(!canWriteSchedule(p))return A.toast('현재 사업의 일정을 수정할 권한이 없습니다.');const id=b.dataset.id,x=listMilestones(p).find(row=>row.id===id);if(!x)return;const projectId=p.id,source=milestoneFormSource(x),prior=scheduleDraft;A.leaveDraft(()=>{const expected=prior?.saved&&prior.projectId===projectId&&prior.savedId===id?prior.savedSource:source,target=scheduleOwner(projectId,id,expected),confirmSource=milestoneFormSource(target.row);A.confirmDelete(target.row.name,()=>{const owner=scheduleOwner(projectId,id,confirmSource).project;A.milestones.remove(owner,id);cancelSchedule(owner);});});});
@@ -157,7 +303,7 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  function openProjectHistory(projectId){const p=projectHistoryOwner(projectId);if(p)A.modal('전체 원가 변경이력',history(p,Infinity,true));}
  A.on('project-history',()=>openProjectHistory(A.current()?.id));
  A.on('project-audit-detail',b=>{const projectId=b.dataset.projectId,p=projectHistoryOwner(projectId);if(!p)return;if(!A.state.auditEvents.some(event=>event.id===b.dataset.id&&event.projectId===projectId&&A.isCostAudit(event)))throw Error('변경이력을 찾을 수 없습니다.');A.auditPresentation.openDetail(b.dataset.id,{projectId,costHistory:true,returnTo:()=>openProjectHistory(projectId)});});
- A.register('overview',p=>{A.report?.prepareOverview?.(p)?.catch?.(()=>{});return overviewInfo(p)+`<div class="dp-overview-row">${A.panel('사업 일정',timeline(p)+milestoneEditor(p),canWriteSchedule(p)?A.createButton('일정','milestone-add'):'')}${A.panel('인허가',live(p.permits).slice(0,5).map(x=>`<button class="dp-permit-mini-row" data-action="go" data-view="permit" data-tab="permits" data-tip="${E((x.agency||'')+'\n'+(x.detail||x.name||'')+'\n'+(x.approval?'실제 승인일: ':'계획 완료일: ')+(x.approval||x.expected||'—'))}"><span class="dp-permit-name">${E(x.name||x.category)}</span><span class="dp-permit-state">${E(x.stage||'')}</span><time class="dp-permit-date">${E(x.approval||x.expected||'—')}</time></button>`).join(''),A.link('인허가 현황','permit','permits'))}</div><div class="dp-overview-cards">${A.panel('원가',costMini(p),A.link('원가현황','cost','overview'))}${A.panel('파이낸싱',financeMini(p),A.link('조달 현황','finance','loans'))}${A.panel('국토부 보고',`<div class="overview-report-summary" data-overview-report-summary="${E(p.id)}">${A.report?.overviewSummaryHtml?.(p)||''}</div>`,A.btn('국토부 보고 추가정보','report-participant-input-open',{projectId:p.id})+A.link('보고서','report','generate'))}</div>${A.panel('주요 현안',issueTable(p),A.createButton('현안','issue-add'))}${A.panel('원가 변경이력',history(p,5),A.btn('전체 이력','project-history',{},'small'))}`;});
+ A.register('overview',p=>{A.report?.prepareOverview?.(p)?.catch?.(()=>{});return overviewInfo(p)+`<div class="dp-overview-row">${A.panel('사업 일정',timeline(p)+milestoneEditor(p),A.btn('일정 보기','milestones-all')+(canWriteSchedule(p)?A.createButton('일정','milestone-add'):''))}${A.panel('인허가',live(p.permits).slice(0,5).map(x=>`<button class="dp-permit-mini-row" data-action="go" data-view="permit" data-tab="permits" data-tip="${E((x.agency||'')+'\n'+(x.detail||x.name||'')+'\n'+(x.approval?'실제 승인일: ':'계획 완료일: ')+(x.approval||x.expected||'—'))}"><span class="dp-permit-name">${E(x.name||x.category)}</span><span class="dp-permit-state">${E(x.stage||'')}</span><time class="dp-permit-date">${E(x.approval||x.expected||'—')}</time></button>`).join(''),A.link('인허가 현황','permit','permits'))}</div><div class="dp-overview-cards">${A.panel('원가',costMini(p),A.link('원가현황','cost','overview'))}${A.panel('파이낸싱',financeMini(p),A.link('조달 현황','finance','loans'))}${A.panel('국토부 보고',`<div class="overview-report-summary" data-overview-report-summary="${E(p.id)}">${A.report?.overviewSummaryHtml?.(p)||''}</div>`,A.btn('국토부 보고 추가정보','report-participant-input-open',{projectId:p.id})+A.link('보고서','report','generate'))}</div>${A.panel('주요 현안',issueTable(p),A.createButton('현안','issue-add'))}${A.panel('원가 변경이력',history(p,5),A.btn('전체 이력','project-history',{},'small'))}`;});
  // One tooltip contract for chart marks, legends and keyboard focus.
  let tooltip=null,tooltipOwner=null,tooltipFocused=false;
  function hideTooltip(){if(tooltip)tooltip.hidden=true;if(tooltipOwner)tooltipOwner.removeAttribute('aria-describedby');tooltipOwner=null;tooltipFocused=false}
