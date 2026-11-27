@@ -378,20 +378,22 @@
    }
    return '<span data-construction-field="'+E(section+'.'+key)+'"'+(kind==='date'&&A.legal.isDate(raw)?' class="construction-date"':'')+'>'+cell(p,section,p[section]||{},key,label,type,options)+'</span>';
   };
-  const progressValue=(field,label,display)=>'<span data-construction-field="'+E(field)+'">'+valueAction(p,label,display,'progress-current-edit')+'</span>';
+  const progressValue=(field,label,display,missing=false)=>'<span data-construction-field="'+E(field)+'"'+(missing?' class="construction-progress-missing"':'')+'>'+valueAction(p,label,display,'progress-current-edit')+'</span>';
   const asOf=estimate?.date||current.date;
-  const actual=progressValue('construction.actualProgress','실제 공정률',current.actual==null?'미입력':A.num(current.actual)+'%');
+  const actualMissing=current.actual==null;
+  const actual=progressValue('construction.actualProgress','실제 공정률',actualMissing?'미입력':A.num(current.actual)+'%',actualMissing);
   const planned=estimate?.value??current.planned;
   const plan=progressValue('construction.plannedProgress','계획 공정률',planned==null?'미입력':A.num(planned)+'%');
   const field=(key,kind='text')=>value('construction',key,c[key],kind),modify=section=>editable?A.btn('수정','construction-section-edit',{section},'small'):'';
   const facts=(rows,className='')=>'<dl class="construction-facts '+className+'">'+rows.map(([label,content])=>'<div><dt>'+E(label)+'</dt><dd>'+content+'</dd></div>').join('')+'</dl>';
   const gap=estimate!==null||current.gap==null?null:Number(current.gap.toFixed(1));
-  const gapText=current.actual==null?'—':gap==null?'미확인':(gap>0?'+':'')+A.num(gap)+'%p';
+  const gapText=actualMissing?'—':gap==null?'미확인':(gap>0?'+':'')+A.num(gap)+'%p';
+  const gapTone=actualMissing?'construction-progress-missing':gap>0?'ahead':gap<0?'behind':'';
   const manual=`<section class="construction-manual-progress" aria-label="공정률">
     <div class="construction-progress-values">
       <div class="construction-progress-actual"><span class="construction-progress-label">실제<br>공정률</span>${actual}</div>
       <div class="construction-progress-planned"><span class="construction-progress-label">계획<br>공정률</span>${plan}</div>
-      <div><span class="construction-progress-label">계획<br>대비</span><span class="construction-progress-gap ${gap>0?'ahead':gap<0?'behind':''}">${E(gapText)}</span></div>
+      <div><span class="construction-progress-label">계획<br>대비</span><span class="construction-progress-gap ${gapTone}">${E(gapText)}</span></div>
     </div>
     <div class="construction-progress-date"><span>기록일</span>${progressValue('project.progressAsOf','공정률 기준일',asOf||'미입력')}</div>
     <p class="construction-progress-notice">실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.</p>

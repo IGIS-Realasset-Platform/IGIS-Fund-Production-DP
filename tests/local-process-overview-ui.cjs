@@ -28,6 +28,7 @@ const metricLayout = await page.locator('.construction-progress-values > div').e
 assert.ok(metricLayout.every(metric => metric.rightOfLabel && metric.centerDifference < 2), 'numbers sit to the right of their labels');
 assert.deepEqual(metricLayout.map(metric => metric.size), ['32px', '32px', '32px']);
 assert.match(await page.locator('.process-summary-heading').innerText(),/\d{4}\.\d{2}\.\d{2} 기준/);
+assert.equal(await page.locator('.process-summary h3').count(),0);
 assert.equal(await page.locator('.process-summary-next span').count()>0,true);
 const layout=await page.locator('.construction-overview-grid').evaluate(el=>{const box=el.getBoundingClientRect(),left=el.firstElementChild.getBoundingClientRect(),right=el.lastElementChild.getBoundingClientRect(),panel=el.closest('.panel').getBoundingClientRect(),number=el.querySelector('.construction-progress-actual [data-construction-field]');return {left:left.x,right:right.x,topDelta:Math.abs(left.y-right.y),height:panel.height,font:getComputedStyle(number).fontSize,width:box.width}});
 console.log('layout',layout);assert.equal(layout.topDelta,0);assert.ok(layout.right>layout.left);assert.ok(layout.height<=280,'compact overview height');assert.equal(layout.font,'32px');
@@ -56,10 +57,37 @@ for (const field of ['construction.actualProgress','construction.plannedProgress
 const progressNotice=page.locator('.construction-progress-notice');
 const originalNotice='실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.';
 assert.equal(await progressNotice.innerText(),originalNotice);
-assert.equal(await page.locator('.construction-progress-date').evaluate(el=>getComputedStyle(el).fontSize),'14px');
+assert.equal(await page.locator('.construction-progress-date').evaluate(el=>getComputedStyle(el).fontSize),'16px');
 await page.locator('[data-action="construction-detail"]').first().click();await page.locator('#app-dialog[open]').waitFor();assert.match(await page.locator('#app-dialog').innerText(),/공정 이력/);await page.keyboard.press('Escape');
 await page.locator('[data-construction-field="construction.actualProgress"] button').click();await page.locator('#app-dialog[open]').waitFor();assert.ok(await page.locator('#app-dialog input').count()>0);await page.keyboard.press('Escape');
 const before=await page.evaluate(()=>JSON.stringify(App.current()));
+const delayedButton=page.locator('[data-action="process-summary-show"][data-kind="delayed"][data-group="design"]');
+assert.equal(await delayedButton.innerText(),'지연 1');
+await delayedButton.click();
+const markedDesign=page.locator('.process-summary-match[data-process-item-group="design"]');
+assert.equal(await markedDesign.count(),1);
+assert.match(await markedDesign.locator('.process-item-title').innerText(),/기본설계·업무시설 평면 검토/);
+const schedulePosition=await markedDesign.evaluate(row=>{
+ const scroll=row.closest('.process-timeline-scroll'),bar=row.querySelector('.permit-timeline-period.planned');
+ const boundary=scroll.getBoundingClientRect(),end=bar.getBoundingClientRect().right;
+ const sticky=row.firstElementChild.getBoundingClientRect().right;
+ return {left:scroll.scrollLeft,visible:sticky<end&&end<=boundary.right};
+});
+assert.ok(schedulePosition.left>0&&schedulePosition.visible,'the delayed deadline is visible in the map');
+assert.equal(await markedDesign.locator('.process-item-status.delayed').innerText(),'지연');
+await page.evaluate(()=>{
+ const id=document.querySelector('.process-summary-match').dataset.processItem;
+ const row=App.current().processScheduleItems.find(item=>item.id===id);
+ const previous=row.status;
+ window.restoreDelayedFixture=()=>{row.status=previous;App.render();};
+ row.status='완료';
+ App.render();
+});
+assert.equal(await delayedButton.count(),0);
+assert.equal(await markedDesign.count(),0);
+assert.equal(await page.locator('[data-process-item-group="design"] .process-item-status.delayed').count(),0);
+await page.evaluate(()=>{window.restoreDelayedFixture();delete window.restoreDelayedFixture;});
+await page.locator('[data-action="process-summary-clear"]').click();
 const target=page.locator('[data-action="process-summary-show"][data-kind="complete"]').first();const group=await target.getAttribute('data-group');const expected=Number((await target.innerText()).split('/')[0]);await target.focus();await page.keyboard.press('Enter');assert.equal(await page.locator('.process-summary-match').count(),expected);assert.equal(await page.locator('.process-summary-match').first().getAttribute('data-process-item-group'),group);
 await page.locator('[data-action="process-summary-clear"]').click();assert.equal(await page.locator('.process-summary-match').count(),0);
 await page.locator('.process-summary-next').first().click();assert.equal(await page.locator('.process-summary-match').count(),1);await page.locator('.process-summary-match .process-item-title').click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.locator('.process-summary-match').count(),1);
@@ -172,6 +200,8 @@ const mainActual=page.locator('#content [data-construction-field="construction.a
 assert.equal(await mainPlan.innerText(),'75%');
 assert.equal(await progressNotice.innerText(),originalNotice);
 assert.equal(await mainActual.innerText(),'미입력');
+assert.equal(await mainActual.locator('button').evaluate(el=>getComputedStyle(el).color),'rgb(139, 144, 153)');
+assert.equal(await page.locator('.construction-progress-gap').evaluate(el=>getComputedStyle(el).color),'rgb(139, 144, 153)');
 assert.match(await page.locator('.construction-progress-date').innerText(),/기록일.*2024\.03\.02/s);
 assert.equal(await page.locator('.construction-progress-gap').innerText(),'—');
 assert.equal(await page.evaluate(()=>App.current().progressHistory.length),0);
