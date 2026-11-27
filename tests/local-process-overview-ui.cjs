@@ -53,7 +53,7 @@ for (const field of ['construction.actualProgress','construction.plannedProgress
    && box.left < glyphs.left && box.right > glyphs.right;
  }), true, `${field} hover background contains text`);
 }
-assert.equal(await page.locator('.construction-progress-notice').innerText(),'실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.');
+assert.match(await page.locator('.construction-progress-notice').innerText(),/첫 기록 전까지 오늘 기준으로 자동 계산|실무책임자의 판단에 따라 직접 기록/);
 assert.equal(await page.locator('.construction-progress-date').evaluate(el=>getComputedStyle(el).fontSize),'14px');
 await page.locator('[data-action="construction-detail"]').first().click();await page.locator('#app-dialog[open]').waitFor();assert.match(await page.locator('#app-dialog').innerText(),/공정 이력/);await page.keyboard.press('Escape');
 await page.locator('[data-construction-field="construction.actualProgress"] button').click();await page.locator('#app-dialog[open]').waitFor();assert.ok(await page.locator('#app-dialog input').count()>0);await page.keyboard.press('Escape');
@@ -63,7 +63,7 @@ await page.locator('[data-action="process-summary-clear"]').click();assert.equal
 await page.locator('.process-summary-next').first().click();assert.equal(await page.locator('.process-summary-match').count(),1);await page.locator('.process-summary-match .process-item-title').click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.locator('.process-summary-match').count(),1);
 await page.locator('[data-action="progress-record-add"]').first().click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>JSON.stringify(App.current())),before);
 // Isolated progress values: zero, missing, advance and delay are distinct; 100% stays beside plan.
-const progressCases=await page.evaluate(()=>{const p=App.current(),original=App.clone(p),results=[];for(const [planned,actual] of [[95,100],[25,12],[null,null],[30,30.4],[0,0],[100,null],[0,100],[100,0]]){p.construction.plannedProgress=planned;p.construction.actualProgress=actual;p.progressHistory=[];App.render();const actualBox=document.querySelector('.construction-progress-actual').getBoundingClientRect(),planBox=document.querySelector('.construction-progress-planned').getBoundingClientRect(),gap=document.querySelector('.construction-progress-gap');const deltaBox=gap.getBoundingClientRect(),boundary=document.querySelector('.construction-manual-progress').getBoundingClientRect();results.push({fits:deltaBox.right<=boundary.right - 28 && actualBox.right<=planBox.left && planBox.right<=deltaBox.left,text:gap.textContent,cls:gap.className,sameLine:Math.abs(actualBox.bottom-planBox.bottom)<4});}Object.assign(p,original);App.render();return results});
+const progressCases=await page.evaluate(()=>{const p=App.current(),original=App.clone(p),results=[];for(const [planned,actual] of [[95,100],[25,12],[null,null],[30,30.4],[0,0],[100,null],[0,100],[100,0]]){p.construction.plannedProgress=planned;p.construction.actualProgress=actual;p.progressHistory=[];p.progressAsOf='2026-08-31';App.render();const actualBox=document.querySelector('.construction-progress-actual').getBoundingClientRect(),planBox=document.querySelector('.construction-progress-planned').getBoundingClientRect(),gap=document.querySelector('.construction-progress-gap');const deltaBox=gap.getBoundingClientRect(),boundary=document.querySelector('.construction-manual-progress').getBoundingClientRect();results.push({fits:deltaBox.right<=boundary.right - 28 && actualBox.right<=planBox.left && planBox.right<=deltaBox.left,text:gap.textContent,cls:gap.className,sameLine:Math.abs(actualBox.bottom-planBox.bottom)<4});}Object.assign(p,original);App.render();return results});
 assert.match(progressCases[0].text,/^\+5%p$/);assert.ok(progressCases[0].cls.includes('ahead'));assert.ok(progressCases[0].sameLine,'large progress values remain on one line');assert.match(progressCases[1].text,/^-13%p$/);assert.ok(progressCases[1].cls.includes('behind'));assert.equal(progressCases[2].text,'미확인');assert.deepEqual(progressCases.slice(3).map(entry=>entry.text),['+0.4%p','0%p','미확인','+100%p','-100%p']);assert.ok(progressCases.every(row=>row.fits && row.sameLine),'all three indicators fit on one row');
 // Isolated in-memory fixture: source edits recompute counts, not manual progress.
 const changes=await page.evaluate(()=>{const p=App.current(),row=p.processScheduleItems.find(r=>r.group==='design'&&r.status!=='완료'),manual=JSON.stringify(p.construction),first=App.processMap.summary(p).groups[1].complete.length;row.status='완료';App.render();return{before:first,after:App.processMap.summary(p).groups[1].complete.length,manual:manual===JSON.stringify(p.construction)}});assert.equal(changes.after,changes.before+1);assert.equal(changes.manual,true);
@@ -157,6 +157,42 @@ await page.keyboard.press('Escape');
 await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
 assert.equal(await overview.count(),0);
 assert.equal(await page.evaluate(()=>App.current().construction.plannedProgress),originalPlanned);
-await page.evaluate(snapshot=>{Object.assign(App.current(),snapshot);App.render()},projectBeforeElapsed);
+await page.evaluate(()=>{
+ const p=App.current();
+ window.savedBusinessDate=App.businessDate;
+ App.businessDate=()=> '2024-03-02';
+ Object.assign(p,{progressAsOf:'',asOf:'2024-02-28',progressHistory:[]});
+ Object.assign(p.construction,{plannedProgress:0,actualProgress:0});
+ App.render();
+});
+const mainPlan=page.locator('#content [data-construction-field="construction.plannedProgress"]');
+assert.equal(await mainPlan.innerText(),'75%');
+assert.match(await page.locator('.construction-progress-date').innerText(),/계산일.*2024\.03\.02/s);
+assert.equal(await page.locator('.construction-progress-gap').innerText(),'미확인');
+assert.equal(await page.evaluate(()=>App.current().progressHistory.length),0);
+await mainPlan.locator('button').click();
+assert.equal(await date.inputValue(),'2024-03-02');
+assert.equal(await planned.inputValue(),'75');
+await page.keyboard.press('Escape');
+await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
+await page.locator('[data-action="construction-section-edit"][data-section="progress"]').click();
+assert.equal(await form.locator('[name="progressAsOf"]').inputValue(),'2024-03-02');
+assert.equal(await batchPlan.inputValue(),'75');
+await page.keyboard.press('Escape');
+await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
+await page.evaluate(()=>{
+ App.permitViews.storeProgress(App.current(),{date:'2024-03-02',planned:0,actual:0},null,{audit:false});
+ App.businessDate=()=> '2024-03-03';
+ App.render();
+});
+assert.equal(await mainPlan.innerText(),'0%');
+assert.match(await page.locator('.construction-progress-date').innerText(),/기록일.*2024\.03\.02/s);
+assert.equal(await page.locator('.construction-progress-gap').innerText(),'0%p');
+await page.evaluate(snapshot=>{
+ Object.assign(App.current(),snapshot);
+ App.businessDate=window.savedBusinessDate;
+ delete window.savedBusinessDate;
+ App.render();
+},projectBeforeElapsed);
 assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);console.log(JSON.stringify({pass:true,keyboard:true,highlight:true,cancelPreserves:true,projectIsolation:true,recompute:changes,writes}));
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
