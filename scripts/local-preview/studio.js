@@ -520,12 +520,20 @@ function decorateOverview(_app, content, project){
   }
  }
  const timeline=content.querySelector('.dp-timeline');
+ const steps=[...(timeline?.querySelectorAll('.dp-timeline-step')||[])];
+ const milestones=_app.milestones.list(project);
+ steps.forEach((step,index)=>{
+  const milestone=milestones[index];
+  registerChartTooltip(step,{
+   title:milestone.name,
+   amounts:[['최초 계획',milestone.planned||'—'],['예정',milestone.expected||'—'],['실제',milestone.actual||'—']],
+   note:milestone.detail
+  });
+ });
  let displayedDate='';
  refreshScheduleToday=()=>{
   _app.recoveryViews?.refreshReportCountdown?.(content);
   if(!timeline?.isConnected||displayedDate===scheduleKoreaToday())return;
- const steps=[...content.querySelectorAll('.dp-timeline-step')];
- const milestones=_app.milestones.list(project);
  const reference=scheduleKoreaToday();
  const position=scheduleDatePosition(milestones,reference);
  for(const step of steps){step.classList.remove('current');step.removeAttribute('aria-current');}

@@ -81,6 +81,27 @@ try{
   }
  }
  await page.setViewportSize({width:1440,height:1050});
+ const scheduleTip=page.getByRole('tooltip');
+ const start=before.milestones.find(row=>row.name==='착공');
+ const assertScheduleTip=async()=>{
+  await scheduleTip.waitFor();
+  assert.deepEqual(await scheduleTip.locator('dt').allTextContents(),['최초 계획','예정','실제']);
+  assert.deepEqual(await scheduleTip.locator('dd').allTextContents(),[start.planned,start.expected,start.actual].map(date=>date?.replaceAll('-','.')||'—'));
+  const rightEdges=await scheduleTip.locator('dd').evaluateAll(nodes=>nodes.map(node=>{
+   const range=document.createRange();
+   range.selectNodeContents(node);
+   return range.getBoundingClientRect().right;
+  }));
+  assert(Math.max(...rightEdges)-Math.min(...rightEdges)<1,'말풍선 날짜와 빈값은 같은 오른쪽 끝에 맞아야 합니다.');
+ };
+ await step('착공').locator('.dp-timeline-dot').hover();
+ await assertScheduleTip();
+ await page.keyboard.press('Escape');
+ await scheduleTip.waitFor({state:'hidden'});
+ await step('착공').getByRole('button',{name:'착공',exact:true}).focus();
+ await assertScheduleTip();
+ await page.keyboard.press('Escape');
+ await scheduleTip.waitFor({state:'hidden'});
  const permitProjection=table=>table.evaluate(el=>({
   headers:[...el.tHead.rows[0].cells].map(cell=>cell.textContent.trim()),
   rows:[...el.tBodies[0].rows].map(row=>({id:row.querySelector('[data-action="permit-record-detail"]')?.dataset.id,cells:[...row.cells].map(cell=>cell.textContent.trim())}))
