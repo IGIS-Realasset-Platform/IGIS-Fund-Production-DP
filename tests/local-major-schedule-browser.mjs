@@ -74,6 +74,25 @@ try{
  const pf=rowId('본PF'),land=rowId('부지');
  const dialog=page.locator('#app-dialog'),schedule=dialog.locator('.dp-schedule-table'),processTable=page.locator('#content .dp-schedule-table');
  const expectedHeaders=['단계명','최초 계획일','예정일','실제 완료일','상태','내용',''];
+ const assertActionAlignment=async table=>{
+  const rows=await table.locator('.dp-schedule-row-actions').evaluateAll(groups=>groups.map(group=>{
+   const box=group.getBoundingClientRect();
+   const buttons=[...group.querySelectorAll('button')].map(button=>{
+    const rect=button.getBoundingClientRect();
+    return {action:button.dataset.action,left:rect.left,right:rect.right,centerY:(rect.top+rect.bottom)/2};
+   });
+   return {boxRight:box.right,buttons};
+  }));
+  assert(rows.length>=3);
+  const addLeft=rows[0].buttons.find(button=>button.action==='milestone-table-add').left;
+  for(const {boxRight,buttons} of rows){
+   const add=buttons.find(button=>button.action==='milestone-table-add');
+   const remove=buttons.find(button=>button.action==='milestone-table-delete');
+   assert(Math.abs(add.left-addLeft)<1,'다음 일정 추가 버튼의 가로 위치는 모든 행에서 같아야 합니다.');
+   assert(Math.abs(remove.right-boxRight)<1,'삭제 버튼은 행 버튼 영역 오른쪽 끝에 맞춰야 합니다.');
+   assert(buttons.every(button=>Math.abs(button.centerY-add.centerY)<1),'행의 버튼은 한 줄에 있어야 합니다.');
+  }
+ };
  const saveInline=()=>page.locator('.dp-inline-tools [data-inline-command=save]').click();
  const cancelInline=()=>page.locator('.dp-inline-tools [data-inline-command=cancel]').click();
  const edit=async(target,value)=>{
@@ -100,6 +119,7 @@ try{
  assert.equal(await page.locator('#content .dp-schedule-table').count(),0);
  assert.deepEqual(await schedule.locator('th').allTextContents(),expectedHeaders);
  assert.equal(await schedule.locator('tbody tr').count(),before.milestones.length);
+ await assertActionAlignment(schedule);
  assert.match(await cell(schedule,pf,'expected').innerText(),/2027[.-]02[.-]12/);
  await edit(cell(schedule,pf,'detail'),'팝업에서 작성한 내용');
  const status=schedule.locator('[data-inline-id="'+pf+'"][data-inline-instance=schedule-status]');
@@ -166,6 +186,7 @@ try{
  const wrap=dialog.locator('.table-wrap');
  assert(await wrap.evaluate(el=>el.scrollWidth>el.clientWidth));
  assert(await dialog.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
+ await assertActionAlignment(schedule);
  await rowButtons(schedule,added.id).getByRole('button',{name:'삭제',exact:true}).click();
  await dialog.locator('#app-form').getByRole('button',{name:'삭제',exact:true}).click();
  await dialog.getByRole('heading',{name:'일정 내역',exact:true}).waitFor();
@@ -173,6 +194,7 @@ try{
  await page.keyboard.press('Escape');
  await nav('permit');
  assert.equal(await cell(processTable,added.id,'name').count(),0);
+ await assertActionAlignment(processTable);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
- console.log(JSON.stringify({oneRowEight:true,permitParity:true,overviewDialog:true,sharedFields:true,bidirectionalSave:true,completionPair:true,addMoveDeleteCancelReload:true,compactViewport:true,processMap:true,externalWrites:0}));
+ console.log(JSON.stringify({oneRowEight:true,permitParity:true,overviewDialog:true,sharedFields:true,bidirectionalSave:true,completionPair:true,addMoveDeleteCancelReload:true,compactViewport:true,rowActionsAligned:true,processMap:true,externalWrites:0}));
 }finally{await browser?.close();if(server.listening)await new Promise(resolve=>server.close(resolve));}
