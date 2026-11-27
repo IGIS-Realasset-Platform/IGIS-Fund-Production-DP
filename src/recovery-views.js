@@ -203,7 +203,8 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
   const scroll={top:dialog.querySelector('.dialog-body').scrollTop,left:dialog.querySelector('.table-wrap')?.scrollLeft||0};
   return {returnTo:()=>openScheduleDialog(projectId,scroll)};
  }
- A.scheduleTable={panel:p=>A.panel('사업 일정',scheduleTable(p),scheduleTableAdd(p))};
+ A.scheduleTable={panel:p=>A.panel('주요 사업 일정',timeline(p)+milestoneEditor(p)+scheduleTable(p),
+  A.btn('일정 보기','milestones-all')+(canWriteSchedule(p)?A.createButton('일정','milestone-add'):''))};
  // The selected milestone owns its draft; saved project data changes only at Save.
  let scheduleDraft=null;
  const milestoneFormSource=row=>row?Object.fromEntries(['id','name','detail','planned','expected','actual','status'].map(key=>[key,row[key]??''])):null;
@@ -305,8 +306,7 @@ A.onInline('projectBasic',({project:p,field:path,value})=>{const validation=A.pr
  A.on('project-audit-detail',b=>{const projectId=b.dataset.projectId,p=projectHistoryOwner(projectId);if(!p)return;if(!A.state.auditEvents.some(event=>event.id===b.dataset.id&&event.projectId===projectId&&A.isCostAudit(event)))throw Error('변경이력을 찾을 수 없습니다.');A.auditPresentation.openDetail(b.dataset.id,{projectId,costHistory:true,returnTo:()=>openProjectHistory(projectId)});});
  A.register('overview',p=>{
   A.report?.prepareOverview?.(p)?.catch?.(()=>{});
-  const schedule=A.panel('사업 일정',timeline(p)+milestoneEditor(p),
-   A.btn('일정 보기','milestones-all')+(canWriteSchedule(p)?A.createButton('일정','milestone-add'):''));
+  const schedule=A.scheduleTable.panel(p);
   const permits=A.panel('인허가','<div class="permit-workspace-list">'+(A.permitViews?.permitList(p,'overview')||'')+'</div>',
    A.link('인허가 현황','permit','permits')).replace('<section class="panel">','<section class="panel" data-overview-permits>');
   const cards=A.panel('원가',costMini(p),A.link('원가현황','cost','overview'))+

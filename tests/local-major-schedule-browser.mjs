@@ -29,7 +29,13 @@ try{
  page.on('pageerror',error=>errors.push(error.message));
  await page.goto(base+'?screen=overview');
  const panel=page.locator('.dp-overview-row').locator('.panel').first();
- await panel.getByText('사업 일정',{exact:true}).waitFor();
+ assert.equal(await panel.locator('.panel-title').textContent(),'주요 사업 일정');
+ const overviewTable=panel.locator('.dp-schedule-table');
+ assert.equal(await overviewTable.count(),1,'개요의 주요 사업 일정 카드 안에 상세 표가 있어야 합니다.');
+ assert(await overviewTable.evaluate(table=>{
+  const timeline=table.closest('.panel-body').querySelector('.dp-timeline');
+  return Boolean(timeline && timeline.compareDocumentPosition(table)&Node.DOCUMENT_POSITION_FOLLOWING);
+ }));
  const selected=await page.evaluate(()=>App.current().id);
  const step=name=>panel.locator('.dp-timeline-step').filter({has:page.getByText(name,{exact:true})});
  const workspace=()=>page.evaluate(async()=>await(await fetch('/api/workspace')).json());
@@ -72,7 +78,7 @@ try{
  const rowId=name=>before.milestones.find(row=>row.name===name).id;
  const cell=(scope,id,field)=>scope.locator('[data-inline-id="'+id+'"][data-inline-field="'+field+'"]');
  const pf=rowId('본PF'),land=rowId('부지');
- const dialog=page.locator('#app-dialog'),schedule=dialog.locator('.dp-schedule-table'),processTable=page.locator('#content .dp-schedule-table');
+ const dialog=page.locator('#app-dialog'),schedule=dialog.locator('.dp-schedule-table');
  const expectedHeaders=['단계명','최초 계획일','예정일','실제 완료일','상태','내용',''];
  const assertActionAlignment=async table=>{
   const rows=await table.locator('.dp-schedule-row-actions').evaluateAll(groups=>groups.map(group=>{
@@ -116,8 +122,8 @@ try{
 
  await showSchedule();
  await dialog.getByRole('heading',{name:'일정 내역',exact:true}).waitFor();
- assert.equal(await page.locator('#content .dp-schedule-table').count(),0);
  assert.deepEqual(await schedule.locator('th').allTextContents(),expectedHeaders);
+ assert.deepEqual(await overviewTable.locator('th').allTextContents(),expectedHeaders);
  assert.equal(await schedule.locator('tbody tr').count(),before.milestones.length);
  await assertActionAlignment(schedule);
  assert.match(await cell(schedule,pf,'expected').innerText(),/2027[.-]02[.-]12/);
@@ -152,18 +158,22 @@ try{
  assert.equal(await panel.getByRole('button',{name:'일정 보기',exact:true}).evaluate(el=>el===document.activeElement),true);
 
  await nav('permit');
- await processTable.waitFor();
- assert.deepEqual(await processTable.locator('th').allTextContents(),expectedHeaders);
- assert.equal(await processTable.evaluate(table=>table.closest('.panel')===document.querySelector('#content').lastElementChild),true);
  await page.getByText('공정맵',{exact:true}).first().waitFor();
- assert.match(await cell(processTable,pf,'detail').innerText(),/팝업에서 작성한 내용/);
- assert.match(await processTable.locator('[data-inline-id="'+pf+'"][data-inline-instance=schedule-actual]').innerText(),/2026[.-]11[.-]12/);
- await edit(cell(processTable,added.id,'expected'),'2026-12-08');
- await edit(cell(processTable,land,'detail'),'전체 공정에서 작성한 내용');
+ assert.equal(await page.locator('#content .dp-schedule-table').count(),0);
+ assert.deepEqual(await page.locator('#content [data-process-schedule]').evaluateAll(tables=>tables.map(table=>table.dataset.processSchedule)),['design','construction']);
  await nav('overview');
+ assert.match(await cell(overviewTable,pf,'detail').innerText(),/팝업에서 작성한 내용/);
+ assert.match(await overviewTable.locator('[data-inline-id="'+pf+'"][data-inline-instance=schedule-actual]').innerText(),/2026[.-]11[.-]12/);
+ await edit(cell(overviewTable,added.id,'expected'),'2026-12-08');
+ await edit(cell(overviewTable,land,'detail'),'개요 표에서 작성한 내용');
+ await rowButtons(overviewTable,pf).getByRole('button',{name:'+ 다음 일정 추가',exact:true}).click();
+ await dialog.locator('#app-form').getByRole('button',{name:'저장',exact:true}).click();
+ await dialog.getByText('단계명을 입력해 주세요.',{exact:true}).waitFor();
+ await dialog.getByRole('button',{name:'취소',exact:true}).click();
+ await dialog.waitFor({state:'hidden'});
  assert.match(await step('투자심의').locator('time').innerText(),/2026[.-]12[.-]08/);
  await showSchedule();
- assert.match(await cell(schedule,land,'detail').innerText(),/전체 공정에서 작성한 내용/);
+ assert.match(await cell(schedule,land,'detail').innerText(),/개요 표에서 작성한 내용/);
  await rowButtons(schedule,added.id).getByRole('button',{name:'삭제',exact:true}).click();
  await dialog.getByRole('button',{name:'취소',exact:true}).click();
  await dialog.getByRole('heading',{name:'일정 내역',exact:true}).waitFor();
@@ -182,19 +192,23 @@ try{
  assert.match(await projectRow.locator('[data-pf-label="다음 일정"]').innerText(),/투자심의\s+2026[.-]12[.-]08/);
  await projectRow.locator('[data-view=overview]').click();
  await page.setViewportSize({width:620,height:900});
+ assert(await overviewTable.evaluate(el=>el.parentElement.scrollWidth>el.parentElement.clientWidth));
+ await assertActionAlignment(overviewTable);
  await showSchedule();
  const wrap=dialog.locator('.table-wrap');
  assert(await wrap.evaluate(el=>el.scrollWidth>el.clientWidth));
  assert(await dialog.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
  await assertActionAlignment(schedule);
- await rowButtons(schedule,added.id).getByRole('button',{name:'삭제',exact:true}).click();
+ await page.keyboard.press('Escape');
+ await dialog.waitFor({state:'hidden'});
+ await rowButtons(overviewTable,added.id).getByRole('button',{name:'삭제',exact:true}).click();
  await dialog.locator('#app-form').getByRole('button',{name:'삭제',exact:true}).click();
+ await dialog.waitFor({state:'hidden'});
+ assert.equal(await cell(overviewTable,added.id,'name').count(),0);
+ await showSchedule();
  await dialog.getByRole('heading',{name:'일정 내역',exact:true}).waitFor();
  assert.equal(await cell(schedule,added.id,'name').count(),0);
  await page.keyboard.press('Escape');
- await nav('permit');
- assert.equal(await cell(processTable,added.id,'name').count(),0);
- await assertActionAlignment(processTable);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
- console.log(JSON.stringify({oneRowEight:true,permitParity:true,overviewDialog:true,sharedFields:true,bidirectionalSave:true,completionPair:true,addMoveDeleteCancelReload:true,compactViewport:true,rowActionsAligned:true,processMap:true,externalWrites:0}));
+ console.log(JSON.stringify({oneRowEight:true,permitParity:true,overviewTable:true,overviewDialog:true,sharedFields:true,bidirectionalSave:true,completionPair:true,addMoveDeleteCancelReload:true,compactViewport:true,rowActionsAligned:true,processMap:true,externalWrites:0}));
 }finally{await browser?.close();if(server.listening)await new Promise(resolve=>server.close(resolve));}

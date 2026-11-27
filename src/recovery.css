@@ -297,4 +297,5 @@ table[data-inline-layout-locked] .cell-edit-input { box-sizing:border-box; width
 .dp-inline-completion, .dp-inline-completion > label { display:grid; min-width:0; gap:4px; }
 .dp-inline-completion .cell-edit-input { width:100%; min-width:0; }
 .dp-schedule-table { min-width:800px; }
+.dp-overview-row .dp-timeline ~ .table-wrap { margin-top:12px; }
 .dp-schedule-row-actions { justify-content:flex-end; flex-wrap:nowrap; white-space:nowrap; }
