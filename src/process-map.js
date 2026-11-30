@@ -130,8 +130,12 @@
   };
   const body=list.map(group=>{
    const expanded=opened.includes(group.key),summary=groupRow(group),summaryLabel={...summary,events:group.rows.flatMap(r=>r.events)};
-   let html='<tr class="process-group-row" data-process-group="'+group.key+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-group"><div class="process-label-main"><button type="button" class="process-group-toggle" data-action="process-group-toggle" data-id="'+group.key+'" aria-expanded="'+expanded+'" aria-label="'+group.name+' '+(expanded?'접기':'펼치기')+'"><span class="process-chevron" aria-hidden="true">'+(expanded?'▼':'▶')+'</span><span class="process-group-title">'+group.name+'</span></button></div><div class="process-label-secondary"><span>'+group.name+'</span><span aria-hidden="true">·</span><span>일정 '+group.rows.length+'</span></div></div><span class="process-item-period">'+label(summaryLabel,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(summary)+'</td></tr>';
-   if(expanded)html+=group.rows.length?group.rows.map(row=>'<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+(delayedIds.get(group.key)?.has(row.id)?'<span class="process-item-status delayed" title="계획 완료일 경과">지연</span>':'')+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div><div class="process-label-secondary"><span>'+E(row.record?.group&&group.key==='permits'?row.record.group:group.name)+'</span></div></div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row)+'</td></tr>').join(''):'<tr><th class="permit-timeline-name">등록된 일정이 없습니다.</th><td class="permit-timeline-canvas" colspan="1">'+gridLines+'</td></tr>';
+   let html='<tr class="process-group-row" data-process-group="'+group.key+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-group"><div class="process-label-main"><button type="button" class="process-group-toggle" data-action="process-group-toggle" data-id="'+group.key+'" aria-expanded="'+expanded+'" aria-label="'+group.name+' '+(expanded?'접기':'펼치기')+'"><span class="process-chevron" aria-hidden="true">'+(expanded?'▼':'▶')+'</span><span class="process-group-title">'+group.name+'</span></button></div><div class="process-label-secondary">일정 '+group.rows.length+'건</div></div><span class="process-item-period">'+label(summaryLabel,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(summary)+'</td></tr>';
+   if(expanded)html+=group.rows.length?group.rows.map(row=>{
+    const detail=group.key==='permits'?'':String(row.record?.detail||'').trim();
+    const subtitle=detail?'<div class="process-label-secondary process-item-preview">'+E(detail)+'</div>':'';
+    return '<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+(delayedIds.get(group.key)?.has(row.id)?'<span class="process-item-status delayed" title="계획 완료일 경과">지연</span>':'')+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div>'+subtitle+'</div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row)+'</td></tr>';
+   }).join(''):'<tr><th class="permit-timeline-name">등록된 일정이 없습니다.</th><td class="permit-timeline-canvas" colspan="1">'+gridLines+'</td></tr>';
    return html;
   }).join('');
   const today=day(A.today),todayX=`calc(var(--process-label-width) + ${positionCSS(today-axis.startDay+.5)})`;
@@ -285,9 +289,25 @@
  }
  function saveNew(projectId,group,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p)||!['design','construction'].includes(group))throw Error('등록할 프로젝트와 권한을 다시 확인해 주세요.');const clean=validate(values);return A.transaction(()=>{const row={...clean,id:A.uid('process'),group};(p.processScheduleItems??=[]).push(row);A.audit('CREATE','processSchedule',row.id,null,A.clone(row),'공정 일정 등록',{view:'permit',tab:'construction',projectId:p.id});return row;});}
  function openItem(p,row,group){
-  const fields=[['name','일정명'],['plannedStart','계획 시작일','date'],['plannedEnd','계획 완료일','date'],['actualStart','실제 시작일','date'],['actualEnd','실제 완료일','date'],['status','상태','select',['','예정','미착수','진행 중','완료','보류']],['detail','진행내용','textarea']];
-  if(!A.permitViews.canEdit(p))return row?A.modal(row.name,A.table(['항목','내용'],fields.map(([k,l,t])=>[l,E(t==='date'?date(row[k]):row[k]||'—')]))):A.toast('등록 권한이 없습니다.');
-  const baseline=row?JSON.stringify(row):null;A.form(row?'공정 일정 수정':'공정 일정 등록',fields.map(([k,l,t='text',options])=>A.field(k,l,row?.[k]||'',t,options)).join(''),values=>row?saveItem(p.id,row.id,baseline,values):saveNew(p.id,group,values),'저장');
+  const editable=A.permitViews.canEdit(p);
+  if(!editable&&!row)return A.toast('등록 권한이 없습니다.');
+  const field=(key,label,type='text',options=[])=>{
+   const value=row?.[key]||'';
+   if(editable)return A.field(key,label,value,type,options);
+   if(type==='date')return E(date(value));
+   return `<dl class="process-item-read-field"><dt>${E(label)}</dt><dd>${E(value||'—')}</dd></dl>`;
+  };
+  const identity=field('name','일정명')+field('status','상태','select',['','예정','미착수','진행 중','완료','보류']);
+  const dates=A.table(['구분','계획','실제'],[
+   ['시작일',field('plannedStart','계획 시작일','date'),field('actualStart','실제 시작일','date')],
+   ['완료일',field('plannedEnd','계획 완료일','date'),field('actualEnd','실제 완료일','date')]
+  ],'process-item-dates',{resizable:false});
+  const fields=`<div class="process-item-fields"><div class="process-item-identity">${identity}</div>${dates}${field('detail','진행내용','textarea')}</div>`;
+  if(!editable)return A.modal(row.name,fields);
+  const baseline=row?JSON.stringify(row):null;
+  A.form(row?'공정 일정 수정':'공정 일정 등록',fields,values=>row?saveItem(p.id,row.id,baseline,values):saveNew(p.id,group,values),'저장',{
+   draftContext:row?'process-item:'+row.id:'process-item-new:'+group
+  });
  }
  A.on('process-item-open',b=>{const p=A.current(),row=live(p?.processScheduleItems).find(r=>r.id===b.dataset.id);if(!row)return A.toast('일정을 찾을 수 없습니다.');openItem(p,row);});
  A.on('process-item-add',b=>openItem(A.current(),null,b.dataset.group));
