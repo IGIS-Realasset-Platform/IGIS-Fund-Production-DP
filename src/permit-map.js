@@ -183,15 +183,15 @@
  const monthAt=index=>Math.floor(index/12)+'-'+String((index%12+12)%12+1).padStart(2,'0');
  function isoWeek(value){const day=permitDay(value);if(day===null)return null;const weekday=(new Date(day*permitDayMs).getUTCDay()+6)%7,first=day-weekday,thursday=first+3,year=new Date(thursday*permitDayMs).getUTCFullYear(),jan4=permitDay(String(year).padStart(4,'0')+'-01-04'),yearStart=jan4-(new Date(jan4*permitDayMs).getUTCDay()+6)%7;return {year,week:Math.floor((first-yearStart)/7)+1,start:permitDayText(first),end:permitDayText(first+6),startDay:first,endDay:first+6};}
  function timelineEvents(row){
-  const events=[],rounds=live(row.rounds),push=(value,kind,label,short,source,sourceId,index)=>{const day=permitDay(value),ym=month(value);if(!ym)return;events.push({kind,label,short,date:value,precision:day===null?'month':'day',day,source,sourceId:typeof sourceId==='string'&&sourceId.trim()?sourceId:null,sourceIndex:index});};
+  const events=[],rounds=live(row.rounds),push=(value,kind,label,short,source,sourceId,index,note='')=>{const day=permitDay(value),ym=month(value);if(!ym)return;events.push({kind,label,short,date:value,precision:day===null?'month':'day',day,source,sourceId:typeof sourceId==='string'&&sourceId.trim()?sourceId:null,sourceIndex:index,note});};
   push(row.plannedApplication,'planned','계획 신청','신청','plan',null,0);push(row.expected,'planned','목표 완료','목표','plan',null,1);
   for(const[key,label,short,kinds]of [['application','실제 신청','신청',['application','resubmission']],['supplement','보완 요청','보완',['supplement']],['approval','승인','승인',['approval']]])if(!rounds.some(r=>kinds.includes(r.kind)&&r.date===row[key]))push(row[key],'actual',label,short,'summary',null,key);
   const shortLabels={application:'신청',resubmission:'재접수',supplement:'보완',review:'심의',approval:'승인',withdrawal:'취하'};
   rounds.forEach((round,index)=>push(round.date,'actual',roundLabels[round.kind]||'진행 기록',shortLabels[round.kind]||'기록','round',round.id,index));
-  (A.legal.permitResults?.(row)||[]).forEach((result,index)=>push(result.date,'actual',result.resultCategory||'결과','결과','result',result.id,index));
+  (A.legal.permitResults?.(row)||[]).forEach((result,index)=>push(result.date,'actual',result.resultCategory||'결과','결과','result',result.id,index,result.title));
   return events;
  }
- function period(row,from,to,kind){const first=permitDay(row[from]),last=permitDay(row[to]);return first===null||last===null||first>last?null:{kind,from:row[from],to:row[to],fromDay:first,toDay:last};}
+ function period(row,from,to,kind){const first=permitDay(row[from]),last=permitDay(row[to]);return first===null||last===null||first>last?null:{kind,from:row[from],to:row[to],fromDay:first,toDay:last,fromLabel:kind==='planned'?'계획 신청일':'실제 신청일',toLabel:kind==='planned'?'승인 목표일':'승인일'};}
  function mapProjection(p){
   const records=live(p.permits),rows=records.map(row=>({id:row.id,name:row.name||'인허가',stage:row.stage||'미확인',record:row,events:timelineEvents(row),periods:[period(row,'plannedApplication','expected','planned'),period(row,'application','approval','actual')].filter(Boolean)})),dates=rows.flatMap(r=>r.events.map(e=>month(e.date))).filter(Boolean).sort(),base=month(p.permitMapStart)||dates[0]||A.today.slice(0,7),window=A.ui.permitMapWindows?.[p.id]||{},rawOffset=Number(window.offset),offset=Number.isFinite(rawOffset)?Math.trunc(rawOffset):0,start=month(window.startMonth)||monthAt(monthIndex(base)+offset),months=Array.from({length:12},(_,i)=>monthAt(monthIndex(start)+i)),startDay=permitDay(start+'-01'),endDay=permitDay(monthAt(monthIndex(start)+12)+'-01')-1,dayCount=endDay-startDay+1,zoom=window.zoom==='month'?'month':'week',dayWidth=zoom==='week'?48/7:4,monthUnits=months.map(key=>{const from=permitDay(key+'-01'),to=permitDay(monthAt(monthIndex(key)+1)+'-01')-1;return{key,from,to,days:to-from+1,label:timelineDate(key)};}),weeks=[];
   for(let first=isoWeek(permitDayText(startDay)).startDay;first<=endDay;first+=7){const w=isoWeek(permitDayText(first)),from=Math.max(first,startDay),to=Math.min(first+6,endDay);weeks.push({...w,from,to,days:to-from+1});}
@@ -204,19 +204,28 @@
   const laneStep=axis.compactTracks?24:48,trackGap=axis.compactTracks?18:24;
   const planY=12,actualY=planY+(plan.levels-1)*laneStep+trackGap;
   const height=actualY+(actual.levels-1)*laneStep+12;
+  const tooltipAttrs=(label,amounts,note='')=>{
+   if(!axis.compactTracks)return ' title="'+E(label)+'"';
+   const data={title:row.name,amounts,note};
+   const text=[data.title,...amounts.map(([name,value])=>name+' '+value),note].filter(Boolean).join('\n');
+   return ' data-tip="'+E(text)+'" data-process-tip="'+E(JSON.stringify(data))+'"';
+  };
   const lines=axis.compactTracks?'':(axis.zoom==='week'?axis.weeks:axis.months).map(unit=>'<i class="permit-timeline-line" style="left:'+horizontal(unit.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
   const spans=row.periods.filter(r=>r.toDay>=axis.startDay&&r.fromDay<=axis.endDay).map(r=>{
    const offset=Math.max(0,r.fromDay-axis.startDay),days=Math.min(axis.dayCount,r.toDay-axis.startDay+1)-offset,y=r.kind==='planned'?planY:actualY;
    const width=axis.positionCSS?'max(2px, '+horizontal(days)+')':Math.max(2,days*axis.dayWidth)+'px';
    const label=(row.periodLabels?.[r.kind]||(r.kind==='planned'?'계획 신청~목표 완료':'현재 신청~승인'))+' '+timelineDate(r.from)+' ~ '+timelineDate(r.to);
-   return '<button type="button" class="permit-timeline-period '+r.kind+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" style="left:'+horizontal(offset)+';top:'+(y-12)+'px;width:'+width+'" aria-label="'+E(row.name+' · '+label)+'" title="'+E(label)+'"><span aria-hidden="true"></span></button>';
+   const tip=tooltipAttrs(label,[['구분',r.kind==='planned'?'계획':'실제'],[r.fromLabel||'시작일',timelineDate(r.from)],[r.toLabel||'종료일',timelineDate(r.to)]]);
+   return '<button type="button" class="permit-timeline-period '+r.kind+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" style="left:'+horizontal(offset)+';top:'+(y-12)+'px;width:'+width+'" aria-label="'+E(row.name+' · '+label)+'"'+tip+'><span aria-hidden="true"></span></button>';
   }).join('');
   const points=[...plan.points.map(e=>({...e,y:planY+e.lane*laneStep})),...actual.points.map(e=>({...e,y:actualY+e.lane*laneStep}))].map(e=>{
    const numericLeft=Math.max(0,Math.min(axis.width-24,e.x-12));
    const position=horizontal(e.day-axis.startDay+.5);
    const left=axis.positionCSS?'clamp(0px, calc('+position+' - 12px), max(0px, calc('+horizontal(axis.dayCount)+' - 24px)))':numericLeft+'px';
    const marker=axis.positionCSS?'calc('+position+' - '+left+')':(e.x-numericLeft)+'px';
-   return '<button type="button" class="permit-timeline-event '+e.kind+(e.labelBefore?' label-before':'')+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" data-tab="'+(e.source==='round'?'rounds':e.source==='result'?'results':'overview')+'" data-permit-event-source="'+E(e.source)+'" data-permit-event-index="'+E(e.sourceIndex)+'"'+(e.sourceId?' data-permit-event-id="'+E(e.sourceId)+'"':'')+' data-permit-event-date="'+E(e.date)+'" style="left:'+left+';top:'+(e.y-12)+'px;--permit-point-position:'+marker+'" aria-label="'+E(row.name+' · '+e.label+' '+timelineDate(e.date))+'" title="'+E(e.label+' '+timelineDate(e.date))+'"><span class="permit-timeline-symbol" aria-hidden="true">◆</span><span class="permit-timeline-event-label" aria-hidden="true">'+E(e.short)+'</span></button>';
+   const label=e.label+' '+timelineDate(e.date);
+   const tip=tooltipAttrs(label,[[e.kind==='planned'?'계획':'실제',e.label],['날짜',timelineDate(e.date)]],e.note===e.label?'':e.note);
+   return '<button type="button" class="permit-timeline-event '+e.kind+(e.labelBefore?' label-before':'')+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" data-tab="'+(e.source==='round'?'rounds':e.source==='result'?'results':'overview')+'" data-permit-event-source="'+E(e.source)+'" data-permit-event-index="'+E(e.sourceIndex)+'"'+(e.sourceId?' data-permit-event-id="'+E(e.sourceId)+'"':'')+' data-permit-event-date="'+E(e.date)+'" style="left:'+left+';top:'+(e.y-12)+'px;--permit-point-position:'+marker+'" aria-label="'+E(row.name+' · '+label)+'"'+tip+'><span class="permit-timeline-symbol" aria-hidden="true">◆</span><span class="permit-timeline-event-label" aria-hidden="true">'+E(e.short)+'</span></button>';
   }).join('');
   const today=permitDay(timelineToday()),now=today!==null&&today>=axis.startDay&&today<=axis.endDay?'<i class="permit-timeline-today" style="left:'+horizontal(today-axis.startDay+.5)+'" aria-label="오늘"></i>':'';
   return '<div class="permit-timeline-track" style="height:'+height+'px;width:'+horizontal(axis.dayCount)+'">'+lines+now+spans+points+'</div>';

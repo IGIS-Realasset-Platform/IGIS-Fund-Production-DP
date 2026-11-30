@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 (async()=>{const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}),page=await browser.newPage({viewport:{width:1440,height:1000}}),writes=[],errors=[];try{
 await page.route('**/*',r=>{if(!['GET','HEAD'].includes(r.request().method())){writes.push(r.request().url());return r.abort()}return r.continue()});page.on('pageerror',e=>errors.push(e.message));
-await page.goto('http://127.0.0.1:4178/?screen=permits');await page.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);await page.evaluate(()=>App.go('permit'));
+await page.goto(process.env.PROCESS_MAP_TEST_URL||'http://127.0.0.1:4178/?screen=permits');await page.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);await page.evaluate(()=>App.go('permit'));
 assert.equal(await page.locator('.process-summary-table tbody tr').count(),3);
 assert.equal(await page.locator('.construction-overview-grid').count(),1);
 assert.equal(await page.locator('.construction-manual-progress h3').count(),0);
@@ -104,7 +104,7 @@ for(const unit of ['month','week']){
   assert.equal(await marked.locator('.process-item-status.delayed').innerText(),'지연');
   const endpoint=endOnly?marked.locator(`[data-permit-event-date="${end}"].planned`):marked.locator('.permit-timeline-period.planned');
   assert.equal(await endpoint.count(),1);
-  assert.ok((await endpoint.getAttribute('title')).includes(end.replaceAll('-','.')),name+' displays the expected deadline');
+  assert.ok((await endpoint.getAttribute('aria-label')).includes(end.replaceAll('-','.')),name+' displays the expected deadline');
   const geometry=await endpoint.evaluate((marker,endOnly)=>{
    const scroll=marker.closest('.process-timeline-scroll');
    const row=marker.closest('tr'),markerBox=marker.getBoundingClientRect(),windowBox=scroll.getBoundingClientRect();

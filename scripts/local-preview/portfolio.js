@@ -211,12 +211,25 @@ function decorateChart(A, chart) {
   }
 }
 
-function decorateActiveTooltip(target) {
+function processTooltipAnchor(owner, pointerX) {
+  const mark = owner.firstElementChild.getBoundingClientRect();
+  if (!owner.classList.contains('permit-timeline-period')) return mark;
+  const scroll = owner.closest('.process-timeline-scroll');
+  const viewport = scroll.getBoundingClientRect();
+  const labelWidth = scroll.querySelector('.permit-timeline-corner').offsetWidth;
+  const left = Math.max(mark.left, viewport.left + labelWidth);
+  const right = Math.max(left, Math.min(mark.right, viewport.left + scroll.clientWidth));
+  const x = pointerX == null ? (left + right) / 2 : Math.max(left, Math.min(pointerX, right));
+  return {left:x, width:0, top:mark.top, bottom:mark.bottom};
+}
+
+function decorateActiveTooltip(target, pointerX) {
   const owner = target?.closest?.('[aria-describedby~="dp-chart-tooltip"]');
   if (!owner) return;
   const tip = document.getElementById('dp-chart-tooltip');
   if (!tip || tip.hidden) return;
-  const data = chartTips.get(owner);
+  const processTip = owner.dataset.processTip;
+  const data = chartTips.get(owner) || (processTip ? JSON.parse(processTip) : null);
   if (data && !tip.querySelector('.studio-tooltip-title')) {
     tip.replaceChildren(node('div', 'studio-tooltip-title', formatDisplayDates(data.title)));
     if (data.amounts.length) {
@@ -239,7 +252,7 @@ function decorateActiveTooltip(target) {
   }
   const pointerRect = data?.pointerTarget?.getBoundingClientRect();
   const pointsToBar = pointerRect?.bottom > 0 && pointerRect.top < window.innerHeight;
-  const rect = pointsToBar ? pointerRect : (data?.anchor || owner).getBoundingClientRect();
+  const rect = processTip ? processTooltipAnchor(owner,pointerX) : pointsToBar ? pointerRect : (data?.anchor || owner).getBoundingClientRect();
   positionLocalTooltip(tip, rect, {alignStart: Boolean(data?.anchor)});
 }
 
@@ -269,7 +282,7 @@ function alignChartGrid(table, chart) {
 }
 
 // The shared tooltip sets its text and handles pointer/keyboard dismissal first.
-document.addEventListener('pointerover', event => decorateActiveTooltip(event.target));
+document.addEventListener('pointerover', event => decorateActiveTooltip(event.target,event.clientX));
 document.addEventListener('focusin', event => decorateActiveTooltip(event.target));
 document.addEventListener('scroll', () => decorateActiveTooltip(document.activeElement), true);
 

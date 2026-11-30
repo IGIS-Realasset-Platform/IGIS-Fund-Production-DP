@@ -7,6 +7,23 @@ const week=p.locator('[data-action="process-map-zoom"][data-unit="week"]');
 const today=p.locator('[data-action="process-map-jump"][data-position="today"]');
 const expand=p.locator('[data-action="process-map-all"]');
 const permitGroup=panel.locator('[data-process-group="permits"]');
+const tooltip=p.getByRole('tooltip');
+async function checkMapTip(mark,title,fields,notes='',keyboard=false){
+ if(keyboard)await mark.focus();else await mark.hover();
+ await tooltip.waitFor();
+ assert.equal(await tooltip.locator('.studio-tooltip-title').textContent(),title);
+ assert.deepEqual(await tooltip.locator('dt').allTextContents(),fields.map(([label])=>label));
+ assert.deepEqual(await tooltip.locator('dd').allTextContents(),fields.map(([,value])=>value));
+ if(notes)assert.equal(await tooltip.locator('.studio-chart-tip-note').textContent(),notes);
+ const style=await tooltip.evaluate(el=>{
+  const css=getComputedStyle(el);
+  return [css.backgroundColor,css.borderTopWidth,css.borderTopColor,getComputedStyle(el.querySelector('dd')).textAlign,Boolean(el.dataset.pointer)];
+ });
+ assert.deepEqual(style,['rgb(255, 255, 255)','4px','rgb(37, 57, 133)','right',true]);
+ assert.equal(await mark.getAttribute('title'),null);
+ await p.keyboard.press('Escape');
+ await tooltip.waitFor({state:'hidden'});
+}
 assert.equal(await permitGroup.locator('.permit-timeline-period.planned').count(),1);
 assert.equal(await permitGroup.locator('.permit-timeline-period.actual').count(),0,'인허가 요약에서 개별 기록을 실제 기간 막대로 합치지 않습니다.');
 async function checkTrackStyles(){
@@ -20,7 +37,7 @@ async function checkTrackStyles(){
   const actual=row.querySelector('.permit-timeline-period.actual > span');
   const cell=row.querySelector('.permit-timeline-canvas'),cellBox=bounds(cell),cellStyle=getComputedStyle(cell);
   const cellCenter=(cellBox.top+parseFloat(cellStyle.borderTopWidth)+cellBox.bottom-parseFloat(cellStyle.borderBottomWidth))/2;
-  const opinion=permits.flatMap(item=>[...item.querySelectorAll('[data-permit-event-source="result"]')]).find(item=>item.title.includes('협의 의견'));
+  const opinion=permits.flatMap(item=>[...item.querySelectorAll('[data-permit-event-source="result"]')]).find(item=>item.getAttribute('aria-label').includes('협의 의견'));
   const header=map.querySelector('.panel-header'),legend=header.querySelector('.permit-timeline-legend');
   const planIcon=legend.querySelector('.planned i'),iconBox=bounds(planIcon);
   return {
@@ -190,9 +207,29 @@ await checkTodayStyle();
 await expand.click();assert.equal(await expand.innerText(),'줄여보기');
 assert.equal(await p.locator('[data-process-item]').count(),19);
 await checkTrackStyles();
-const permitOpinion=panel.locator('[data-process-item-group="permits"] [data-permit-event-source="result"][title^="협의 의견"]').first();
+const schedule=await p.evaluate(()=>App.current().permits.find(row=>row.name==='지구단위계획 결정'));
+const dates=keys=>keys.map(key=>schedule[key].replaceAll('-','.'));
+const permitRow=panel.locator(`[data-process-item="${schedule.id}"]`);
+const [plannedStart,plannedEnd,actualStart,actualEnd]=dates(['plannedApplication','expected','application','approval']);
+await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),'지구단위계획 결정',[
+ ['구분','계획'],['계획 신청일',plannedStart],['승인 목표일',plannedEnd]
+]);
+await checkMapTip(permitRow.locator('.permit-timeline-period.actual'),'지구단위계획 결정',[
+ ['구분','실제'],['실제 신청일',actualStart],['승인일',actualEnd]
+]);
+await checkMapTip(permitGroup.locator('.permit-timeline-period.planned'),'인허가',[
+ ['구분','계획'],['시작일','2025.08.01'],['종료일','2030.03.31']
+]);
+const permitOpinion=panel.locator('[data-process-item-group="permits"] [data-permit-event-source="result"][aria-label*="협의 의견"]').first();
+const opinion=await permitOpinion.evaluate(marker=>{
+ const row=App.current().permits.find(permit=>permit.id===marker.dataset.id);
+ const result=App.legal.permitResults(row).find(item=>item.id===marker.dataset.permitEventId);
+ return {name:row.name,category:result.resultCategory,date:result.date.replaceAll('-','.'),title:result.title};
+});
+await checkMapTip(permitOpinion,opinion.name,[['실제',opinion.category],['날짜',opinion.date]],opinion.title,true);
 await permitOpinion.click();
 await p.waitForFunction(()=>App.ui.tabs.permit==='permits'&&App.ui.permitLayout==='actions');
+await tooltip.waitFor({state:'hidden'});
 await p.evaluate(()=>App.go('permit','construction',App.current().id));
 assert.equal(await permitGroup.locator('.process-chevron').getAttribute('aria-expanded'),'true');
 assert.ok(await p.locator('.process-timeline-scroll').evaluate(scroll=>scroll.scrollWidth<=scroll.clientWidth+1));
@@ -201,6 +238,9 @@ await week.click();assert.equal(await week.getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('[data-process-item]').count(),19);
 await checkTrackStyles();
 await checkVerticalLines('.permit-timeline-line,[data-process-month-line]');
+await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),'지구단위계획 결정',[
+ ['구분','계획'],['계획 신청일',plannedStart],['승인 목표일',plannedEnd]
+]);
 await expand.click();assert.equal(await expand.innerText(),'펼쳐보기');
 await p.setViewportSize({width:1900,height:1000});
 await p.waitForFunction(()=>document.querySelector('[data-process-map]').offsetWidth===1490);
