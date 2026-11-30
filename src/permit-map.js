@@ -201,7 +201,9 @@
  function timelineTrack(row,axis,action="permit-record-detail"){
   const horizontal=axis.positionCSS||(days=>days*axis.dayWidth+'px');
   const plan=pointLayout(row.events.filter(e=>e.kind==='planned'),axis),actual=pointLayout(row.events.filter(e=>e.kind==='actual'),axis);
-  const planY=12,actualY=(plan.levels-1)*48+36,height=(plan.levels+actual.levels-1)*48;
+  const laneStep=axis.compactTracks?24:48,trackGap=axis.compactTracks?18:24;
+  const planY=12,actualY=planY+(plan.levels-1)*laneStep+trackGap;
+  const height=actualY+(actual.levels-1)*laneStep+12;
   const lines=(axis.zoom==='week'?axis.weeks:axis.months).map(unit=>'<i class="permit-timeline-line" style="left:'+horizontal(unit.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
   const spans=row.periods.filter(r=>r.toDay>=axis.startDay&&r.fromDay<=axis.endDay).map(r=>{
    const offset=Math.max(0,r.fromDay-axis.startDay),days=Math.min(axis.dayCount,r.toDay-axis.startDay+1)-offset,y=r.kind==='planned'?planY:actualY;
@@ -209,7 +211,7 @@
    const label=(row.periodLabels?.[r.kind]||(r.kind==='planned'?'계획 신청~목표 완료':'현재 신청~승인'))+' '+timelineDate(r.from)+' ~ '+timelineDate(r.to);
    return '<button type="button" class="permit-timeline-period '+r.kind+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" style="left:'+horizontal(offset)+';top:'+(y-12)+'px;width:'+width+'" aria-label="'+E(row.name+' · '+label)+'" title="'+E(label)+'"><span aria-hidden="true"></span></button>';
   }).join('');
-  const points=[...plan.points.map(e=>({...e,y:planY+e.lane*48})),...actual.points.map(e=>({...e,y:actualY+e.lane*48}))].map(e=>{
+  const points=[...plan.points.map(e=>({...e,y:planY+e.lane*laneStep})),...actual.points.map(e=>({...e,y:actualY+e.lane*laneStep}))].map(e=>{
    const numericLeft=Math.max(0,Math.min(axis.width-24,e.x-12));
    const position=horizontal(e.day-axis.startDay+.5);
    const left=axis.positionCSS?'clamp(0px, calc('+position+' - 12px), max(0px, calc('+horizontal(axis.dayCount)+' - 24px)))':numericLeft+'px';

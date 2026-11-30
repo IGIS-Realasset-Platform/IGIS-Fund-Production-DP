@@ -84,7 +84,8 @@
  const positionCSS=days=>`calc(${days} * var(--process-day-width))`;
  function groupRow(group){
   const points=group.rows.flatMap(r=>r.events),periods=[];
-  for(const kind of ['planned','actual']){const dates=points.filter(e=>e.kind===kind&&Number.isFinite(e.day)).map(e=>e.day);if(dates.length>1){const fromDay=Math.min(...dates),toDay=Math.max(...dates);periods.push({kind,fromDay,toDay,from:iso(fromDay),to:iso(toDay)});}}
+  const kinds=group.key==='permits'?['planned']:['planned','actual'];
+  for(const kind of kinds){const dates=points.filter(e=>e.kind===kind&&Number.isFinite(e.day)).map(e=>e.day);if(dates.length>1){const fromDay=Math.min(...dates),toDay=Math.max(...dates);periods.push({kind,fromDay,toDay,from:iso(fromDay),to:iso(toDay)});}}
   return {id:group.key,name:group.name,events:[],periods,periodLabels:{planned:'계획 일정',actual:'실제 일정'},action:'process-group-toggle'};
  }
  function state(p){return A.ui.processMapGroups?.[p.id]||[];}
@@ -98,7 +99,7 @@
  function statusTone(value){return /완료|승인/.test(value)?'complete':/보류|중단|보완/.test(value)?'hold':/진행|신청/.test(value)&&!/미신청/.test(value)?'progress':'pending';}
  function render(p){
   const list=groups(p),zoom=mapZoom(p),monthly=zoom==='month';
-  const axis={...axisFor(list.flatMap(group=>group.rows),zoom),positionCSS},opened=state(p),all=list.every(g=>opened.includes(g.key));
+  const axis={...axisFor(list.flatMap(group=>group.rows),zoom),positionCSS,compactTracks:true},opened=state(p),all=list.every(g=>opened.includes(g.key));
   const delayedIds=new Map(summary(p,undefined,list).groups.map(group=>[group.key,new Set(group.delayed.map(row=>row.id))]));
   const selection=A.ui.processSummaryHighlight?.[p.id];
   const selectedIds=selection?.kind==='delayed'?delayedIds.get(selection.group):new Set(selection?.ids);

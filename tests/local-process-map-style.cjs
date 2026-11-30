@@ -1,11 +1,37 @@
 const assert=require('node:assert/strict');
 const{chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}),p=await b.newPage({viewport:{width:1900,height:1000}}),writes=[];p.setDefaultTimeout(6000);await p.route('**/*',r=>{if(!['GET','HEAD'].includes(r.request().method())){writes.push(r.request().url());return r.abort()}return r.continue()});try{await p.goto('http://127.0.0.1:4178/?screen=permits');await p.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);await p.evaluate(()=>App.go('permit','construction',App.current().id));
+(async()=>{const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}),p=await b.newPage({viewport:{width:1900,height:1000}}),writes=[];p.setDefaultTimeout(6000);await p.route('**/*',r=>{if(!['GET','HEAD'].includes(r.request().method())){writes.push(r.request().url());return r.abort()}return r.continue()});try{await p.goto(process.env.PROCESS_MAP_TEST_URL||'http://127.0.0.1:4178/?screen=permits');await p.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);await p.evaluate(()=>App.go('permit','construction',App.current().id));
 const panel=p.locator('[data-process-map]');
 const month=p.locator('[data-action="process-map-zoom"][data-unit="month"]');
 const week=p.locator('[data-action="process-map-zoom"][data-unit="week"]');
 const today=p.locator('[data-action="process-map-jump"][data-position="today"]');
 const expand=p.locator('[data-action="process-map-all"]');
+const permitGroup=panel.locator('[data-process-group="permits"]');
+assert.equal(await permitGroup.locator('.permit-timeline-period.planned').count(),1);
+assert.equal(await permitGroup.locator('.permit-timeline-period.actual').count(),0,'인허가 요약에서 개별 기록을 실제 기간 막대로 합치지 않습니다.');
+async function checkTrackStyles(){
+ const tracks=await panel.evaluate(map=>{
+  const bounds=el=>el.getBoundingClientRect();
+  const fill=el=>getComputedStyle(el).backgroundColor;
+  const permits=[...map.querySelectorAll('[data-process-item-group="permits"]')];
+  const row=permits.find(item=>item.querySelector('.permit-timeline-period.planned')&&item.querySelector('.permit-timeline-period.actual'));
+  const track=bounds(row.querySelector('.permit-timeline-track'));
+  const plan=row.querySelector('.permit-timeline-period.planned > span');
+  const actual=row.querySelector('.permit-timeline-period.actual > span');
+  const opinion=permits.flatMap(item=>[...item.querySelectorAll('[data-permit-event-source="result"]')]).find(item=>item.title.includes('협의 의견'));
+  return {
+   gaps:[bounds(plan).top-track.top,bounds(actual).top-bounds(plan).bottom,track.bottom-bounds(actual).bottom],
+   fills:[fill(plan),fill(actual)],legend:[fill(map.querySelector('.permit-timeline-legend .planned i')),fill(map.querySelector('.permit-timeline-legend .actual i'))],
+   opinionColor:getComputedStyle(opinion.querySelector('.permit-timeline-symbol')).color,
+   leftHeading:getComputedStyle(map.querySelector('.permit-timeline-corner')).fontSize
+  };
+ });
+ assert.deepEqual(tracks.gaps,[6,6,6]);
+ assert.deepEqual(tracks.fills,['rgb(169, 117, 46)','rgb(41, 57, 130)']);
+ assert.deepEqual(tracks.legend,tracks.fills);
+ assert.equal(tracks.opinionColor,tracks.fills[1]);
+ assert.equal(tracks.leftHeading,'13px');
+}
 async function checkTodayStyle(){
  const result=await panel.evaluate(map=>{
   const tag=map.querySelector('.process-today-head > span');
@@ -142,16 +168,23 @@ await p.waitForFunction(()=>getComputedStyle(document.querySelector('.process-to
 await checkTodayStyle();
 await expand.click();assert.equal(await expand.innerText(),'줄여보기');
 assert.equal(await p.locator('[data-process-item]').count(),19);
+await checkTrackStyles();
+const permitOpinion=panel.locator('[data-process-item-group="permits"] [data-permit-event-source="result"][title^="협의 의견"]').first();
+await permitOpinion.click();
+await p.waitForFunction(()=>App.ui.tabs.permit==='permits'&&App.ui.permitLayout==='actions');
+await p.evaluate(()=>App.go('permit','construction',App.current().id));
+assert.equal(await permitGroup.locator('.process-chevron').getAttribute('aria-expanded'),'true');
 assert.ok(await p.locator('.process-timeline-scroll').evaluate(scroll=>scroll.scrollWidth<=scroll.clientWidth+1));
 await checkMonthLines();
 await week.click();assert.equal(await week.getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('[data-process-item]').count(),19);
+await checkTrackStyles();
 await expand.click();assert.equal(await expand.innerText(),'펼쳐보기');
 await p.setViewportSize({width:1900,height:1000});
 await p.waitForFunction(()=>document.querySelector('[data-process-map]').offsetWidth===1490);
 const toggle=p.locator('[data-process-group="design"] .process-chevron');await toggle.focus();await p.keyboard.press('Enter');assert.equal(await toggle.getAttribute('aria-expanded'),'true');
 const style=await p.evaluate(()=>{const get=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return{font:c.fontSize,weight:c.fontWeight,line:c.lineHeight,left:r.left,top:r.top,width:r.width,height:r.height}};const g=document.querySelector('[data-process-group="design"]'),i=document.querySelector('[data-process-item]');return{arrow:get(g.querySelector('.process-chevron')),group:get(g.querySelector('.process-group-title')),groupSub:get(g.querySelector('.process-label-secondary')),item:get(i.querySelector('.process-item-title')),sub:get(i.querySelector('.process-label-secondary')),status:get(i.querySelector('.process-item-status')),period:get(i.querySelector('.process-item-period')),groupIndent:getComputedStyle(g.querySelector('.process-label-content')).paddingLeft,itemIndent:getComputedStyle(i.querySelector('.process-label-content')).paddingLeft};});
-assert.equal(style.arrow.font,'10px');assert.equal(style.arrow.width,20);assert.equal(style.arrow.height,20);assert.equal(style.group.font,'13px');assert.equal(style.group.weight,'700');assert.equal(style.item.font,'13px');assert.equal(style.item.weight,'500');assert.equal(style.sub.font,'10px');assert.equal(style.sub.line,'15px');assert.equal(style.period.width,108);assert.equal(style.period.font,'10px');assert.equal(style.status.font,'8px');assert.equal(style.groupIndent,'18px');assert.equal(style.itemIndent,'36px');assert(Math.abs(style.group.left-(style.groupSub.left+28))<1);assert(Math.abs(style.item.left-(style.sub.left+28))<1);assert(Math.abs(style.item.top-style.status.top)<5);
+assert.equal(style.arrow.font,'10px');assert.equal(style.arrow.width,20);assert.equal(style.arrow.height,20);assert.equal(style.group.font,'14px');assert.equal(style.group.weight,'700');assert.equal(style.item.font,'14px');assert.equal(style.item.weight,'500');assert.equal(style.sub.font,'11px');assert.equal(style.sub.line,'16.5px');assert.equal(style.period.width,108);assert.equal(style.period.font,'11px');assert.equal(style.status.font,'9px');assert.equal(style.groupIndent,'18px');assert.equal(style.itemIndent,'36px');assert(Math.abs(style.group.left-(style.groupSub.left+28))<1);assert(Math.abs(style.item.left-(style.sub.left+28))<1);assert(Math.abs(style.item.top-style.status.top)<5);
 await p.locator('[data-process-item] .process-item-title').first().click();await p.locator('#app-dialog[open] input[name="name"]').waitFor();await p.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'true');await p.locator('[data-action="process-map-all"]').click();assert.equal(await p.locator('[data-process-item]').count(),19);const geometry=await p.evaluate(()=>{const panel=document.querySelector('[data-process-map]'),scroll=panel.querySelector('.process-timeline-scroll'),row=panel.querySelector('[data-process-item]'),c=e=>getComputedStyle(e);return{radius:c(panel).borderRadius,pad:c(panel.querySelector('.panel-body')).padding,scrollRadius:c(scroll).borderRadius,maxHeight:c(scroll).maxHeight,header:[...panel.querySelectorAll('thead tr')].map(e=>e.offsetHeight),label:row.firstElementChild.offsetWidth,bar:c(panel.querySelector('.permit-timeline-period>span')).height,point:c(panel.querySelector('.permit-timeline-symbol')).fontSize,headPad:c(panel.querySelector('.panel-header')).padding,tool:c(panel.querySelector('.process-map-controls > button')).height,bg:[...row.children].map(e=>c(e).backgroundColor)};});
 assert.equal(geometry.radius,'32px');assert.equal(geometry.pad,'0px');assert.equal(geometry.scrollRadius,'0px');assert.equal(geometry.maxHeight,'750px');assert.deepEqual(geometry.header,[30,28]);assert.equal(geometry.label,450);assert.equal(geometry.bar,'12px');assert.equal(geometry.point,'20px');assert.equal(geometry.headPad,'10px 18px');assert.equal(geometry.tool,'34px');assert.equal(geometry.bg[0],geometry.bg[1]);
 const calendar=await p.evaluate(()=>{const panel=document.querySelector('[data-process-map]'),owner=document.getElementById('content').parentElement,r=panel.getBoundingClientRect(),o=owner.getBoundingClientRect(),months=[...panel.querySelectorAll('[data-process-month]')],lines=[...panel.querySelector('.permit-timeline-track').querySelectorAll('[data-process-month-line]')];return{left:r.left-o.left,right:o.right-r.right,head:panel.querySelector('.panel-header').offsetHeight,other:document.querySelector('#content .panel>.panel-header').offsetHeight,labels:months.map(e=>e.textContent),lineCount:lines.length,monthCount:months.length,headerGap:panel.querySelector('.permit-timeline-week').getBoundingClientRect().top-months[0].getBoundingClientRect().bottom,offsets:lines.map((e,i)=>Math.abs(e.getBoundingClientRect().left-months[i+1].getBoundingClientRect().left))};});assert.equal(calendar.left,100);assert.equal(calendar.right,100);assert.equal(calendar.head,calendar.other);assert.equal(calendar.headerGap,0);
