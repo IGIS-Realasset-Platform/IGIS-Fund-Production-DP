@@ -204,7 +204,7 @@
   const laneStep=axis.compactTracks?24:48,trackGap=axis.compactTracks?18:24;
   const planY=12,actualY=planY+(plan.levels-1)*laneStep+trackGap;
   const height=actualY+(actual.levels-1)*laneStep+12;
-  const lines=(axis.zoom==='week'?axis.weeks:axis.months).map(unit=>'<i class="permit-timeline-line" style="left:'+horizontal(unit.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
+  const lines=axis.compactTracks?'':(axis.zoom==='week'?axis.weeks:axis.months).map(unit=>'<i class="permit-timeline-line" style="left:'+horizontal(unit.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
   const spans=row.periods.filter(r=>r.toDay>=axis.startDay&&r.fromDay<=axis.endDay).map(r=>{
    const offset=Math.max(0,r.fromDay-axis.startDay),days=Math.min(axis.dayCount,r.toDay-axis.startDay+1)-offset,y=r.kind==='planned'?planY:actualY;
    const width=axis.positionCSS?'max(2px, '+horizontal(days)+')':Math.max(2,days*axis.dayWidth)+'px';

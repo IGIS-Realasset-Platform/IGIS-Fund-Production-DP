@@ -245,7 +245,6 @@
 .dp-app #content .process-map-panel[data-process-zoom="month"] .process-map-table :is(tbody th,tbody td,.permit-timeline-corner){border-bottom:1px solid var(--process-grid-line)}
 .process-map-panel[data-process-zoom="month"] .process-month-rule{border-left-color:var(--process-grid-line)}
 .process-map-panel[data-process-zoom="month"] .process-month-rule[data-process-month-line$="-01"]{border-left-color:var(--process-year-line)}
-.process-map-panel[data-process-zoom="month"] .permit-timeline-line{display:none}
 .dp-app #content .process-map-panel.process-map-compact>.panel-header{height:auto;flex-wrap:wrap}
 .process-map-panel.process-map-compact .process-map-controls{flex-wrap:wrap;justify-content:flex-end}
 .dp-app #content .process-map-panel.process-map-compact .process-item-period{display:none}
