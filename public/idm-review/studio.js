@@ -3,7 +3,7 @@
 import {decoratePortfolio,formatDisplayDates,formatDisplayLabels,positionLocalTooltip,registerChartTooltip} from './portfolio.js';
 import {decorateIssues,installIssueForms} from './issues.js';
 import {decorateCostDetail} from './cost-detail.js';
-import {decoratePermits,decorateLand} from './permits.js';
+import {decoratePermits,decoratePermitList,decorateLand} from './permits.js';
 import {installReviewSpec} from './review-spec.js';
 import('./finance-milestones.js').then(({installMilestoneCapture})=>installMilestoneCapture(App)).catch(error=>console.error('단계 입력 연결:',error));
 
@@ -321,7 +321,7 @@ function decorateAccountPreview(){
  profile.hidden=false;
 }
 
-const projectMenus={overview:'프로젝트 개요',cost:'원가 관리',finance:'파이낸싱',permit:'인허가·사업관리',document:'계약·문서',report:'국토부 보고서'};
+const projectMenus={overview:'프로젝트 개요',cost:'원가 관리',finance:'파이낸싱',permit:'공정관리',document:'계약·문서',report:'국토부 보고서'};
 const projectViews=Object.keys(projectMenus);
 
 function organizeNavigation(nav,topbarSelect){
@@ -520,12 +520,20 @@ function decorateOverview(_app, content, project){
   }
  }
  const timeline=content.querySelector('.dp-timeline');
+ const steps=[...(timeline?.querySelectorAll('.dp-timeline-step')||[])];
+ const milestones=_app.milestones.list(project);
+ steps.forEach((step,index)=>{
+  const milestone=milestones[index];
+  registerChartTooltip(step,{
+   title:milestone.name,
+   amounts:[['최초 계획',milestone.planned||'—'],['예정',milestone.expected||'—'],['실제',milestone.actual||'—']],
+   note:milestone.detail
+  });
+ });
  let displayedDate='';
  refreshScheduleToday=()=>{
   _app.recoveryViews?.refreshReportCountdown?.(content);
   if(!timeline?.isConnected||displayedDate===scheduleKoreaToday())return;
- const steps=[...content.querySelectorAll('.dp-timeline-step')];
- const milestones=_app.milestones.list(project);
  const reference=scheduleKoreaToday();
  const position=scheduleDatePosition(milestones,reference);
  for(const step of steps){step.classList.remove('current');step.removeAttribute('aria-current');}
@@ -545,25 +553,7 @@ function decorateOverview(_app, content, project){
   displayedDate=reference;
  };
  refreshScheduleToday();
- const body=content.querySelector('.dp-overview-row > .panel:last-child > .panel-body');
- const buttons=[...(body?.querySelectorAll(':scope > .dp-permit-mini-row')||[])];
- if(!buttons.length)return;
- const list=document.createElement('nav');
- list.className='studio-overview-permits';
- list.setAttribute('aria-label','인허가 목록');
- body.append(list);
- list.append(...buttons);
- const permits=(project.permits||[]).filter(permit=>!permit.deletedAt);
- for(const permit of permits.slice(buttons.length)){
-  const button=buttons[0].cloneNode(true);
-  const date=permit.approval||permit.expected||'—';
-  button.children[0].textContent=permit.name||permit.category||'';
-  button.children[1].textContent=permit.stage||'';
-  button.children[2].textContent=date;
-  button.dataset.tip=[permit.agency||'',permit.detail||permit.name||'',(permit.approval?'실제 승인일: ':'계획 완료일: ')+date].join('\n');
-  list.append(button);
- }
- if(permits.length>5)list.tabIndex=0;
+ decoratePermitList(_app, content.querySelector('[data-overview-permits]'), project);
 }
 
 function decorateCostOverview(_app, content){
@@ -875,6 +865,17 @@ function decorateMarketPlot(chart){
 }
 
 function decorateCardActions(content){
+ // Keep the original action and disclosure; align every shared progress panel.
+ for(const section of content.querySelectorAll('[data-business-progress]')){
+  const panel=section.closest('details.panel');
+  const summary=panel?.querySelector(':scope > summary');
+  const add=panel?.querySelector('[data-action="report-progress-add"]');
+  if(summary&&add){
+   summary.classList.add('studio-progress-heading');
+   summary.append(add);
+  }
+ }
+
  const libraryTitle=content.querySelector('.document-list > .library-title');
  if(libraryTitle){
   const tools=libraryTitle.nextElementSibling?.querySelector(':scope > .table-toolbar-right');
