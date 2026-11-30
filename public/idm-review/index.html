@@ -1058,7 +1058,8 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .dp-app #content .panel.process-map-panel .process-map-controls .process-map-zoom .btn[aria-pressed="false"]:hover{background:#dfe6f3;color:#293982}
 .dp-app #content .process-map-panel>.panel-body{padding:16px 20px 20px}
 .dp-app #content .process-map-panel .permit-timeline-legend{margin:0 0 12px}
-.dp-app #content .process-map-table tbody :is(th,td){height:48px;min-height:48px}
+.dp-app #content .process-map-table tbody :is(th,td){height:43px;min-height:43px}
+.process-map-table .permit-timeline-track{min-height:42px}
 .dp-app #content .process-map-table tbody .permit-timeline-name{white-space:normal}
 .dp-app #content .process-map-table .process-group-row :is(.permit-timeline-name,.permit-timeline-canvas){background:#e9edf4}
 .dp-app #content .process-map-table .process-group-row:hover :is(.permit-timeline-name,.permit-timeline-canvas){background:#e1e7f1}
@@ -1067,32 +1068,52 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .dp-app #content .process-map-table .process-label-content{min-width:0;flex:1}
 .dp-app #content .process-map-table .process-depth-group{padding-left:18px}
 .dp-app #content .process-map-table .process-depth-item{padding-left:36px}
-.dp-app #content .process-map-table .process-label-main{display:flex;align-items:center;gap:8px;min-width:0;height:20px}
-.dp-app #content .process-map-table .process-group-title{font-size:13px;font-weight:700;line-height:19.5px;color:#303747;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dp-app #content .process-map-table .process-label-main .process-chevron{display:flex;align-items:center;justify-content:center;width:20px;height:20px;min-width:20px;min-height:20px;flex-shrink:0;padding:0;border:0;border-radius:4px;background:transparent;color:#788395;font-size:10px;font-weight:400;line-height:15px;cursor:pointer}
-.dp-app #content .process-map-table .process-label-main .process-chevron:hover{background:#dce3ef;color:#293982}
-.dp-app #content .process-map-table .process-label-secondary{display:flex;align-items:center;gap:8px;padding-left:28px;margin-top:0;font-size:10px;line-height:15px;font-weight:400;color:#727b8a}
-.dp-app #content .process-map-table .process-item-period{width:108px;min-width:108px;flex-shrink:0;text-align:right;font-size:10px;line-height:15px;font-weight:700;color:#435c9a}
-.dp-app #content .process-map-table .process-item-dot{width:20px;min-width:20px;flex-shrink:0;text-align:center;font-family:monospace;font-size:8px;font-weight:400;color:#858b94}
-.dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .permit-timeline-name .process-item-title{display:block;flex:0 1 auto;min-width:0;max-width:100%;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;text-decoration:none;font-size:13px;font-weight:500;line-height:19.5px;color:#3e4653}
-.dp-app #content .process-map-table .process-item-status{flex-shrink:0;padding:2px 6px;border:1px solid #ccd1d9;border-radius:999px;background:#f0f2f5;font-size:8px;font-weight:700;line-height:12px;color:#68717e}
-.dp-app #content .process-map-table .process-group-row .permit-timeline-period{position:absolute}
+.dp-app #content .process-map-table .process-label-main{display:flex;align-items:center;gap:8px;min-width:0;height:21px}
+.dp-app #content .process-map-table .process-group-title{font-size:14px;font-weight:700;line-height:21px;color:#303747;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.process-map-table .process-group-toggle{display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:100%;padding:0;border:0;border-radius:5px;background:transparent;text-align:left;cursor:pointer}
+.process-map-table .process-chevron{display:grid;place-items:center;width:20px;height:20px;flex:none;border:1px solid #bdcbe0;border-radius:5px;background:#fff;color:#3f5070;font-size:10px;font-weight:400;line-height:15px}
+.process-map-table .process-group-toggle:is(:hover,:focus-visible) .process-chevron{background:#dce3ef;color:#293982}
+.process-map-table .process-group-toggle:focus-visible{outline:2px solid #293982;outline-offset:2px}
+.dp-app #content .process-map-table .process-label-secondary{display:flex;align-items:center;gap:8px;padding-inline-start:24px;margin-top:0;font-size:11px;line-height:16.5px;font-weight:400;color:#727b8a}
+.dp-app #content .process-map-table .process-depth-group .process-label-secondary{padding-inline-start:22px}
+.dp-app #content .process-map-table .process-item-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-app #content .process-map-table .process-item-period{width:108px;min-width:108px;flex-shrink:0;text-align:right;font-size:11px;line-height:16.5px;font-weight:700;color:#435c9a}
+.dp-app #content .process-map-table .process-item-dot{width:20px;min-width:20px;flex-shrink:0;margin-inline-end:-4px;text-align:center;font-family:monospace;font-size:11px;font-weight:400;color:#858b94}
+.dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .permit-timeline-name .process-item-title{display:block;flex:0 1 auto;min-width:0;max-width:100%;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;text-decoration:none;font-size:14px;font-weight:500;line-height:21px;color:#3e4653}
+.dp-app #content .process-map-table .process-item-status{flex-shrink:0;padding:2px 6px;border:1px solid #ccd1d9;border-radius:999px;background:#f0f2f5;font-size:10px;font-weight:700;line-height:15px;color:#68717e}
+.process-map-table .process-group-row .permit-timeline-period{cursor:default}
 .process-schedule-table th,.process-schedule-table td{vertical-align:middle}
 .process-schedule-table td:nth-child(3),.process-schedule-table td:nth-child(4){font-size:12px;white-space:nowrap}
 .process-row-actions{display:flex;justify-content:flex-end;gap:8px}
+.process-item-fields{display:grid;grid-column:1/-1;gap:14px;min-width:0}
+.process-item-identity{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.process-item-dates{table-layout:fixed}
+.process-item-dates :is(th,td){vertical-align:middle}
+.process-item-dates :is(th,td):first-child{width:72px;font-weight:600}
+.process-item-dates th:not(:first-child){text-align:center}
+.process-item-dates .field>span:first-child{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.process-item-fields .field :is(input,select,textarea){min-width:0}
+.process-item-read-field{display:grid;gap:6px;margin:0;min-width:0}
+.process-item-read-field dt{font-size:13px;color:var(--muted)}
+.process-item-read-field dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:480px){
+ .dp-dialog .process-item-dates :is(th,td):first-child{width:54px}
+ .dp-dialog .process-item-dates :is(th,td){padding-inline:6px}
+ .dp-dialog .process-item-dates .field input{font-size:12px;padding-inline:4px}
+}
 /* Reference shell/toolbar/axis/row surface — colors mapped to the white theme. */
 .dp-app #content .panel.process-map-panel{border:1px solid #dce1e9;border-radius:32px;overflow:hidden;box-shadow:0 1px 2px #19233b0d}
 .dp-app #content .panel.process-map-panel>.panel-header{height:58px;min-height:58px;padding:10px 18px;display:flex;gap:10px;background:#f7f8fa;border-bottom:1px solid #dce1e9}
 .dp-app #content .panel.process-map-panel>.panel-header h2{font-size:18px;font-weight:650;line-height:1.35;margin:0}
-.dp-app #content .panel.process-map-panel>.panel-header .permit-timeline-legend{margin:0;font-size:12px;gap:12px}
+.dp-app #content .panel.process-map-panel>.panel-header .permit-timeline-legend{margin:0;margin-inline-start:10px;font-size:12px;gap:12px}
 .dp-app #content .panel.process-map-panel .process-map-controls .btn{height:34px;min-height:34px;padding:0 12px;border:1px solid #d2d8e3;border-radius:8px;font-size:12px;font-weight:700;line-height:18px;background:#fff;color:#42506a}
 .dp-app #content .panel.process-map-panel .process-map-controls .btn:hover{background:#edf1f8;border-color:#a9b7d3}
 .dp-app #content .panel.process-map-panel>.panel-body{padding:0}
 .dp-app #content .process-map-panel .process-timeline-scroll{border:0;border-radius:0;margin:0;max-height:calc(100vh - 250px)}
 .process-timeline-inner{position:relative;min-width:100%;--process-today-color:#49b48b;--process-today-line-color:#328769}
-.dp-app #content .process-map-table{--permit-label-width:var(--process-label-width,450px);border-radius:0;border-collapse:separate;border-spacing:0}
+.dp-app #content .process-map-table{--permit-label-width:var(--process-label-width);border-radius:0;border-collapse:separate;border-spacing:0}
 .dp-app #content .process-map-table tbody .permit-timeline-name{padding:0 12px;border-bottom:1px solid #dce1e9}
-.dp-app #content .process-map-table tbody .permit-timeline-canvas{background:#f7f8fa;border-bottom:1px solid #dce1e9}
+.dp-app #content .process-map-table tbody .permit-timeline-canvas{vertical-align:middle;background:#f7f8fa;border-bottom:1px solid #dce1e9}
 .dp-app #content .process-map-table tbody tr[data-process-item]{cursor:pointer}
 .dp-app #content .process-map-table .permit-timeline-header-label{font-weight:700;font-size:11px;line-height:16.5px;margin-inline:auto}
 .dp-app #content .process-map-table .permit-timeline-week .permit-timeline-header-label{font-size:10px;line-height:15px}
@@ -1100,8 +1121,13 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .dp-app #content .process-map-table .process-item-status.progress{background:#eaf0fa;border-color:#bacce7;color:#3b6093}
 .dp-app #content .process-map-table .process-item-status.hold{background:#fbf2df;border-color:#e5d3a6;color:#8b691d}
 .dp-app #content .process-map-table .process-item-status.delayed{background:#fff0f2;border-color:#efbbc2;color:#b42e43}
-.process-map-table .process-group-row .permit-timeline-period>span{background:#91a5c4}
-.process-map-table .process-group-row .permit-timeline-period.actual>span{background:#6277ad}
+.dp-app #content .permit-map-table.process-map-table thead .permit-timeline-corner{font-size:13px}
+.process-map-panel{--process-planned:#68a9cb;--process-actual:#293982}
+.process-map-panel :is(.permit-timeline-period,.permit-timeline-event,.permit-timeline-legend > span).planned{--process-track-color:var(--process-planned)}
+.process-map-panel :is(.permit-timeline-period,.permit-timeline-event,.permit-timeline-legend > span).actual{--process-track-color:var(--process-actual)}
+.process-map-panel .permit-timeline-period>span{background:var(--process-track-color)}
+.process-map-panel .permit-timeline-event .permit-timeline-symbol{color:var(--process-track-color)}
+.process-map-panel .permit-timeline-legend>span i{background:var(--process-track-color);border-color:var(--process-track-color)}
 .process-map-table .permit-timeline-today{display:none}
 .process-today-head{position:sticky;top:0;z-index:40;height:58px;margin-bottom:-58px;pointer-events:none}
 .process-today-head>span{position:absolute;top:4px;height:22px;box-sizing:border-box;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;padding:0 8px;border-radius:5px;border:2px solid var(--process-today-line-color);background:var(--process-today-color);color:#143b30;box-shadow:0 2px 8px #32876926;font-size:10px;font-weight:900;line-height:15px;letter-spacing:-.02em}
@@ -1226,7 +1252,6 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .dp-app #content .process-map-panel[data-process-zoom="month"] .process-map-table :is(tbody th,tbody td,.permit-timeline-corner){border-bottom:1px solid var(--process-grid-line)}
 .process-map-panel[data-process-zoom="month"] .process-month-rule{border-left-color:var(--process-grid-line)}
 .process-map-panel[data-process-zoom="month"] .process-month-rule[data-process-month-line$="-01"]{border-left-color:var(--process-year-line)}
-.process-map-panel[data-process-zoom="month"] .permit-timeline-line{display:none}
 .dp-app #content .process-map-panel.process-map-compact>.panel-header{height:auto;flex-wrap:wrap}
 .process-map-panel.process-map-compact .process-map-controls{flex-wrap:wrap;justify-content:flex-end}
 .dp-app #content .process-map-panel.process-map-compact .process-item-period{display:none}
@@ -43277,15 +43302,15 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  const monthAt=index=>Math.floor(index/12)+'-'+String((index%12+12)%12+1).padStart(2,'0');
  function isoWeek(value){const day=permitDay(value);if(day===null)return null;const weekday=(new Date(day*permitDayMs).getUTCDay()+6)%7,first=day-weekday,thursday=first+3,year=new Date(thursday*permitDayMs).getUTCFullYear(),jan4=permitDay(String(year).padStart(4,'0')+'-01-04'),yearStart=jan4-(new Date(jan4*permitDayMs).getUTCDay()+6)%7;return {year,week:Math.floor((first-yearStart)/7)+1,start:permitDayText(first),end:permitDayText(first+6),startDay:first,endDay:first+6};}
  function timelineEvents(row){
-  const events=[],rounds=live(row.rounds),push=(value,kind,label,short,source,sourceId,index)=>{const day=permitDay(value),ym=month(value);if(!ym)return;events.push({kind,label,short,date:value,precision:day===null?'month':'day',day,source,sourceId:typeof sourceId==='string'&&sourceId.trim()?sourceId:null,sourceIndex:index});};
+  const events=[],rounds=live(row.rounds),push=(value,kind,label,short,source,sourceId,index,note='')=>{const day=permitDay(value),ym=month(value);if(!ym)return;events.push({kind,label,short,date:value,precision:day===null?'month':'day',day,source,sourceId:typeof sourceId==='string'&&sourceId.trim()?sourceId:null,sourceIndex:index,note});};
   push(row.plannedApplication,'planned','계획 신청','신청','plan',null,0);push(row.expected,'planned','목표 완료','목표','plan',null,1);
   for(const[key,label,short,kinds]of [['application','실제 신청','신청',['application','resubmission']],['supplement','보완 요청','보완',['supplement']],['approval','승인','승인',['approval']]])if(!rounds.some(r=>kinds.includes(r.kind)&&r.date===row[key]))push(row[key],'actual',label,short,'summary',null,key);
   const shortLabels={application:'신청',resubmission:'재접수',supplement:'보완',review:'심의',approval:'승인',withdrawal:'취하'};
   rounds.forEach((round,index)=>push(round.date,'actual',roundLabels[round.kind]||'진행 기록',shortLabels[round.kind]||'기록','round',round.id,index));
-  (A.legal.permitResults?.(row)||[]).forEach((result,index)=>push(result.date,'actual',result.resultCategory||'결과','결과','result',result.id,index));
+  (A.legal.permitResults?.(row)||[]).forEach((result,index)=>push(result.date,'actual',result.resultCategory||'결과','결과','result',result.id,index,result.title));
   return events;
  }
- function period(row,from,to,kind){const first=permitDay(row[from]),last=permitDay(row[to]);return first===null||last===null||first>last?null:{kind,from:row[from],to:row[to],fromDay:first,toDay:last};}
+ function period(row,from,to,kind){const first=permitDay(row[from]),last=permitDay(row[to]);return first===null||last===null||first>last?null:{kind,from:row[from],to:row[to],fromDay:first,toDay:last,fromLabel:kind==='planned'?'계획 신청일':'실제 신청일',toLabel:kind==='planned'?'승인 목표일':'승인일'};}
  function mapProjection(p){
   const records=live(p.permits),rows=records.map(row=>({id:row.id,name:row.name||'인허가',stage:row.stage||'미확인',record:row,events:timelineEvents(row),periods:[period(row,'plannedApplication','expected','planned'),period(row,'application','approval','actual')].filter(Boolean)})),dates=rows.flatMap(r=>r.events.map(e=>month(e.date))).filter(Boolean).sort(),base=month(p.permitMapStart)||dates[0]||A.today.slice(0,7),window=A.ui.permitMapWindows?.[p.id]||{},rawOffset=Number(window.offset),offset=Number.isFinite(rawOffset)?Math.trunc(rawOffset):0,start=month(window.startMonth)||monthAt(monthIndex(base)+offset),months=Array.from({length:12},(_,i)=>monthAt(monthIndex(start)+i)),startDay=permitDay(start+'-01'),endDay=permitDay(monthAt(monthIndex(start)+12)+'-01')-1,dayCount=endDay-startDay+1,zoom=window.zoom==='month'?'month':'week',dayWidth=zoom==='week'?48/7:4,monthUnits=months.map(key=>{const from=permitDay(key+'-01'),to=permitDay(monthAt(monthIndex(key)+1)+'-01')-1;return{key,from,to,days:to-from+1,label:timelineDate(key)};}),weeks=[];
   for(let first=isoWeek(permitDayText(startDay)).startDay;first<=endDay;first+=7){const w=isoWeek(permitDayText(first)),from=Math.max(first,startDay),to=Math.min(first+6,endDay);weeks.push({...w,from,to,days:to-from+1});}
@@ -43295,20 +43320,33 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  function timelineTrack(row,axis,action="permit-record-detail"){
   const horizontal=axis.positionCSS||(days=>days*axis.dayWidth+'px');
   const plan=pointLayout(row.events.filter(e=>e.kind==='planned'),axis),actual=pointLayout(row.events.filter(e=>e.kind==='actual'),axis);
-  const planY=12,actualY=(plan.levels-1)*48+36,height=(plan.levels+actual.levels-1)*48;
-  const lines=(axis.zoom==='week'?axis.weeks:axis.months).map(unit=>'<i class="permit-timeline-line" style="left:'+horizontal(unit.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
+  const laneStep=axis.compactTracks?24:48,trackGap=axis.compactTracks?18:24;
+  const planY=12,actualY=planY+(plan.levels-1)*laneStep+trackGap;
+  const height=actualY+(actual.levels-1)*laneStep+12;
+  const tooltipAttrs=(label,amounts,note='')=>{
+   if(!axis.compactTracks)return ' title="'+E(label)+'"';
+   const data={title:row.name,amounts,note};
+   const text=[data.title,...amounts.map(([name,value])=>name+' '+value),note].filter(Boolean).join('\n');
+   return ' data-tip="'+E(text)+'" data-process-tip="'+E(JSON.stringify(data))+'"';
+  };
+  const lines=axis.compactTracks?'':(axis.zoom==='week'?axis.weeks:axis.months).map(unit=>'<i class="permit-timeline-line" style="left:'+horizontal(unit.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
   const spans=row.periods.filter(r=>r.toDay>=axis.startDay&&r.fromDay<=axis.endDay).map(r=>{
    const offset=Math.max(0,r.fromDay-axis.startDay),days=Math.min(axis.dayCount,r.toDay-axis.startDay+1)-offset,y=r.kind==='planned'?planY:actualY;
    const width=axis.positionCSS?'max(2px, '+horizontal(days)+')':Math.max(2,days*axis.dayWidth)+'px';
    const label=(row.periodLabels?.[r.kind]||(r.kind==='planned'?'계획 신청~목표 완료':'현재 신청~승인'))+' '+timelineDate(r.from)+' ~ '+timelineDate(r.to);
-   return '<button type="button" class="permit-timeline-period '+r.kind+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" style="left:'+horizontal(offset)+';top:'+(y-12)+'px;width:'+width+'" aria-label="'+E(row.name+' · '+label)+'" title="'+E(label)+'"><span aria-hidden="true"></span></button>';
+   const tip=tooltipAttrs(label,[['구분',r.kind==='planned'?'계획':'실제'],[r.fromLabel||'시작일',timelineDate(r.from)],[r.toLabel||'종료일',timelineDate(r.to)]]);
+   const tag=action?'button':'span';
+   const attrs=action?'type="button" data-action="'+E(action)+'" data-id="'+E(row.id)+'"':'role="img" tabindex="0"';
+   return '<'+tag+' '+attrs+' class="permit-timeline-period '+r.kind+'" style="left:'+horizontal(offset)+';top:'+(y-12)+'px;width:'+width+'" aria-label="'+E(row.name+' · '+label)+'"'+tip+'><span aria-hidden="true"></span></'+tag+'>';
   }).join('');
-  const points=[...plan.points.map(e=>({...e,y:planY+e.lane*48})),...actual.points.map(e=>({...e,y:actualY+e.lane*48}))].map(e=>{
+  const points=[...plan.points.map(e=>({...e,y:planY+e.lane*laneStep})),...actual.points.map(e=>({...e,y:actualY+e.lane*laneStep}))].map(e=>{
    const numericLeft=Math.max(0,Math.min(axis.width-24,e.x-12));
    const position=horizontal(e.day-axis.startDay+.5);
    const left=axis.positionCSS?'clamp(0px, calc('+position+' - 12px), max(0px, calc('+horizontal(axis.dayCount)+' - 24px)))':numericLeft+'px';
    const marker=axis.positionCSS?'calc('+position+' - '+left+')':(e.x-numericLeft)+'px';
-   return '<button type="button" class="permit-timeline-event '+e.kind+(e.labelBefore?' label-before':'')+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" data-tab="'+(e.source==='round'?'rounds':e.source==='result'?'results':'overview')+'" data-permit-event-source="'+E(e.source)+'" data-permit-event-index="'+E(e.sourceIndex)+'"'+(e.sourceId?' data-permit-event-id="'+E(e.sourceId)+'"':'')+' data-permit-event-date="'+E(e.date)+'" style="left:'+left+';top:'+(e.y-12)+'px;--permit-point-position:'+marker+'" aria-label="'+E(row.name+' · '+e.label+' '+timelineDate(e.date))+'" title="'+E(e.label+' '+timelineDate(e.date))+'"><span class="permit-timeline-symbol" aria-hidden="true">◆</span><span class="permit-timeline-event-label" aria-hidden="true">'+E(e.short)+'</span></button>';
+   const label=e.label+' '+timelineDate(e.date);
+   const tip=tooltipAttrs(label,[[e.kind==='planned'?'계획':'실제',e.label],['날짜',timelineDate(e.date)]],e.note===e.label?'':e.note);
+   return '<button type="button" class="permit-timeline-event '+e.kind+(e.labelBefore?' label-before':'')+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" data-tab="'+(e.source==='round'?'rounds':e.source==='result'?'results':'overview')+'" data-permit-event-source="'+E(e.source)+'" data-permit-event-index="'+E(e.sourceIndex)+'"'+(e.sourceId?' data-permit-event-id="'+E(e.sourceId)+'"':'')+' data-permit-event-date="'+E(e.date)+'" style="left:'+left+';top:'+(e.y-12)+'px;--permit-point-position:'+marker+'" aria-label="'+E(row.name+' · '+label)+'"'+tip+'><span class="permit-timeline-symbol" aria-hidden="true">◆</span><span class="permit-timeline-event-label" aria-hidden="true">'+E(e.short)+'</span></button>';
   }).join('');
   const today=permitDay(timelineToday()),now=today!==null&&today>=axis.startDay&&today<=axis.endDay?'<i class="permit-timeline-today" style="left:'+horizontal(today-axis.startDay+.5)+'" aria-label="오늘"></i>':'';
   return '<div class="permit-timeline-track" style="height:'+height+'px;width:'+horizontal(axis.dayCount)+'">'+lines+now+spans+points+'</div>';
@@ -43365,6 +43403,7 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  'use strict';
  const live=xs=>(xs||[]).filter(x=>!x.deletedAt&&x.active!==false),E=value=>A.esc(value),DAY=86400000;
  function day(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;const time=Date.parse(value+'T00:00:00Z');return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value?Math.floor(time/DAY):null;}
+ const processLabelWidth=410;
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.'),range=(start,end)=>start||end?date(start)+' ~ '+date(end):'—';
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
  function plannedElapsed(p,asOf){
@@ -43446,8 +43485,9 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  const positionCSS=days=>`calc(${days} * var(--process-day-width))`;
  function groupRow(group){
   const points=group.rows.flatMap(r=>r.events),periods=[];
-  for(const kind of ['planned','actual']){const dates=points.filter(e=>e.kind===kind&&Number.isFinite(e.day)).map(e=>e.day);if(dates.length>1){const fromDay=Math.min(...dates),toDay=Math.max(...dates);periods.push({kind,fromDay,toDay,from:iso(fromDay),to:iso(toDay)});}}
-  return {id:group.key,name:group.name,events:[],periods,periodLabels:{planned:'계획 일정',actual:'실제 일정'},action:'process-group-toggle'};
+  const kinds=group.key==='permits'?['planned']:['planned','actual'];
+  for(const kind of kinds){const dates=points.filter(e=>e.kind===kind&&Number.isFinite(e.day)).map(e=>e.day);if(dates.length>1){const fromDay=Math.min(...dates),toDay=Math.max(...dates);periods.push({kind,fromDay,toDay,from:iso(fromDay),to:iso(toDay)});}}
+  return {id:group.key,name:group.name,events:[],periods,periodLabels:{planned:'계획 일정',actual:'실제 일정'},action:null};
  }
  function state(p){return A.ui.processMapGroups?.[p.id]||[];}
  function label(row,axis){
@@ -43460,7 +43500,7 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  function statusTone(value){return /완료|승인/.test(value)?'complete':/보류|중단|보완/.test(value)?'hold':/진행|신청/.test(value)&&!/미신청/.test(value)?'progress':'pending';}
  function render(p){
   const list=groups(p),zoom=mapZoom(p),monthly=zoom==='month';
-  const axis={...axisFor(list.flatMap(group=>group.rows),zoom),positionCSS},opened=state(p),all=list.every(g=>opened.includes(g.key));
+  const axis={...axisFor(list.flatMap(group=>group.rows),zoom),positionCSS,compactTracks:true},opened=state(p),all=list.every(g=>opened.includes(g.key));
   const delayedIds=new Map(summary(p,undefined,list).groups.map(group=>[group.key,new Set(group.delayed.map(row=>row.id))]));
   const selection=A.ui.processSummaryHighlight?.[p.id];
   const selectedIds=selection?.kind==='delayed'?delayedIds.get(selection.group):new Set(selection?.ids);
@@ -43479,26 +43519,33 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
    return `<div class="permit-timeline-unit permit-timeline-week" style="width:${positionCSS(week.days)}" title="${date(iso(week.from))} ~ ${date(iso(week.to))}"><span class="permit-timeline-header-label" data-permit-header-label="week">${week.label}</span>${monthLines}</div>`;
   }).join('');
   const heads='<thead><tr><th class="permit-timeline-corner" rowspan="2">공정 / 일정</th><th class="process-axis-cell"><div class="process-axis-strip">'+upper+'</div></th></tr><tr><th class="process-axis-cell"><div class="process-axis-strip">'+lower+'</div></th></tr></thead>';
+  const weeklyLines=monthly?'':axis.weeks.map(week=>'<i class="permit-timeline-line" style="left:'+positionCSS(week.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
+  const monthLines=axis.months.slice(1).map(month=>'<i class="process-month-rule" data-process-month-line="'+month.key+'" style="left:'+positionCSS(month.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
+  const gridLines=weeklyLines+monthLines;
 
   const track=row=>{
    // A paired period already exposes its exact start/end. Keep standalone events and history clickable.
    const projected={...row,events:row.events.filter(e=>!row.periods.some(r=>r.kind===e.kind&&(e.day===r.fromDay||e.day===r.toDay)&&!['round','result'].includes(e.source)))};
-   return A.permitMap.timelineTrack(projected,axis,row.action||'permit-record-detail').replace('class="permit-timeline-track"','class="permit-timeline-track'+(!row.events.length&&!row.periods.length?' process-unscheduled':'')+'"').replace('</div>',axis.months.slice(1).map(m=>'<i class="process-month-rule" data-process-month-line="'+m.key+'" style="left:'+positionCSS(m.from-axis.startDay)+'" aria-hidden="true"></i>').join('')+'</div>')+(!row.events.length&&!row.periods.length?'<span class="process-unscheduled-label">일정 미정</span>':'');
+   return A.permitMap.timelineTrack(projected,axis,row.action).replace('class="permit-timeline-track"','class="permit-timeline-track'+(!row.events.length&&!row.periods.length?' process-unscheduled':'')+'"')+gridLines+(!row.events.length&&!row.periods.length?'<span class="process-unscheduled-label">일정 미정</span>':'');
   };
   const body=list.map(group=>{
    const expanded=opened.includes(group.key),summary=groupRow(group),summaryLabel={...summary,events:group.rows.flatMap(r=>r.events)};
-   let html='<tr class="process-group-row" data-process-group="'+group.key+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-group"><div class="process-label-main"><button type="button" class="process-chevron" data-action="process-group-toggle" data-id="'+group.key+'" aria-expanded="'+expanded+'" aria-label="'+group.name+' '+(expanded?'접기':'펼치기')+'">'+(expanded?'▼':'▶')+'</button><span class="process-group-title">'+group.name+'</span></div><div class="process-label-secondary"><span>'+group.name+'</span><span aria-hidden="true">·</span><span>일정 '+group.rows.length+'</span></div></div><span class="process-item-period">'+label(summaryLabel,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(summary)+'</td></tr>';
-   if(expanded)html+=group.rows.length?group.rows.map(row=>'<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+(delayedIds.get(group.key)?.has(row.id)?'<span class="process-item-status delayed" title="계획 완료일 경과">지연</span>':'')+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div><div class="process-label-secondary"><span>'+E(row.record?.group&&group.key==='permits'?row.record.group:group.name)+'</span></div></div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row)+'</td></tr>').join(''):'<tr><th class="permit-timeline-name">등록된 일정이 없습니다.</th><td class="permit-timeline-canvas" colspan="1"></td></tr>';
+   let html='<tr class="process-group-row" data-process-group="'+group.key+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-group"><div class="process-label-main"><button type="button" class="process-group-toggle" data-action="process-group-toggle" data-id="'+group.key+'" aria-expanded="'+expanded+'" aria-label="'+group.name+' '+(expanded?'접기':'펼치기')+'"><span class="process-chevron" aria-hidden="true">'+(expanded?'▼':'▶')+'</span><span class="process-group-title">'+group.name+'</span></button></div><div class="process-label-secondary">일정 '+group.rows.length+'건</div></div><span class="process-item-period">'+label(summaryLabel,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(summary)+'</td></tr>';
+   if(expanded)html+=group.rows.length?group.rows.map(row=>{
+    const detail=group.key==='permits'?'':String(row.record?.detail||'').trim();
+    const subtitle=detail?'<div class="process-label-secondary process-item-preview">'+E(detail)+'</div>':'';
+    return '<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+(delayedIds.get(group.key)?.has(row.id)?'<span class="process-item-status delayed" title="계획 완료일 경과">지연</span>':'')+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div>'+subtitle+'</div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row)+'</td></tr>';
+   }).join(''):'<tr><th class="permit-timeline-name">등록된 일정이 없습니다.</th><td class="permit-timeline-canvas" colspan="1">'+gridLines+'</td></tr>';
    return html;
   }).join('');
-  const today=day(A.today),todayX=`calc(var(--process-label-width, 450px) + ${positionCSS(today-axis.startDay+.5)})`;
+  const today=day(A.today),todayX=`calc(var(--process-label-width) + ${positionCSS(today-axis.startDay+.5)})`;
   const todayOverlay=today!==null&&today>=axis.startDay&&today<=axis.endDay?`<div class="process-today-head" aria-hidden="true"><span style="left:${todayX}">${date(A.today)}</span><i style="left:${todayX}"></i></div><i class="process-today-line" style="left:${todayX}" aria-label="오늘 ${date(A.today)}"></i>`:'';
   const zoomControls=['month','week'].map(unit=>A.btn(unit==='month'?'월간':'주간','process-map-zoom',{unit},'small').replace('type="button"',`type="button" aria-pressed="${zoom===unit}"`)).join('');
   const controls=`<div class="process-map-zoom" role="group" aria-label="공정맵 보기 단위">${zoomControls}</div>`
    +A.btn('오늘','process-map-jump',{position:'today'},'small')+A.btn(all?'줄여보기':'펼쳐보기','process-map-all',{},'small')
    +(highlighted?A.btn('강조 해제','process-summary-clear',{},'small'):'');
   queueMicrotask(mount);
-  return `<section class="panel process-map-panel" data-process-map="${E(p.id)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정맵</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="전체 공정 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(p.id)}" style="--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width, 450px) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div></section>`;
+  return `<section class="panel process-map-panel" data-process-map="${E(p.id)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정맵</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="전체 공정 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(p.id)}" style="--process-label-width:${processLabelWidth}px;--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div></section>`;
  }
  let observer=null;
  function mount(){
@@ -43520,7 +43567,7 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
     const available=useMinimum?owner.clientWidth-(contentStart-ownerLeft)-parseFloat(contentStyle.paddingRight):wideWidth;
     panel.style.maxWidth=Math.max(0,available)+'px';
     panel.classList.toggle('process-map-compact',available<530);
-    scroll.style.setProperty('--process-label-width',Math.min(450,Math.round(scroll.clientWidth*.38))+'px');
+    scroll.style.setProperty('--process-label-width',Math.min(processLabelWidth,Math.round(scroll.clientWidth*.38))+'px');
     if(!scaleAnimations.has(scroll)){
      scroll.style.setProperty('--process-day-width',fittedMonthScale(scroll,Number(scroll.dataset.processDays))+'px');
      scroll.scrollLeft=0;
@@ -43573,11 +43620,11 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  const scaleAnimations=new WeakMap();
  const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function timelineCenter(scroll){
-  const labelWidth=scroll.querySelector('.permit-timeline-corner')?.offsetWidth||450;
+  const labelWidth=scroll.querySelector('.permit-timeline-corner')?.offsetWidth||processLabelWidth;
   return Math.max(0,scroll.clientWidth-labelWidth)/2;
  }
  function fittedMonthScale(scroll,days){
-  const labelWidth=parseFloat(scroll.style.getPropertyValue('--process-label-width'))||450;
+  const labelWidth=parseFloat(scroll.style.getPropertyValue('--process-label-width'))||processLabelWidth;
   // Leave one pixel for rounding at the table edge.
   return Math.max(1,scroll.clientWidth-labelWidth-1)/days;
  }
@@ -43642,9 +43689,25 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  }
  function saveNew(projectId,group,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p)||!['design','construction'].includes(group))throw Error('등록할 프로젝트와 권한을 다시 확인해 주세요.');const clean=validate(values);return A.transaction(()=>{const row={...clean,id:A.uid('process'),group};(p.processScheduleItems??=[]).push(row);A.audit('CREATE','processSchedule',row.id,null,A.clone(row),'공정 일정 등록',{view:'permit',tab:'construction',projectId:p.id});return row;});}
  function openItem(p,row,group){
-  const fields=[['name','일정명'],['plannedStart','계획 시작일','date'],['plannedEnd','계획 완료일','date'],['actualStart','실제 시작일','date'],['actualEnd','실제 완료일','date'],['status','상태','select',['','예정','미착수','진행 중','완료','보류']],['detail','진행내용','textarea']];
-  if(!A.permitViews.canEdit(p))return row?A.modal(row.name,A.table(['항목','내용'],fields.map(([k,l,t])=>[l,E(t==='date'?date(row[k]):row[k]||'—')]))):A.toast('등록 권한이 없습니다.');
-  const baseline=row?JSON.stringify(row):null;A.form(row?'공정 일정 수정':'공정 일정 등록',fields.map(([k,l,t='text',options])=>A.field(k,l,row?.[k]||'',t,options)).join(''),values=>row?saveItem(p.id,row.id,baseline,values):saveNew(p.id,group,values),'저장');
+  const editable=A.permitViews.canEdit(p);
+  if(!editable&&!row)return A.toast('등록 권한이 없습니다.');
+  const field=(key,label,type='text',options=[])=>{
+   const value=row?.[key]||'';
+   if(editable)return A.field(key,label,value,type,options);
+   if(type==='date')return E(date(value));
+   return `<dl class="process-item-read-field"><dt>${E(label)}</dt><dd>${E(value||'—')}</dd></dl>`;
+  };
+  const identity=field('name','일정명')+field('status','상태','select',['','예정','미착수','진행 중','완료','보류']);
+  const dates=A.table(['구분','계획','실제'],[
+   ['시작일',field('plannedStart','계획 시작일','date'),field('actualStart','실제 시작일','date')],
+   ['완료일',field('plannedEnd','계획 완료일','date'),field('actualEnd','실제 완료일','date')]
+  ],'process-item-dates',{resizable:false});
+  const fields=`<div class="process-item-fields"><div class="process-item-identity">${identity}</div>${dates}${field('detail','진행내용','textarea')}</div>`;
+  if(!editable)return A.modal(row.name,fields);
+  const baseline=row?JSON.stringify(row):null;
+  A.form(row?'공정 일정 수정':'공정 일정 등록',fields,values=>row?saveItem(p.id,row.id,baseline,values):saveNew(p.id,group,values),'저장',{
+   draftContext:row?'process-item:'+row.id:'process-item-new:'+group
+  });
  }
  A.on('process-item-open',b=>{const p=A.current(),row=live(p?.processScheduleItems).find(r=>r.id===b.dataset.id);if(!row)return A.toast('일정을 찾을 수 없습니다.');openItem(p,row);});
  A.on('process-item-add',b=>openItem(A.current(),null,b.dataset.group));
