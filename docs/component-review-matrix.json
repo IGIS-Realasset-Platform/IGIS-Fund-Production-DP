@@ -816511,5 +816511,6 @@
 "LOCAL-UI-316":{"component":"프로젝트 개요의 일정 보기·접기 버튼","implementation":"버튼 문구 왼쪽 화살표를 표 상태에 따라 전환","browser":"Chrome 펼침·접힘 방향, 키보드와 좁은 창 확인","serverSave":"로컬 리비전 30 캡처","preserved":"일정 표·버튼 문구·편집 동작"},
 "LOCAL-UI-317":{"component":"프로젝트 개요 일정 표 펼침·접힘 전환","implementation":"양방향 150ms 높이 전환 및 동작 줄이기 설정 지원","browser":"Chrome 높이 전환과 버튼 상태, 키보드 및 기존 편집 확인","serverSave":"로컬 리비전 30 캡처","preserved":"일정 표·버튼 문구·화살표·편집 보호"},
 "LOCAL-UI-318":{"component":"전체 공정맵 인허가 요약과 계획·실제 표시","implementation":"인허가 실제 요약 막대 제거, 황갈색·남색 범례와 막대·점, 6px 및 왼쪽 글씨 1px 증가","browser":"Chrome 월간·주간 간격·색·글씨, 협의 의견 연결 및 복귀 확인","serverSave":"로컬 리비전 30 캡처","preserved":"개별 인허가 일정과 기록·공정 원장"},
-"LOCAL-UI-319":{"component":"전체 공정맵 월간·주간 세로 눈금","implementation":"세로 눈금을 그래프 칸 전체 높이로 배치","browser":"Chrome 최대 3.5px 틈 재현·교정 후 0.05px 이내, 날짜·막대·상세 연결 확인","serverSave":"로컬 리비전 30 캡처","preserved":"색·날짜·표시 간격과 개별 일정 자료"}
+"LOCAL-UI-319":{"component":"전체 공정맵 월간·주간 세로 눈금","implementation":"세로 눈금을 그래프 칸 전체 높이로 배치","browser":"Chrome 최대 3.5px 틈 재현·교정 후 0.05px 이내, 날짜·막대·상세 연결 확인","serverSave":"로컬 리비전 30 캡처","preserved":"색·날짜·표시 간격과 개별 일정 자료"},
+"LOCAL-UI-320":{"component":"전체 공정맵 계획 색, 막대 높이 정렬, 제목과 범례","implementation":"하늘색 #68A9CB, 막대 묶음 세로 중앙, 제목과 계획 아이콘 사이 10px 추가","browser":"Chrome 월간·주간 색과 중앙·6px·제목 간격 20px·눈금 확인","serverSave":"로컬 리비전 30 캡처","preserved":"실제 색, 일정 값·날짜·상세 연결"}
 }

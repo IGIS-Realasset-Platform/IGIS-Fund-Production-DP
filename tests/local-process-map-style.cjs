@@ -18,18 +18,26 @@ async function checkTrackStyles(){
   const track=bounds(row.querySelector('.permit-timeline-track'));
   const plan=row.querySelector('.permit-timeline-period.planned > span');
   const actual=row.querySelector('.permit-timeline-period.actual > span');
+  const cell=row.querySelector('.permit-timeline-canvas'),cellBox=bounds(cell),cellStyle=getComputedStyle(cell);
+  const cellCenter=(cellBox.top+parseFloat(cellStyle.borderTopWidth)+cellBox.bottom-parseFloat(cellStyle.borderBottomWidth))/2;
   const opinion=permits.flatMap(item=>[...item.querySelectorAll('[data-permit-event-source="result"]')]).find(item=>item.title.includes('협의 의견'));
+  const header=map.querySelector('.panel-header'),legend=header.querySelector('.permit-timeline-legend');
+  const planIcon=legend.querySelector('.planned i'),iconBox=bounds(planIcon);
   return {
    gaps:[bounds(plan).top-track.top,bounds(actual).top-bounds(plan).bottom,track.bottom-bounds(actual).bottom],
+   centerOffset:Math.abs((bounds(plan).top+bounds(actual).bottom)/2-cellCenter),
    fills:[fill(plan),fill(actual)],legend:[fill(map.querySelector('.permit-timeline-legend .planned i')),fill(map.querySelector('.permit-timeline-legend .actual i'))],
    opinionColor:getComputedStyle(opinion.querySelector('.permit-timeline-symbol')).color,
+   headingGap:(iconBox.left+iconBox.right-planIcon.offsetWidth)/2-bounds(header.querySelector('h2')).right,
    leftHeading:getComputedStyle(map.querySelector('.permit-timeline-corner')).fontSize
   };
  });
  assert.deepEqual(tracks.gaps,[6,6,6]);
- assert.deepEqual(tracks.fills,['rgb(169, 117, 46)','rgb(41, 57, 130)']);
+ assert(tracks.centerOffset<0.1,'공정 막대 묶음은 셀 높이의 중앙에 배치해야 합니다. 편차 '+tracks.centerOffset+'px');
+ assert.deepEqual(tracks.fills,['rgb(104, 169, 203)','rgb(41, 57, 130)']);
  assert.deepEqual(tracks.legend,tracks.fills);
  assert.equal(tracks.opinionColor,tracks.fills[1]);
+ assert.equal(tracks.headingGap,20);
  assert.equal(tracks.leftHeading,'13px');
 }
 async function checkTodayStyle(){
