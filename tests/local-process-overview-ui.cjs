@@ -92,7 +92,7 @@ for(const unit of ['month','week']){
    return row.id;
   },fixture);
   const delayedButton=page.locator(`[data-action="process-summary-show"][data-kind="delayed"][data-group="${group}"]`);
-  const toggle=page.locator(`[data-process-group="${group}"] .process-chevron`);
+  const toggle=page.locator(`[data-process-group="${group}"] .process-group-toggle`);
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   assert.equal(await delayedButton.innerText(),'지연 1');
   await delayedButton.click();

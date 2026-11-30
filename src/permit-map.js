@@ -216,7 +216,9 @@
    const width=axis.positionCSS?'max(2px, '+horizontal(days)+')':Math.max(2,days*axis.dayWidth)+'px';
    const label=(row.periodLabels?.[r.kind]||(r.kind==='planned'?'계획 신청~목표 완료':'현재 신청~승인'))+' '+timelineDate(r.from)+' ~ '+timelineDate(r.to);
    const tip=tooltipAttrs(label,[['구분',r.kind==='planned'?'계획':'실제'],[r.fromLabel||'시작일',timelineDate(r.from)],[r.toLabel||'종료일',timelineDate(r.to)]]);
-   return '<button type="button" class="permit-timeline-period '+r.kind+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" style="left:'+horizontal(offset)+';top:'+(y-12)+'px;width:'+width+'" aria-label="'+E(row.name+' · '+label)+'"'+tip+'><span aria-hidden="true"></span></button>';
+   const tag=action?'button':'span';
+   const attrs=action?'type="button" data-action="'+E(action)+'" data-id="'+E(row.id)+'"':'role="img" tabindex="0"';
+   return '<'+tag+' '+attrs+' class="permit-timeline-period '+r.kind+'" style="left:'+horizontal(offset)+';top:'+(y-12)+'px;width:'+width+'" aria-label="'+E(row.name+' · '+label)+'"'+tip+'><span aria-hidden="true"></span></'+tag+'>';
   }).join('');
   const points=[...plan.points.map(e=>({...e,y:planY+e.lane*laneStep})),...actual.points.map(e=>({...e,y:actualY+e.lane*laneStep}))].map(e=>{
    const numericLeft=Math.max(0,Math.min(axis.width-24,e.x-12));

@@ -3,6 +3,7 @@
  'use strict';
  const live=xs=>(xs||[]).filter(x=>!x.deletedAt&&x.active!==false),E=value=>A.esc(value),DAY=86400000;
  function day(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;const time=Date.parse(value+'T00:00:00Z');return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value?Math.floor(time/DAY):null;}
+ const processLabelWidth=410;
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.'),range=(start,end)=>start||end?date(start)+' ~ '+date(end):'—';
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
  function plannedElapsed(p,asOf){
@@ -86,7 +87,7 @@
   const points=group.rows.flatMap(r=>r.events),periods=[];
   const kinds=group.key==='permits'?['planned']:['planned','actual'];
   for(const kind of kinds){const dates=points.filter(e=>e.kind===kind&&Number.isFinite(e.day)).map(e=>e.day);if(dates.length>1){const fromDay=Math.min(...dates),toDay=Math.max(...dates);periods.push({kind,fromDay,toDay,from:iso(fromDay),to:iso(toDay)});}}
-  return {id:group.key,name:group.name,events:[],periods,periodLabels:{planned:'계획 일정',actual:'실제 일정'},action:'process-group-toggle'};
+  return {id:group.key,name:group.name,events:[],periods,periodLabels:{planned:'계획 일정',actual:'실제 일정'},action:null};
  }
  function state(p){return A.ui.processMapGroups?.[p.id]||[];}
  function label(row,axis){
@@ -125,22 +126,22 @@
   const track=row=>{
    // A paired period already exposes its exact start/end. Keep standalone events and history clickable.
    const projected={...row,events:row.events.filter(e=>!row.periods.some(r=>r.kind===e.kind&&(e.day===r.fromDay||e.day===r.toDay)&&!['round','result'].includes(e.source)))};
-   return A.permitMap.timelineTrack(projected,axis,row.action||'permit-record-detail').replace('class="permit-timeline-track"','class="permit-timeline-track'+(!row.events.length&&!row.periods.length?' process-unscheduled':'')+'"')+gridLines+(!row.events.length&&!row.periods.length?'<span class="process-unscheduled-label">일정 미정</span>':'');
+   return A.permitMap.timelineTrack(projected,axis,row.action).replace('class="permit-timeline-track"','class="permit-timeline-track'+(!row.events.length&&!row.periods.length?' process-unscheduled':'')+'"')+gridLines+(!row.events.length&&!row.periods.length?'<span class="process-unscheduled-label">일정 미정</span>':'');
   };
   const body=list.map(group=>{
    const expanded=opened.includes(group.key),summary=groupRow(group),summaryLabel={...summary,events:group.rows.flatMap(r=>r.events)};
-   let html='<tr class="process-group-row" data-process-group="'+group.key+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-group"><div class="process-label-main"><button type="button" class="process-chevron" data-action="process-group-toggle" data-id="'+group.key+'" aria-expanded="'+expanded+'" aria-label="'+group.name+' '+(expanded?'접기':'펼치기')+'">'+(expanded?'▼':'▶')+'</button><span class="process-group-title">'+group.name+'</span></div><div class="process-label-secondary"><span>'+group.name+'</span><span aria-hidden="true">·</span><span>일정 '+group.rows.length+'</span></div></div><span class="process-item-period">'+label(summaryLabel,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(summary)+'</td></tr>';
+   let html='<tr class="process-group-row" data-process-group="'+group.key+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-group"><div class="process-label-main"><button type="button" class="process-group-toggle" data-action="process-group-toggle" data-id="'+group.key+'" aria-expanded="'+expanded+'" aria-label="'+group.name+' '+(expanded?'접기':'펼치기')+'"><span class="process-chevron" aria-hidden="true">'+(expanded?'▼':'▶')+'</span><span class="process-group-title">'+group.name+'</span></button></div><div class="process-label-secondary"><span>'+group.name+'</span><span aria-hidden="true">·</span><span>일정 '+group.rows.length+'</span></div></div><span class="process-item-period">'+label(summaryLabel,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(summary)+'</td></tr>';
    if(expanded)html+=group.rows.length?group.rows.map(row=>'<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+(delayedIds.get(group.key)?.has(row.id)?'<span class="process-item-status delayed" title="계획 완료일 경과">지연</span>':'')+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div><div class="process-label-secondary"><span>'+E(row.record?.group&&group.key==='permits'?row.record.group:group.name)+'</span></div></div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row)+'</td></tr>').join(''):'<tr><th class="permit-timeline-name">등록된 일정이 없습니다.</th><td class="permit-timeline-canvas" colspan="1">'+gridLines+'</td></tr>';
    return html;
   }).join('');
-  const today=day(A.today),todayX=`calc(var(--process-label-width, 450px) + ${positionCSS(today-axis.startDay+.5)})`;
+  const today=day(A.today),todayX=`calc(var(--process-label-width) + ${positionCSS(today-axis.startDay+.5)})`;
   const todayOverlay=today!==null&&today>=axis.startDay&&today<=axis.endDay?`<div class="process-today-head" aria-hidden="true"><span style="left:${todayX}">${date(A.today)}</span><i style="left:${todayX}"></i></div><i class="process-today-line" style="left:${todayX}" aria-label="오늘 ${date(A.today)}"></i>`:'';
   const zoomControls=['month','week'].map(unit=>A.btn(unit==='month'?'월간':'주간','process-map-zoom',{unit},'small').replace('type="button"',`type="button" aria-pressed="${zoom===unit}"`)).join('');
   const controls=`<div class="process-map-zoom" role="group" aria-label="공정맵 보기 단위">${zoomControls}</div>`
    +A.btn('오늘','process-map-jump',{position:'today'},'small')+A.btn(all?'줄여보기':'펼쳐보기','process-map-all',{},'small')
    +(highlighted?A.btn('강조 해제','process-summary-clear',{},'small'):'');
   queueMicrotask(mount);
-  return `<section class="panel process-map-panel" data-process-map="${E(p.id)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정맵</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="전체 공정 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(p.id)}" style="--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width, 450px) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div></section>`;
+  return `<section class="panel process-map-panel" data-process-map="${E(p.id)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정맵</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="전체 공정 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(p.id)}" style="--process-label-width:${processLabelWidth}px;--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div></section>`;
  }
  let observer=null;
  function mount(){
@@ -162,7 +163,7 @@
     const available=useMinimum?owner.clientWidth-(contentStart-ownerLeft)-parseFloat(contentStyle.paddingRight):wideWidth;
     panel.style.maxWidth=Math.max(0,available)+'px';
     panel.classList.toggle('process-map-compact',available<530);
-    scroll.style.setProperty('--process-label-width',Math.min(450,Math.round(scroll.clientWidth*.38))+'px');
+    scroll.style.setProperty('--process-label-width',Math.min(processLabelWidth,Math.round(scroll.clientWidth*.38))+'px');
     if(!scaleAnimations.has(scroll)){
      scroll.style.setProperty('--process-day-width',fittedMonthScale(scroll,Number(scroll.dataset.processDays))+'px');
      scroll.scrollLeft=0;
@@ -215,11 +216,11 @@
  const scaleAnimations=new WeakMap();
  const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  function timelineCenter(scroll){
-  const labelWidth=scroll.querySelector('.permit-timeline-corner')?.offsetWidth||450;
+  const labelWidth=scroll.querySelector('.permit-timeline-corner')?.offsetWidth||processLabelWidth;
   return Math.max(0,scroll.clientWidth-labelWidth)/2;
  }
  function fittedMonthScale(scroll,days){
-  const labelWidth=parseFloat(scroll.style.getPropertyValue('--process-label-width'))||450;
+  const labelWidth=parseFloat(scroll.style.getPropertyValue('--process-label-width'))||processLabelWidth;
   // Leave one pixel for rounding at the table edge.
   return Math.max(1,scroll.clientWidth-labelWidth-1)/days;
  }

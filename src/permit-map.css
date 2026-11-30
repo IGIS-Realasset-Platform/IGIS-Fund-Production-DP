@@ -83,14 +83,17 @@
 .dp-app #content .process-map-table .process-depth-item{padding-left:36px}
 .dp-app #content .process-map-table .process-label-main{display:flex;align-items:center;gap:8px;min-width:0;height:21px}
 .dp-app #content .process-map-table .process-group-title{font-size:14px;font-weight:700;line-height:21px;color:#303747;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dp-app #content .process-map-table .process-label-main .process-chevron{display:flex;align-items:center;justify-content:center;width:20px;height:20px;min-width:20px;min-height:20px;flex-shrink:0;padding:0;border:0;border-radius:4px;background:transparent;color:#788395;font-size:10px;font-weight:400;line-height:15px;cursor:pointer}
-.dp-app #content .process-map-table .process-label-main .process-chevron:hover{background:#dce3ef;color:#293982}
-.dp-app #content .process-map-table .process-label-secondary{display:flex;align-items:center;gap:8px;padding-left:28px;margin-top:0;font-size:11px;line-height:16.5px;font-weight:400;color:#727b8a}
+.process-map-table .process-group-toggle{display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:100%;padding:0;border:0;border-radius:5px;background:transparent;text-align:left;cursor:pointer}
+.process-map-table .process-chevron{display:grid;place-items:center;width:20px;height:20px;flex:none;border:1px solid #bdcbe0;border-radius:5px;background:#fff;color:#3f5070;font-size:10px;font-weight:400;line-height:15px}
+.process-map-table .process-group-toggle:is(:hover,:focus-visible) .process-chevron{background:#dce3ef;color:#293982}
+.process-map-table .process-group-toggle:focus-visible{outline:2px solid #293982;outline-offset:2px}
+.dp-app #content .process-map-table .process-label-secondary{display:flex;align-items:center;gap:8px;padding-inline-start:24px;margin-top:0;font-size:11px;line-height:16.5px;font-weight:400;color:#727b8a}
+.dp-app #content .process-map-table .process-depth-group .process-label-secondary{padding-inline-start:22px}
 .dp-app #content .process-map-table .process-item-period{width:108px;min-width:108px;flex-shrink:0;text-align:right;font-size:11px;line-height:16.5px;font-weight:700;color:#435c9a}
-.dp-app #content .process-map-table .process-item-dot{width:20px;min-width:20px;flex-shrink:0;text-align:center;font-family:monospace;font-size:8px;font-weight:400;color:#858b94}
+.dp-app #content .process-map-table .process-item-dot{width:20px;min-width:20px;flex-shrink:0;margin-inline-end:-4px;text-align:center;font-family:monospace;font-size:11px;font-weight:400;color:#858b94}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .permit-timeline-name .process-item-title{display:block;flex:0 1 auto;min-width:0;max-width:100%;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;text-decoration:none;font-size:14px;font-weight:500;line-height:21px;color:#3e4653}
-.dp-app #content .process-map-table .process-item-status{flex-shrink:0;padding:2px 6px;border:1px solid #ccd1d9;border-radius:999px;background:#f0f2f5;font-size:9px;font-weight:700;line-height:13.5px;color:#68717e}
-.dp-app #content .process-map-table .process-group-row .permit-timeline-period{position:absolute}
+.dp-app #content .process-map-table .process-item-status{flex-shrink:0;padding:2px 6px;border:1px solid #ccd1d9;border-radius:999px;background:#f0f2f5;font-size:10px;font-weight:700;line-height:15px;color:#68717e}
+.process-map-table .process-group-row .permit-timeline-period{cursor:default}
 .process-schedule-table th,.process-schedule-table td{vertical-align:middle}
 .process-schedule-table td:nth-child(3),.process-schedule-table td:nth-child(4){font-size:12px;white-space:nowrap}
 .process-row-actions{display:flex;justify-content:flex-end;gap:8px}
@@ -104,7 +107,7 @@
 .dp-app #content .panel.process-map-panel>.panel-body{padding:0}
 .dp-app #content .process-map-panel .process-timeline-scroll{border:0;border-radius:0;margin:0;max-height:calc(100vh - 250px)}
 .process-timeline-inner{position:relative;min-width:100%;--process-today-color:#49b48b;--process-today-line-color:#328769}
-.dp-app #content .process-map-table{--permit-label-width:var(--process-label-width,450px);border-radius:0;border-collapse:separate;border-spacing:0}
+.dp-app #content .process-map-table{--permit-label-width:var(--process-label-width);border-radius:0;border-collapse:separate;border-spacing:0}
 .dp-app #content .process-map-table tbody .permit-timeline-name{padding:0 12px;border-bottom:1px solid #dce1e9}
 .dp-app #content .process-map-table tbody .permit-timeline-canvas{vertical-align:middle;background:#f7f8fa;border-bottom:1px solid #dce1e9}
 .dp-app #content .process-map-table tbody tr[data-process-item]{cursor:pointer}
