@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "b0366c008a89e5708529d289347347633076f471",
+  "sourceCommit": "d914600917b48179b234e3cfbcfe5f8dd8e09a35",
   "seedHash": "3adf0576b0d46d6b5a17afcc5141d64a91026d7ac46de71529991dce2179c39d",
   "workspaceRevision": 30,
   "workspaceSha256": "59ff3d5909bf0d4fd00ee3fff60c1abc4438335d03f78e63bd2e5363003f1d54",
@@ -37,6 +37,18 @@
       "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
       "bytes": 352240
     },
+    "access/index.html": {
+      "sha256": "1f3c1413732f0f9b4e6cd8b16cff860dae868dd21871d0215dfb84143ee736c8",
+      "bytes": 817
+    },
+    "access/organizations/index.html": {
+      "sha256": "c94ae769bbcd575965eeca51cf93a76e54e5cac30a5fc38356f5048cf3ad4350",
+      "bytes": 834
+    },
+    "access/projects/index.html": {
+      "sha256": "3c3b00b92d610ef13e9a48e297b8b3b7c28afe7dfb720db61665fff84049a56c",
+      "bytes": 829
+    },
     "cost-detail.css": {
       "sha256": "03fdd657d3fd9c8e925cda676aa2889c0c1c2d20f50024187479546bf5232cb4",
       "bytes": 6300
@@ -45,9 +57,29 @@
       "sha256": "ff859b8b90d01dd5bd36dbc766f57b741b09b1053bd53213b6e619f00d2dd2e0",
       "bytes": 4836
     },
+    "cost/benchmark/index.html": {
+      "sha256": "35ea1652489f381df4fd8a51f4394a1e7628a164d8b91bafb01b6b506690e3e6",
+      "bytes": 828
+    },
+    "cost/detail/index.html": {
+      "sha256": "0be1c2a0243c47eb487e765a536f82146a044dff627733a93a9b30392fd7dd43",
+      "bytes": 825
+    },
+    "cost/index.html": {
+      "sha256": "d57e81b8ea3229d323eecd41b83b885973af351ced7524d8e45055e084b5e7b9",
+      "bytes": 815
+    },
     "design.css": {
       "sha256": "9dbda9083909de2d7bc0b21b00cc7576775e2c5a361aff8e45c4404f527c0841",
       "bytes": 71185
+    },
+    "documents/index.html": {
+      "sha256": "b7f0e29e9776bb1cad9312dc8b821f209ed5e39cf5e1a2f4b2e0353724f94be2",
+      "bytes": 820
+    },
+    "feed/index.html": {
+      "sha256": "af1332152f14956c3a917d13ff09836c6f8f5bd52664305e5ac4868c4c1ca5b1",
+      "bytes": 815
     },
     "finance-capital.js": {
       "sha256": "a3fa7024f2407478f9733d79f71cda9c2d112edd934ac4f82a5ad90cfe2ee019",
@@ -77,6 +109,10 @@
       "sha256": "1cb44acbeb3b8fa310da5cf66525aad87f5ed3811ed06a1e37d36a9ff4e34e57",
       "bytes": 298
     },
+    "financing/index.html": {
+      "sha256": "a86af3b3bdea3cb4ffbab3a4f786ae9ddf1ed13f692891d05ac933a5efa49a4b",
+      "bytes": 820
+    },
     "index.html": {
       "sha256": "b057477d36e8621043fcc7915016772966b40c63a374d8d1576b6adf66124112",
       "bytes": 7134035
@@ -85,9 +121,33 @@
       "sha256": "e5bdc40c7e2195a07f8f905fb2a4e2612e8488f842fff2d483229e44e712e288",
       "bytes": 13035
     },
+    "laws/catalog/index.html": {
+      "sha256": "76c9a101f562ff95038c4912c9797124934d07ae877c2951a1c238bc72562868",
+      "bytes": 826
+    },
+    "laws/index.html": {
+      "sha256": "5b2f81a839d1432c09316fc2b3bf74189b3ca47387e88ab12258f31d181014fc",
+      "bytes": 815
+    },
+    "laws/search/index.html": {
+      "sha256": "5269885e602adb07dcdf3207a84ea72586f610393159cce629382259efce8227",
+      "bytes": 825
+    },
     "local-account-photo.png": {
       "sha256": "a6ff24b5e6a211574bbb97a027435daad499d2b330e6aa3dff6961ff9c8d6ff3",
       "bytes": 10815
+    },
+    "overview/index.html": {
+      "sha256": "0b112f6a903a0c602100acdd91b8d988c5f23ef88f3af2449c62a0ac11ed2b35",
+      "bytes": 819
+    },
+    "page-routes.js": {
+      "sha256": "d8c5fce27f2bd64f070c03ef358bfb6b9092d2cc4512f5c4d1c72046fc2b0f46",
+      "bytes": 2759
+    },
+    "partners/index.html": {
+      "sha256": "b41019c749909726911e34c813c4990c1037a271f73d83896861f81e404db7a8",
+      "bytes": 819
     },
     "permits.css": {
       "sha256": "d0ea502ca9b6bb9062421cd4c3557c2f2823936f69e2885abcc4fa2473e13431",
@@ -104,6 +164,42 @@
     "portfolio.js": {
       "sha256": "c1578dc2ba2dde1768c763d6290233cb81d850e1297f935566023ad77a349a25",
       "bytes": 16565
+    },
+    "process/index.html": {
+      "sha256": "82046d6bff9c00b09d8d6bf1eb6205fcfd5e7253fc68f3c7e1971b152a651ffc",
+      "bytes": 818
+    },
+    "process/land/index.html": {
+      "sha256": "ff32fc8abfedf0a869abd061d4b3777e5e1e72672140fe59ed3fff969f85852c",
+      "bytes": 826
+    },
+    "process/permits/actions/index.html": {
+      "sha256": "4b319083489318bf6189fe86a090af461fcb13b754206ba567f5b5aafd5143f1",
+      "bytes": 840
+    },
+    "process/permits/index.html": {
+      "sha256": "35de71e2a5a5d0b4650e92b8e80e7fec78d7bfced61f209419dcebd870f8a52f",
+      "bytes": 829
+    },
+    "process/permits/map/index.html": {
+      "sha256": "6441f962ca67971648113f3aa83d7c77eb9be22b37523852f6b9a4f381236e6f",
+      "bytes": 836
+    },
+    "process/registration/index.html": {
+      "sha256": "961e72c5143615d4d9902c9a7daadebfee41cfce63848df42f7ef5ed3537690a",
+      "bytes": 834
+    },
+    "process/sales/index.html": {
+      "sha256": "1425ab1ff4762bf593dbfa6dc9083f0e56188444ac340421f40fc43bc7d27e9a",
+      "bytes": 827
+    },
+    "projects/index.html": {
+      "sha256": "2db538b06d98b8dec02ce24eaf46b58fa91279ee7cb63d0ac7685f8ece9352ac",
+      "bytes": 819
+    },
+    "reports/index.html": {
+      "sha256": "c253fea2379918256bce2562cf8097189d8b142c166deeb96bcca3277cca6c83",
+      "bytes": 818
     },
     "review-client.js": {
       "sha256": "1acd64ff8f7bce8fa16a5aeed055e4395bd6d2d75785103cb757962b2a9ba408",
@@ -150,12 +246,28 @@
       "bytes": 2854
     },
     "review-spec.js": {
-      "sha256": "1ce391a6b81dbd67c729145deaa48297ef46fd59913587ebeb6ddadbc4932fde",
-      "bytes": 56597
+      "sha256": "0969fd73655dfdec82d0db4d26f162f2525e76d59dcd05d1599f213aa795c9fc",
+      "bytes": 56704
+    },
+    "spec/handoff/index.html": {
+      "sha256": "c6ef666f2404816d345a146dbf2790b7a3d2424bb14c3635f52ce6be5b4635b7",
+      "bytes": 826
+    },
+    "spec/history/index.html": {
+      "sha256": "dfcfedc7645364d5ef951634b95bb13070d08ad350132be06a6319e3c1fc7b5e",
+      "bytes": 826
+    },
+    "spec/index.html": {
+      "sha256": "b029addf129e7b0352c52f3bb48a87003a55814d1f6241536ed78778e269f214",
+      "bytes": 815
+    },
+    "spec/menus/index.html": {
+      "sha256": "5f557338a1df271e16189cd824934f2e416d6fc1f031769628910dad5d726780",
+      "bytes": 824
     },
     "studio.js": {
-      "sha256": "c85d0bb669649812963168e025d0f8c55abdbfb7d35ab42b1830a876b010d6c8",
-      "bytes": 53805
+      "sha256": "7eeaaf0680dd825abd18e1c9c25b8f586b4f2ab10ed03e9783aa576435066a8b",
+      "bytes": 56130
     },
     "work-feed/account-avatar.png": {
       "sha256": "a6ff24b5e6a211574bbb97a027435daad499d2b330e6aa3dff6961ff9c8d6ff3",

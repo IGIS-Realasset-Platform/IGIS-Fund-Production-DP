@@ -169,12 +169,16 @@ export const handoffSections=[
 ];
 const tabs=[['design','공통 디자인'],['menus','메뉴별 변경 기능'],['handoff','원본 반영 안내'],['history','수정 기록']];
 export function installReviewSpec(A){
- let current='design',menu='navigation';
+ let menu='navigation';
+ A.tabContracts.spec=tabs.map(([id])=>id);
  const esc=v=>A.esc(String(v??''));
  const card=s=>`<section class="review-spec-card" data-spec-section="${esc(s.id)}"><header><h2>${esc(s.title)}</h2><p>${esc(s.intro)}</p></header><dl>${s.items.map(i=>`<div class="review-spec-item"><dt>${esc(i.title)}</dt><dd><p>${esc(i.content)}</p>${i.note?`<p class="review-spec-note">${esc(i.note)}</p>`:''}</dd></div>`).join('')}</dl><details class="review-spec-sources"><summary>구현 위치 · 반영 근거</summary><ul>${s.sources.map(p=>`<li><code>${esc(p)}</code></li>`).join('')}</ul></details></section>`;
  const intro=`<div class="review-spec-intro"><div><strong>UX/UI 개편 · 원본 반영 명세</strong><p>2026.11.16 기준 · 현행 코드와 최종 요청을 기준으로 정리한 검토본입니다. 기존 기능의 디자인 변경과 새 연결·저장 기능을 구분했습니다.</p></div></div>`;
  const audit=()=>{const authors=new Set(['design.preview@igisam.com','jk.jeon@igisam.com']);const records=(A.state.auditEvents||[]).filter(r=>authors.has(String(r.actor||'').toLowerCase()));const projects=new Map((A.state.projects||[]).map(p=>[p.id,p.name]));return `<p class="review-spec-history-note">검토 중 자료를 수정한 기록입니다. UI 코드 변경 전체 목록이 아니며, 현재 디자인·기능 기준은 앞의 명세를 참고합니다.</p>`+A.panel('로컬 수정 기록',records.length?A.table(['시각','프로젝트','행위','변경내용'],records.map(r=>[esc(A.formatTimestamp(r.at)),esc(projects.get(r.projectId)||r.projectId||'—'),esc(r.action),A.btn('변경 전후','audit-detail',{id:r.id})])):A.empty('등록된 수정 이력이 없습니다.'));};
- A.register('spec',()=>`<div class="review-spec">${intro}<nav class="review-spec-tabs" aria-label="명세 구분">${tabs.map(([id,label])=>`<button type="button" class="btn ${id===current?'is-active':''}" data-action="studio-spec-section" data-id="${id}" aria-pressed="${id===current}">${label}</button>`).join('')}</nav>${current==='history'?audit():current==='menus'?`<div class="review-spec-layout"><nav class="review-spec-menu" aria-label="메뉴별 명세">${menuSections.map(s=>`<button type="button" data-action="studio-spec-menu" data-id="${s.id}" class="${menu===s.id?'is-active':''}" aria-pressed="${menu===s.id}">${esc(s.title)}</button>`).join('')}</nav><div class="review-spec-content">${card(menuSections.find(s=>s.id===menu)||menuSections[0])}</div></div>`:(current==='handoff'?handoffSections:designSections).map(card).join('')}</div>`);
- A.on('studio-spec-section',button=>{if(!tabs.some(([id])=>id===button.dataset.id))return;current=button.dataset.id;A.render();});
+ A.register('spec',()=>{
+  const current=tabs.some(([id])=>id===A.ui.tabs.spec)?A.ui.tabs.spec:'design';
+  return `<div class="review-spec">${intro}<nav class="review-spec-tabs" aria-label="명세 구분">${tabs.map(([id,label])=>`<button type="button" class="btn ${id===current?'is-active':''}" data-action="studio-spec-section" data-id="${id}" aria-pressed="${id===current}">${label}</button>`).join('')}</nav>${current==='history'?audit():current==='menus'?`<div class="review-spec-layout"><nav class="review-spec-menu" aria-label="메뉴별 명세">${menuSections.map(s=>`<button type="button" data-action="studio-spec-menu" data-id="${s.id}" class="${menu===s.id?'is-active':''}" aria-pressed="${menu===s.id}">${esc(s.title)}</button>`).join('')}</nav><div class="review-spec-content">${card(menuSections.find(s=>s.id===menu)||menuSections[0])}</div></div>`:(current==='handoff'?handoffSections:designSections).map(card).join('')}</div>`;
+ });
+ A.on('studio-spec-section',button=>{if(tabs.some(([id])=>id===button.dataset.id))A.go('spec',button.dataset.id);});
  A.on('studio-spec-menu',button=>{if(!menuSections.some(s=>s.id===button.dataset.id))return;menu=button.dataset.id;A.render();});
 }

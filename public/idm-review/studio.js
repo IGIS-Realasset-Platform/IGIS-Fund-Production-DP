@@ -5,6 +5,7 @@ import {decorateIssues,installIssueForms} from './issues.js';
 import {decorateCostDetail} from './cost-detail.js';
 import {decoratePermits,decoratePermitList,decorateLand} from './permits.js';
 import {installReviewSpec} from './review-spec.js';
+import {pageAt,pageFor} from './page-routes.js';
 import('./finance-milestones.js').then(({installMilestoneCapture})=>installMilestoneCapture(App)).catch(error=>console.error('단계 입력 연결:',error));
 
 const screens={
@@ -96,10 +97,7 @@ let feedHost;
 App.register('feed',()=>'');
 function syncFeed() {
  const open=App.ui.view==='feed';
- const url=new URL(location.href);
- let leftFeed=false;
  if(open){
-  url.searchParams.set('screen','feed');
   if(!feedHost&&mainScroll){
    feedHost=document.createElement('div');
    feedHost.className='content studio-feed-host';
@@ -115,13 +113,8 @@ function syncFeed() {
    const projects=JSON.stringify(Array.from(options,option=>[option.value,option.text]));
    if(frame.dataset.feedProjects!==projects)frame.dataset.feedProjects=projects;
   }
- }else if(url.searchParams.get('screen')==='feed'&&feedHost){
-  leftFeed=true;
-  for(const key of ['screen','logId','commentId'])url.searchParams.delete(key);
  }
  if(feedHost)feedHost.hidden=!open;
- if(url.href!==location.href)window.history.replaceState(window.history.state,'',url);
- if(leftFeed)feedHost.querySelector('iframe')?.contentWindow?.dispatchEvent(new PopStateEvent('popstate'));
 }
 if(mainScroll){
  const syncScrollbarGutter=()=>{
@@ -254,26 +247,107 @@ const stamp=document.querySelector('.topbar-context-label');
 if(stamp)stamp.textContent=lastUpdate;
 
 let lastHeader=null;
-const requestedKey=new URL(location.href).searchParams.get('screen');
-const linkedPage=Object.hasOwn(screens,requestedKey)?screens[requestedKey]:null;
-let initialPage=history.state?.studioPage||linkedPage;
+const pageBase=new URL('./',import.meta.url);
+const addressPage=()=>pageAt(new URL(location.href),pageBase);
+const legacyPage=history.state?.studioPage;
+const legacyRoute=legacyPage&&pageFor(legacyPage.view,legacyPage.tab);
+let initialPage=legacyRoute&&location.pathname===pageBase.pathname&&!location.search
+ ?{route:legacyRoute,projectId:legacyPage.projectId}:addressPage();
+let displayedPage=null;
+let replacingPage=false;
+let restoringHistory=null;
+const historyPosition=()=>window.navigation?.currentEntry?.index ?? history.state?.studioPageStep ?? 0;
+let displayedPosition=historyPosition();
+
+const samePage=(a,b)=>a?.route===b?.route&&a?.projectId===b?.projectId;
+function currentPage(){
+ const {view,tabs,projectId,permitLayout}=App.ui;
+ const route=pageFor(view,tabs[view],permitLayout);
+ return route?{route,projectId:route.project?App.current()?.id||projectId||'':''}:null;
+}
+
+function pageURL(page){
+ const current=new URL(location.href);
+ const url=new URL(page.route.path+'/',pageBase);
+ if(page.projectId)url.searchParams.set('project',page.projectId);
+ if(page.route.view==='feed'){
+  url.searchParams.set('screen','feed');
+  if(addressPage()?.route===page.route){
+   for(const key of ['logId','commentId']){
+    const value=current.searchParams.get(key);
+    if(value)url.searchParams.set(key,value);
+   }
+  }
+ }
+ if(!displayedPage||replacingPage||samePage(displayedPage,page))url.hash=current.hash;
+ return url;
+}
 
 function rememberPage(){
- const {view,tabs,projectId}=App.ui;
- const tab=tabs[view]||'';
- const previous=history.state?.studioPage;
- if(previous?.view===view&&previous.tab===tab&&previous.projectId===projectId)return;
- history.replaceState({...history.state,studioPage:{view,tab,projectId}},'');
+ const page=currentPage();
+ if(!page)return;
+ const previous=displayedPage;
+ const url=pageURL(page);
+ const replace=replacingPage||!previous||samePage(previous,page);
+ if(url.href!==location.href||!previous){
+  const step=history.state?.studioPageStep??0;
+  history[replace?'replaceState':'pushState']({studioPageStep:step+(replace?0:1)},'',url);
+ }
+ displayedPage=page;
+ displayedPosition=historyPosition();
+ replacingPage=false;
+ if(previous?.route.view==='feed'&&page.route.view!=='feed'){
+  feedHost?.querySelector('iframe')?.contentWindow?.dispatchEvent(new PopStateEvent('popstate'));
+ }
 }
 
-function restorePage(page){
- const available=[...document.querySelectorAll('#sidebar .nav-btn')].some(button=>button.dataset.view===page.view);
- if(!available)return false;
- const tab=App.tabContracts[page.view]?.includes(page.tab)?page.tab:'';
- const projectId=App.state.projects.some(project=>project.id===page.projectId)?page.projectId:'';
- // Direct links retain mobile sidebar behavior. Reloads retain the sidebar setting.
- return App.go(page.view,tab,projectId,{fromSidebar:page===linkedPage});
+function restorePage(page,{fromSidebar=false}={}){
+ const {route}=page;
+ if(!App.canUseView(route.view)){
+  if(App.ui.view==='portfolio')return false;
+  return App.go('portfolio');
+ }
+ const projects=App.state.projects.filter(project=>!project.deletedAt);
+ const projectId=route.project?[page.projectId,App.current()?.id,projects[0]?.id].find(id=>projects.some(project=>project.id===id))||'':'';
+ const matches=samePage(currentPage(),{route,projectId});
+ if(matches)return false;
+ if(route.layout)App.ui.permitLayout=route.layout;
+ if(route.view==='law'&&route.tab==='search'&&!App.tabContracts.law.includes('search'))App.tabContracts.law.push('search');
+ return App.go(route.view,route.tab||'',projectId,{fromSidebar});
 }
+
+window.addEventListener('popstate',()=>{
+ if(!displayedPage)return;
+ if(restoringHistory){
+  const move=restoringHistory;
+  restoringHistory=null;
+  move.returned=true;
+  if(move.approved)history.go(move.delta);
+  return;
+ }
+ const page=addressPage();
+ const position=historyPosition();
+ if(!page)return;
+ if(samePage(page,displayedPage)){displayedPosition=position;return;}
+ let move=null;
+ const allowed=App.leaveDraft(()=>{
+  if(move){
+   if(move.returned){restoringHistory=null;history.go(move.delta);}
+   else move.approved=true;
+   return;
+  }
+  replacingPage=true;
+  if(document.getElementById('app-dialog')?.open)App.closeModal();
+  if(!restorePage(page))rememberPage();
+ });
+ if(!allowed){
+  const delta=position-displayedPosition;
+  if(delta){
+   move=restoringHistory={delta,returned:false,approved:false};
+   history.go(-delta);
+  }
+ }
+});
 const navSymbols={
  project:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h1m4 0h1m-6 4h1m4 0h1m-5 9v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4"/>',
  portfolio:'<path class="nav-icon-fill" d="m3.5 10.5 7.2-6.1a2 2 0 0 1 2.6 0l7.2 6.1H19V18a2 2 0 0 1-2 2h-2.8v-4a2.2 2.2 0 0 0-4.4 0v4H7a2 2 0 0 1-2-2v-7.5Z"/>',
@@ -910,7 +984,7 @@ function update(){
  lastHeader=heading;
  if(initialPage){
   const page=initialPage;initialPage=null;
-  if(restorePage(page))return;
+  if(restorePage(page,{fromSidebar:location.pathname===pageBase.pathname&&new URLSearchParams(location.search).has('screen')}))return;
  }
  rememberPage();
  if(App.ui.view==='settings'){
