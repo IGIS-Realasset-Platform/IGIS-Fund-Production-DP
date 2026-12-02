@@ -4,6 +4,7 @@ import {readFile,writeFile,mkdir,copyFile,readdir,mkdtemp,rm} from 'node:fs/prom
 import {tmpdir} from 'node:os';
 import {resolve,join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {pageRoutes} from '../local-preview/page-routes.js';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const args=process.argv.slice(2),option=name=>{const n=args.indexOf(name);return n<0?null:args[n+1];};
 const output=resolve(option('--out')||join(root,'dist/review'));
@@ -35,6 +36,22 @@ try{
   .replace('</head>','<link rel="stylesheet" href="./design.css"><script src="./review-config.js"></script><script src="./review-client.js"></script></head>')
   .replace(/<\/body><\/html>$/,'<script type="module" src="./studio.js"></script></body></html>');
  await writeFile(join(output,'index.html'),html);await writeFile(join(output,'.nojekyll'),'');
+ // Give a static host real entry points while sharing the large application shell.
+ for(const {path} of pageRoutes){
+  const directory=join(output,path);
+  await mkdir(directory,{recursive:true});
+  const shell='../'.repeat(path.split('/').length)+'index.html';
+  const entry=`<!doctype html><html lang="ko"><head><meta charset="utf-8">${meta}<title>IDM 개발사업관리</title></head><body><script>
+const entry=new URL(location.href);
+if(!entry.pathname.endsWith('/')&&!entry.pathname.endsWith('/index.html'))entry.pathname+='/';
+const url=new URL(${JSON.stringify(shell)},entry);
+url.search=location.search;
+url.hash=location.hash;
+url.searchParams.set('page',${JSON.stringify(path)});
+location.replace(url);
+</script></body></html>`;
+  await writeFile(join(directory,'index.html'),entry);
+ }
  const config={...context,seedHash:manifest.seedHash};
  await writeFile(join(output,'review-config.js'),'window.__IDM_REVIEW__='+JSON.stringify(config).replaceAll('<','\\u003c')+';\n');
  await copyFile(join(root,'scripts/review/review-client.js'),join(output,'review-client.js'));

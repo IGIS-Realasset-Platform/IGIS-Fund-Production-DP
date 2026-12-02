@@ -816515,5 +816515,6 @@
 "LOCAL-UI-320":{"component":"전체 공정맵 계획 색, 막대 높이 정렬, 제목과 범례","implementation":"하늘색 #68A9CB, 막대 묶음 세로 중앙, 제목과 계획 아이콘 사이 10px 추가","browser":"Chrome 월간·주간 색과 중앙·6px·제목 간격 20px·눈금 확인","serverSave":"로컬 리비전 30 캡처","preserved":"실제 색, 일정 값·날짜·상세 연결"},
 "LOCAL-UI-321":{"component":"전체 공정맵 막대·다이아의 일정 말풍선","implementation":"공통 말풍선에서 기간과 날짜·기록 제목 표시","browser":"Chrome 월간·주간, 마우스·키보드·Escape, 날짜와 상세·지연 연결 확인","serverSave":"로컬 리비전 30 캡처","preserved":"공정맵의 일정 값·색·막대 위치 및 상세 연결"},
 "LOCAL-UI-322":{"component":"공정맵 부모 막대·그룹 버튼·제목 열","implementation":"부모는 말풍선, 그룹명·화살표로 펼침·접힘, 410px와 글씨·간격 조정","browser":"Chrome 세 그룹 조작, 상태 유지, 개별 상세, 월·주간과 제목 열 치수 확인","serverSave":"로컬 리비전 30 캡처","preserved":"일정 값·말풍선·개별 기록과 상세 연결"},
-"LOCAL-UI-323":{"component":"공정맵 소제목과 설계·시공 일정 팝업","implementation":"건수·진행내용 한 줄, 계획·실제 비교 표와 일정명·상태·전체 진행내용","browser":"Chrome 데스크톱·390px 날짜 비교, 조회·등록·저장·취소와 공정맵 반영 확인","serverSave":"격리 환경 확인·로컬 리비전 30 캡처","preserved":"일정 원자료·검증·인허가와 착공·준공 상세 흐름"}
+"LOCAL-UI-323":{"component":"공정맵 소제목과 설계·시공 일정 팝업","implementation":"건수·진행내용 한 줄, 계획·실제 비교 표와 일정명·상태·전체 진행내용","browser":"Chrome 데스크톱·390px 날짜 비교, 조회·등록·저장·취소와 공정맵 반영 확인","serverSave":"격리 환경 확인·로컬 리비전 30 캡처","preserved":"일정 원자료·검증·인허가와 착공·준공 상세 흐름"},
+"LOCAL-UI-324":{"component":"메뉴·하위 탭·프로젝트 주소와 Feed 직접 링크","implementation":"페이지별 경로와 브라우저 탐색","browser":"Chrome 27개 주소, 사업·탭 복원, 뒤로·앞으로, 모바일, 입력 보호 및 Feed 식별자 보존 확인","serverSave":"로컬 리비전 30 동일 캡처·정적 패키지 검증·격리 서버 확인","preserved":"업무 자료·권한·입력 보호 및 Feed 공유 링크"}
 }

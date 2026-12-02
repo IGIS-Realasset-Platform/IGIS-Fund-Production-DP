@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve,join,dirname,relative} from 'node:path';
+import {pageRoutes} from '../local-preview/page-routes.js';
 const directory=resolve(process.argv[2]||'dist/review');
 const read=name=>readFile(join(directory,name));
 const version=JSON.parse(await read('review-version.json'));
@@ -21,6 +22,8 @@ for(const name of await readdir(directory,{recursive:true})){
  }
 }
 assert.equal(actual.length,Object.keys(version.files).length+1);
+for(const {path} of pageRoutes)assert(version.files[path+'/index.html'],'페이지 진입 파일 누락: '+path);
+assert(version.files['page-routes.js'],'페이지 주소 모듈 누락');
 for(const name of ['index.html','review-config.js','review-client.js','studio.js','issues.js','finance-overview.js','finance-capital.js','finance-stage-fields.js','finance-milestones.js','finance-stage-editor-ui.js','finance-stage-editor-model.js','local-account-photo.png','work-feed/account-avatar.png','review-data/access-screen-capture.json','review-data/stakeholders.json'])assert(version.files[name],name);
 const workspace=await read('review-data/workspace.json');assert.equal(hash(workspace),version.workspaceSha256);
 const state=JSON.parse(workspace);assert.equal(state.projects.filter(p=>!p.deletedAt).length,3);

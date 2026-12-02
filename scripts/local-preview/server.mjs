@@ -9,6 +9,7 @@ import {createHash} from 'node:crypto';
 import {auxiliaryRead} from './aux.mjs';
 import {createSharedDirectoryReader} from './feed/shared-directory.mjs';
 import {openFinanceStageStore} from './finance-stage-store.mjs';
+import {pageRouteAt} from './page-routes.js';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const asset=name=>readFileSync(new URL(name,import.meta.url),'utf8');
@@ -84,7 +85,7 @@ export async function startPreview({port=4178,directory=join(root,'.build/local-
     return send(status,status<300?{...result,stages:financeStages.list(projectId)}:result);
    }
    if(req.method==='GET'){
-    if(pathname==='/')return send(200,render(),'text/html; charset=utf-8');
+    if(pathname==='/'||pathname==='/index.html'||pageRouteAt(pathname))return send(200,render(),'text/html; charset=utf-8');
     if(pathname==='/work-feed/'){
      res.setHeader('Content-Security-Policy',csp.replace("connect-src 'self'","connect-src 'self' blob:").replace("frame-ancestors 'none'","frame-ancestors 'self'"));
      const html=asset('feed/index.html');
@@ -109,7 +110,7 @@ export async function startPreview({port=4178,directory=join(root,'.build/local-
      if(pathname.endsWith('account-avatar')&&existsSync(photo))return send(200,readFileSync(photo),'image/png');
      return send(200,asset('feed/default_avatar.svg'),'image/svg+xml');
     }
-    if(['/review-spec.js','/review-spec.css','/design.css','/studio.js','/issues.js','/portfolio.js','/portfolio.css','/cost-detail.js','/cost-detail.css','/permits.js','/permits.css','/finance-overview.js','/finance-overview.css','/finance-stage-fields.js','/finance-milestones.js','/finance-capital.js','/finance-stage-editor-model.js','/finance-stage-editor-ui.js'].includes(pathname))return send(200,asset(pathname.slice(1)),pathname.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8');
+    if(['/review-spec.js','/review-spec.css','/design.css','/studio.js','/page-routes.js','/issues.js','/portfolio.js','/portfolio.css','/cost-detail.js','/cost-detail.css','/permits.js','/permits.css','/finance-overview.js','/finance-overview.css','/finance-stage-fields.js','/finance-milestones.js','/finance-capital.js','/finance-stage-editor-model.js','/finance-stage-editor-ui.js'].includes(pathname))return send(200,asset(pathname.slice(1)),pathname.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8');
     if(pathname==='/InterVariable.woff2')return send(200,readFileSync(new URL('InterVariable.woff2',import.meta.url)),'font/woff2');
     if(pathname==='/api/workspace')return send(200,envelope());
     if(pathname==='/api/session')return send(200,{authenticated:true,email:identity.email,userId:identity.id,newAccountCreated:false});

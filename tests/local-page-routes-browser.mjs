@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {copyFile,mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import {startPreview} from '../scripts/local-preview/server.mjs';
+
+const directory=resolve('dist/review'),prefix='/idm-review/';
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const mime={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2'};
+const server=http.createServer(async(req,res)=>{
+ const pathname=new URL(req.url,'http://localhost').pathname;
+ if(req.method!=='GET'||!pathname.startsWith(prefix)){res.writeHead(404).end();return;}
+ const file=join(directory,pathname.slice(prefix.length),pathname.endsWith('/')?'index.html':'');
+ try{
+  const body=await readFile(file);
+  res.writeHead(200,{'content-type':mime[file.split('.').at(-1)]||'application/octet-stream'}).end(body);
+ }catch{res.writeHead(404).end();}
+});
+const id='TEST-20261016-B';
+const routes=[
+ ['projects','portfolio'],['overview','overview','',true],['cost','cost','overview',true],
+ ['cost/detail','cost','detail',true],['cost/benchmark','cost','benchmark',true],
+ ['financing','finance','loans',true],['process','permit','construction',true],
+ ['process/land','permit','land',true],['process/permits','permit','permits',true,'list'],
+ ['process/permits/map','permit','permits',true,'map'],['process/permits/actions','permit','permits',true,'actions'],
+ ['process/sales','permit','sales',true],['process/registration','permit','registration',true],
+ ['documents','document','contracts',true],['reports','report','generate',true],['partners','company'],
+ ['laws','law','recent'],['laws/catalog','law','catalog'],['laws/search','law','search'],['feed','feed'],
+ ['spec','spec','design'],['spec/menus','spec','menus'],['spec/handoff','spec','handoff'],['spec/history','spec','history'],
+ ['access','settings','people'],['access/organizations','settings','organizations'],['access/projects','settings','projects'],
+];
+let browser;
+try{
+ await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok));
+ const base='http://127.0.0.1:'+server.address().port+prefix;
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+ const context=await browser.newContext(),page=await context.newPage();
+ const errors=[],writes=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await context.route('**/*',route=>{
+  const request=route.request();
+  if(request.method()!=='GET')writes.push(request.url());
+  return request.method()==='GET'&&request.url().startsWith(base)?route.continue():route.abort();
+ });
+ page.setDefaultTimeout(9000);
+ async function matches(target,path,view,tab,projectId,layout){
+  try{
+   await target.waitForFunction(({url,view,tab,projectId,layout})=>{
+    const {ui}=typeof App==='undefined'?{}:App;
+    return location.href===url&&ui?.view===view&&(!tab||ui.tabs[view]===tab)
+     &&(!projectId||App.current()?.id===projectId)&&(!layout||(ui.permitLayout||'list')===layout)
+     &&!!document.querySelector('#content h1');
+   },{url:base+path,view,tab,projectId,layout});
+  }catch(error){throw new Error('주소 복원 실패: '+path+' (현재 '+target.url()+')', {cause:error});}
+ }
+
+ await page.goto(base);
+ await matches(page,'projects/','portfolio');
+ for(const [path,view,tab,project,layout] of routes){
+  const query=project?'?project='+id:view==='feed'?'?screen=feed':'';
+  await page.goto(base+path+'/'+query);
+  await matches(page,path+'/'+query,view,tab,project?id:'',layout);
+ }
+ await page.goto(base+'?screen=finance&project='+id);
+ await matches(page,'financing/?project='+id,'finance','loans',id);
+ await page.goto(base+'process/land/?project=UNKNOWN');
+ await page.waitForFunction(()=>App.ui.view==='permit'&&App.ui.tabs.permit==='land'&&!location.search.includes('UNKNOWN'));
+ await page.goto(base+'overview/?project=TEST-20261016-A');
+ await matches(page,'overview/?project=TEST-20261016-A','overview','','TEST-20261016-A');
+ await page.goto(base+'projects/');
+ await page.locator('#sidebar [data-view="cost"]').click();
+ await page.waitForURL(/\/cost\/\?project=/);
+ await page.locator('#content [data-tab="detail"]').click();
+ await page.waitForURL(/\/cost\/detail\/\?project=/);
+ await page.locator('#sidebar-project-select').selectOption(id);
+ const detailPath='cost/detail/?project='+id;
+ await matches(page,detailPath,'cost','detail',id);
+ await page.goBack();
+ await matches(page,'cost/detail/?project=TEST-20261016-A','cost','detail','TEST-20261016-A');
+ await page.goForward();
+ await matches(page,detailPath,'cost','detail',id);
+ await page.setViewportSize({width:700,height:900});
+ await page.locator('#sidebar [data-action="sidebar-toggle"]').click();
+ await page.reload();
+ await matches(page,detailPath,'cost','detail',id);
+ assert.equal(await page.locator('#sidebar').isHidden(),true);
+ const copied=await context.newPage();
+ await copied.goto(page.url());
+ await matches(copied,detailPath,'cost','detail',id);
+ await copied.close();
+
+ await page.goto(base+'process/permits/?project='+id);
+ await page.locator('#content [data-action="permit-layout"][data-layout="map"]').click();
+ await matches(page,'process/permits/map/?project='+id,'permit','permits',id,'map');
+ await page.locator('#content [data-action="permit-layout"][data-layout="actions"]').click();
+ await matches(page,'process/permits/actions/?project='+id,'permit','permits',id,'actions');
+ await page.goBack();
+ await matches(page,'process/permits/map/?project='+id,'permit','permits',id,'map');
+ await page.goForward();
+ await matches(page,'process/permits/actions/?project='+id,'permit','permits',id,'actions');
+
+ await page.evaluate(()=>App.setDraftGuard({label:'주소 이동 검수',isDirty:()=>true,discard:()=>{}}));
+ await page.goBack();
+ const alert=page.locator('#app-dialog');
+ await alert.getByText('저장하지 않은 변경',{exact:true}).waitFor();
+ await matches(page,'process/permits/actions/?project='+id,'permit','permits',id,'actions');
+ await alert.getByRole('button',{name:'계속 편집'}).click();
+ await matches(page,'process/permits/actions/?project='+id,'permit','permits',id,'actions');
+ await page.goBack();
+ await alert.getByRole('button',{name:'변경 버리고 이동'}).click();
+ await matches(page,'process/permits/map/?project='+id,'permit','permits',id,'map');
+
+ await page.goto(base+'?screen=feed&logId=example&commentId=example-comment',{waitUntil:'domcontentloaded'});
+ await matches(page,'feed/?screen=feed&logId=example&commentId=example-comment','feed');
+ await page.locator('.studio-feed-host iframe').waitFor();
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(writes,[]);
+ const fixture=await mkdtemp(join(tmpdir(),'idm-route-preview-'));
+ let localServer;
+ try{
+  await copyFile('deployment/review-data/workspace.json',join(fixture,'original-workspace.json'));
+  localServer=await startPreview({port:0,directory:fixture});
+  const local='http://127.0.0.1:'+localServer.address().port;
+  const response=await fetch(local+'/process/permits/map/?project='+id);
+  assert.equal(response.status,200);
+  assert.match(await response.text(),/src="\/studio\.js"/);
+  assert.equal((await fetch(local+'/page-routes.js')).status,200);
+  assert.equal((await fetch(local+'/process/invalid/')).status,404);
+ }finally{
+  if(localServer)await new Promise(resolve=>localServer.close(resolve));
+  await rm(fixture,{recursive:true,force:true});
+ }
+ console.log('27개 정적 주소, 사업·하위 탭 복원, 브라우저 이동·편집 보호, 이전 Feed 주소 및 로컬 직접 주소 확인');
+}finally{
+ await browser?.close();
+ await new Promise(resolve=>server.close(resolve));
+}
