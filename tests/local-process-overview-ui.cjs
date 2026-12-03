@@ -25,6 +25,10 @@ for(const [date,display] of [
 ]){
  await page.evaluate(value=>{App.current().construction.plannedStart=value;App.render()},date);
  assert.equal(await startLine.textContent(),'착공예정일 '+display);
+ const labelGap=await startLine.evaluate(el=>
+  el.lastElementChild.getBoundingClientRect().left-el.firstElementChild.getBoundingClientRect().right
+ );
+ assert.ok(Math.abs(labelGap-10)<0.1,'착공예정일 항목명 간격 '+labelGap);
  const marker=startLine.locator('.construction-countdown');
  if(display==='—')assert.equal(await marker.count(),0);
  else{
