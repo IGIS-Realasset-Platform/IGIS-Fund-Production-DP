@@ -152,7 +152,7 @@ async function checkMonthLines(){
    rowColors:rows.flatMap(row=>[...row.cells].map(cell=>getComputedStyle(cell).borderBottomColor))
   };
  });
- const monthColor='rgba(0, 0, 0, 0.07)',yearColor='rgba(0, 0, 0, 0.25)';
+ const monthColor='rgba(0, 0, 0, 0.14)',yearColor='rgba(0, 0, 0, 0.21)';
  assert.ok(measurements.monthOffsets.every(dx=>dx<=0.02),JSON.stringify(measurements.monthOffsets));
  assert.ok(measurements.yearOffsets.every(dx=>dx<=0.02),JSON.stringify(measurements.yearOffsets));
  assert.ok(Math.abs(measurements.rightGap)<0.1,'마지막 달 끝 여백: '+measurements.rightGap);
@@ -310,8 +310,8 @@ await week.click();assert.equal(await week.getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('[data-process-item]').count(),19);
 await checkTrackStyles();
 await checkVerticalLines('.permit-timeline-line,[data-process-month-line]');
-assert.equal(await panel.locator('.permit-timeline-week').first().evaluate(el=>getComputedStyle(el).borderRightColor),'rgb(201, 207, 214)');
-assert.equal(await panel.locator('tbody .permit-timeline-line').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(205, 208, 213)');
+assert.equal(await panel.locator('.permit-timeline-week').first().evaluate(el=>getComputedStyle(el).borderRightColor),'rgb(223, 230, 238)');
+assert.equal(await panel.locator('tbody .permit-timeline-line').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(228, 231, 237)');
 await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),'지구단위계획 결정',[
  ['구분','계획'],['계획 신청일',plannedStart],['승인 목표일',plannedEnd]
 ]);

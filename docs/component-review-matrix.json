@@ -816529,5 +816529,6 @@
 "LOCAL-UI-334":{"component":"인허가 묶음 말풍선의 기록 목록","implementation":"종류별 제목과 내용을 한 항목씩 표시","browser":"Chrome에서 2건·3건의 개별 표시와 상세 복귀 확인","serverSave":"검사 중 서버 쓰기 0, 리비전 32 캡처·공유 패키지 검증","preserved":"다이아 건수·상세·원자료"},
 "LOCAL-UI-336":{"component":"공정맵 그룹 펼침 버튼","implementation":"머리글과 공통 들여쓰기, 정사각형","browser":"Chrome에서 세 그룹의 왼쪽 끝과 14×14px 확인","preserved":"그룹 접기·펼치기, 일정 행 이동"},
 "LOCAL-UI-337":{"component":"월간 공정맵 눈금·마지막 열·일정명","implementation":"월 눈금 검정 8%·0.5px, 우측 외곽선 하나, 점 영역 뒤 2px","browser":"local-process-map-style.cjs 월간 경계·표시 폭·제목 및 보조 문구 정렬","preserved":"연도선·가로선·주간 눈금·날짜·그룹 버튼"},
-"LOCAL-UI-338":{"component":"공정맵 주·월 눈금 및 일정명 블릿","implementation":"주간 눈금 검정 10% 혼합, 월간 눈금 검정 7%, 블릿 문자 뒤 4px","browser":"local-process-map-style.cjs 눈금 색·치수·블릿 문자 위치 검사","preserved":"날짜축·연도선·행 구분선·제목 시작점"}
+"LOCAL-UI-338":{"component":"공정맵 주·월 눈금 및 일정명 블릿","implementation":"주간 눈금 검정 10% 혼합, 월간 눈금 검정 7%, 블릿 문자 뒤 4px","browser":"local-process-map-style.cjs 눈금 색·치수·블릿 문자 위치 검사","preserved":"날짜축·연도선·행 구분선·제목 시작점"},
+"LOCAL-UI-339":{"component":"공정맵 월간 월·연도 경계, 주간 눈금","implementation":"월 14%·0.5px, 연도 21%·1px, 주간 눈금 복원","browser":"local-process-map-style.cjs 머리글·본문·보기 전환","preserved":"일정 자료·가로선·블릿 위치"}
 }

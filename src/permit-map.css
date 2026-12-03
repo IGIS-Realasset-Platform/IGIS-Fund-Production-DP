@@ -183,7 +183,7 @@
 .dp-app #content .process-map-table thead tr:nth-child(2) .process-axis-cell{top:30px;height:28px}
 .process-axis-strip{display:flex;width:var(--permit-time-width);height:100%}
 .dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-unit{position:relative;top:0;left:auto;flex-shrink:0;box-sizing:border-box;height:30px;padding:6px 2px;border-bottom:1px solid #dce1e9;overflow:hidden}
-.dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-week{height:28px;padding:4px 1px;border-right:1px solid #c9cfd6;text-align:center}
+.dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-week{height:28px;padding:4px 1px;border-right:1px solid #dfe6ee;text-align:center}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead tr:nth-child(2) .process-axis-strip .permit-timeline-unit{top:0}
 
 /* LOCAL-UI-277: existing wide cards enclosed like the financing stage group. */
@@ -279,8 +279,7 @@
 /* LOCAL-UI-281: center both calendar header rows independently of table padding. */
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .permit-timeline-unit{display:flex;align-items:center;justify-content:center;padding:0 1px}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-unit{justify-content:flex-start;padding:0}
-.process-map-panel[data-process-zoom="week"] .permit-timeline-line{background:#cdd0d5}
-.process-map-panel[data-process-zoom="month"]{--process-grid-line:rgb(0 0 0 / 12%);--process-month-line:rgb(0 0 0 / 7%);--process-year-line:rgb(0 0 0 / 25%)}
+.process-map-panel[data-process-zoom="month"]{--process-grid-line:rgb(0 0 0 / 12%);--process-month-line:rgb(0 0 0 / 14%);--process-year-line:rgb(0 0 0 / 21%)}
 .process-map-panel[data-process-zoom="month"] .process-axis-strip{position:relative}
 .dp-app #content .process-map-panel[data-process-zoom="month"] .process-map-table thead .process-axis-strip .permit-timeline-unit{position:absolute;border-bottom-color:var(--process-grid-line)}
 .dp-app #content .process-map-table thead .process-year-unit:not(:first-child){border-left:1px solid var(--process-year-line)}
