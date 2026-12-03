@@ -44,15 +44,8 @@
     periods.push({kind,from:item[start],to:item[end],fromDay,toDay,...(permit?{fromLabel,toLabel}:{})});
    }
   }
-  const actualVariance=[];
-  if(permit){
-   for(const [milestone,planned,actual] of [['신청','plannedApplication','application'],['승인','expected','approval']]){
-    const target=day(item[planned]),recorded=day(item[actual]);
-    if(target!==null&&recorded!==null&&recorded>target)actualVariance.push([milestone+' 계획 대비',(recorded-target)+'일 늦음']);
-   }
-  }
   const periodLabels=permit?{planned:'계획 신청~승인 목표',actual:'실제 신청~승인'}:{planned:'계획 시작~완료',actual:'실제 시작~완료'};
-  return {id:item.id,name:item.name||(permit?'인허가':''),stage:permit?item.stage||'미확인':item.status||'',record:item,events,periods,action,section,periodLabels,actualVariance};
+  return {id:item.id,name:item.name||(permit?'인허가':''),stage:permit?item.stage||'미확인':item.status||'',record:item,events,periods,action,section,periodLabels};
  }
  function orderedRows(p,group,rows){
   const order=p.processScheduleOrder?.[group];
@@ -222,22 +215,22 @@
   return {id:group.key,name:group.name,events:[],periods,periodLabels:{planned:'계획 일정',actual:'실제 일정'},action:null};
  }
  function rowTooltip(row,group,delay){
-  const permit=group==='permits',amounts=[...(row.actualVariance||[])];
+  const permit=group==='permits',amounts=[];
   let comparison;
   if(row.record){
    const [planned,actual]=permit?permitDates:workDates;
    comparison=(permit?['신청','승인']:['시작','완료']).map((name,i)=>[
-    name,date(row.record[planned[i+1]]),date(row.record[actual[i+1]])
+    name,row.record[planned[i+1]],row.record[actual[i+1]]
    ]);
   }else{
    const planned=row.periods.find(period=>period.kind==='planned'),actual=row.periods.find(period=>period.kind==='actual');
-   comparison=[['시작',date(planned?.from),date(actual?.from)],['종료',date(planned?.to),date(actual?.to)]];
+   comparison=[['시작',planned?.from,actual?.from],['종료',planned?.to,actual?.to]];
   }
   if(delay){
    const dueLabel=permit?(delay.delayStage==='신청'?'계획 신청일':'승인 목표일'):'계획 완료일';
    amounts.push([(delay.delayStage||'완료')+' 지연',dueLabel+' '+date(delay.date)+' · '+delay.delayDays+'일 경과']);
   }
-  const text=[row.name,...comparison.map(([name,plan,actual])=>name+'  계획 '+plan+'  실제 '+actual),...amounts.map(pair=>pair.join(' '))].join('\n');
+  const text=[row.name,...comparison.map(([name,plan,actual])=>name+'  계획 '+date(plan)+'  실제 '+date(actual)),...amounts.map(pair=>pair.join(' '))].join('\n');
   return ' data-tip="'+E(text)+'" data-process-tip="'+E(JSON.stringify({title:row.name,comparison,amounts}))+'"';
  }
  function state(p){return A.ui.processMapGroups?.[p.id]||[];}

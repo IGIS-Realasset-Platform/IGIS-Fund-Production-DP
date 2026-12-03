@@ -43,7 +43,7 @@ async function checkWrappedText(label){
  });
  assert.ok(metrics.lines>=2&&metrics.visible,JSON.stringify(metrics));
 }
-async function checkMapTip(mark,title,comparison,{keyboard=false,expectedText=[],wrappedTitle=false}={}){
+async function checkMapTip(mark,title,comparison,{keyboard=false,wrappedTitle=false}={}){
  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  if(keyboard)await mark.focus();else{
   await mark.scrollIntoViewIfNeeded();
@@ -56,11 +56,25 @@ async function checkMapTip(mark,title,comparison,{keyboard=false,expectedText=[]
  assert.equal(await tooltip.locator('.studio-tooltip-title').textContent(),title);
  if(wrappedTitle)await checkWrappedText(tooltip.locator('.studio-tooltip-title'));
  const table=tooltip.locator('table.process-tip-comparison');
- assert.deepEqual((await table.locator('thead th').allTextContents()).slice(-2),['계획','실제']);
- const rows=await table.locator('tbody tr').evaluateAll(items=>items.map(tr=>[...tr.cells].map(cell=>cell.textContent)));
- assert.deepEqual(rows,comparison);
- const text=await tooltip.innerText();
- for(const value of expectedText)assert.ok(text.includes(value),text);
+ assert.deepEqual(await table.locator('thead th').allTextContents(),['계획','실제','계획 대비']);
+ const rows=await table.locator('tbody tr').evaluateAll(items=>items.map(tr=>{
+  const badge=tr.cells[3]?.querySelector('.lp-date-delta');
+  return {
+   cells:[...tr.cells].map(cell=>cell.textContent),
+   direction:badge ? [...badge.classList].find(name=>name.startsWith('is-')) : null,
+   color:badge ? getComputedStyle(badge).color : null
+  };
+ }));
+ const colors={'is-late':'rgb(225, 36, 54)','is-early':'rgb(6, 114, 229)','is-same':'rgb(98, 108, 125)'};
+ const utc=value=>Date.parse(value.replaceAll('.','-')+'T00:00:00Z');
+ const expected=comparison.map(([label,plan,actual])=>{
+  const days=plan==='—'||actual==='—'?null:(utc(actual)-utc(plan))/86400000;
+  const direction=days===null?null:days>0?'is-late':days<0?'is-early':'is-same';
+  const delta=days===null?'':days>0?'▲ '+days+'일':days<0?'▼ '+(-days)+'일':'계획대로';
+  return {cells:[label,plan,actual,delta],direction,color:colors[direction]||null};
+ });
+ assert.deepEqual(rows,expected);
+ assert.doesNotMatch(await tooltip.innerText(),/\d+일 (늦음|빠름)/);
  const style=await tooltip.evaluate(el=>{
   const css=getComputedStyle(el);
   return [css.backgroundColor,css.borderTopWidth,css.borderTopColor,Boolean(el.dataset.pointer)];
@@ -306,15 +320,47 @@ const dates=keys=>keys.map(key=>schedule[key].replaceAll('-','.'));
 const permitRow=panel.locator(`[data-process-item="${schedule.id}"]`);
 const [plannedStart,plannedEnd,actualStart,actualEnd]=dates(['plannedApplication','expected','application','approval']);
 const comparison=[['신청',plannedStart,actualStart],['승인',plannedEnd,actualEnd]];
-const lateDays=(Date.parse(schedule.application)-Date.parse(schedule.plannedApplication))/86400000;
-const pastVariance=lateDays>0?[lateDays+'일 늦음']:[];
 assert.equal(await panel.locator('tbody tr[data-process-group],tbody tr[data-process-item]').count(),await panel.locator('tbody tr[data-process-tip][data-tip]').count());
 assert.equal(await panel.locator('tbody tr [data-process-tip],tbody tr [data-tip]').count(),0,'행에 하나의 말풍선만 등록');
-await checkMapTip(permitRow.locator('.process-item-title'),schedule.name,comparison,{keyboard:true,expectedText:pastVariance});
+await checkMapTip(permitRow.locator('.process-item-title'),schedule.name,comparison,{keyboard:true});
 await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),schedule.name,comparison);
 await checkMapTip(permitRow.locator('.permit-timeline-period.actual'),schedule.name,comparison);
 const scheduled=await p.evaluate(()=>App.current().processScheduleItems.filter(row=>!row.deletedAt&&row.active!==false));
 const formatted=value=>value?value.replaceAll('-','.'): '—';
+async function checkWorkVariances(){
+ const design=scheduled.find(record=>record.group==='design');
+ const construction=scheduled.find(record=>record.group==='construction');
+ const fixture=[
+  {...design,plannedStart:'2028-02-29',actualStart:'2028-02-28',plannedEnd:'2028-03-10',actualEnd:'2028-03-12'},
+  {...construction,plannedStart:'',actualStart:'2027-04-11',plannedEnd:'2027-05-19',actualEnd:'2027-05-19'}
+ ];
+ async function show(entries){
+  await p.evaluate(entries=>{
+   const project=App.current();
+   for(const entry of entries){
+    const index=project.processScheduleItems.findIndex(item=>item.id===entry.id);
+    project.processScheduleItems[index]=entry;
+   }
+   App.render();
+  },entries);
+ }
+ await show(fixture);
+ try{
+  await checkMapTip(rowFor(design).locator('.process-item-title'),design.name,[
+   ['시작','2028.02.29','2028.02.28'],['완료','2028.03.10','2028.03.12']
+  ]);
+  await checkMapTip(rowFor(construction).locator('.process-item-title'),construction.name,[
+   ['시작','—','2027.04.11'],['완료','2027.05.19','2027.05.19']
+  ]);
+  const designRows=[fixture[0],...scheduled.filter(record=>record.group==='design'&&record.id!==design.id)];
+  const extent=(from,to)=>designRows.flatMap(record=>[record[from],record[to]]).filter(Boolean).sort();
+  const plans=extent('plannedStart','plannedEnd'),actuals=extent('actualStart','actualEnd');
+  await checkMapTip(panel.locator('[data-process-group="design"] .process-group-toggle'),'설계',[
+   ['시작',formatted(plans[0]),formatted(actuals[0])],['종료',formatted(plans.at(-1)),formatted(actuals.at(-1))]
+  ]);
+ }finally{await show([design,construction]);}
+}
+await checkWorkVariances();
 await checkMapTip(rowFor(pending).locator('.permit-timeline-event.actual'),pending.name,[
  ['신청',formatted(pending.plannedApplication),formatted(pending.application)],['승인',formatted(pending.expected),'—']
 ]);
@@ -387,6 +433,7 @@ for(const [index,{header,body}] of weekGrid.entries()){
 }
 assert.ok(weekGrid[0].body.every(week=>weekGrid[1].body.every(month=>Math.abs(month.left-week.left)>0.1)));
 await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),schedule.name,comparison);
+await checkWorkVariances();
 await expand.click();assert.equal(await expand.innerText(),'펼쳐보기');
 await p.setViewportSize({width:1900,height:1000});
 await p.waitForFunction(()=>document.querySelector('[data-process-map]').offsetWidth===1490);

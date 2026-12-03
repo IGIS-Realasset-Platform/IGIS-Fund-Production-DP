@@ -25,6 +25,17 @@ export function permitDateDifference(planned, actual) {
   return before == null || after == null ? null : (after - before) / 86400000;
 }
 
+// Shared by the permit list and the process map's actual-date column.
+export function scheduleDateDelta(planned, actual) {
+  const days = permitDateDifference(planned, actual);
+  if (days == null) return null;
+  const direction = days > 0 ? 'late' : days < 0 ? 'early' : 'same';
+  const text = days > 0 ? `▲ ${days}일` : days < 0 ? `▼ ${Math.abs(days)}일` : '계획대로';
+  const delta = element('span', 'lp-date-delta is-' + direction, text);
+  delta.setAttribute('aria-label', days > 0 ? `계획보다 ${days}일 늦음` : days < 0 ? `계획보다 ${Math.abs(days)}일 빠름` : '계획과 동일');
+  return delta;
+}
+
 function pair(cell, entries) {
   if (!cell || cell.querySelector('.lp-dates')) return;
   const list = element('dl', 'lp-dates');
@@ -39,14 +50,8 @@ function pair(cell, entries) {
       dd.className = 'lp-date-empty';
       dd.setAttribute('aria-label', label + ' 기록 없음');
     }
-    const difference = permitDateDifference(planned, value);
-    if (difference != null) {
-      const direction = difference > 0 ? 'late' : difference < 0 ? 'early' : 'same';
-      const text = difference > 0 ? `▲ ${difference}일` : difference < 0 ? `▼ ${Math.abs(difference)}일` : '계획대로';
-      const delta = element('span', 'lp-date-delta is-' + direction, text);
-      delta.setAttribute('aria-label', difference > 0 ? `계획보다 ${difference}일 늦음` : difference < 0 ? `계획보다 ${Math.abs(difference)}일 빠름` : '계획과 동일');
-      dd.append(delta);
-    }
+    const delta = scheduleDateDelta(planned, value);
+    if (delta) dd.append(delta);
     group.append(dt, dd); list.append(group);
   }
   cell.replaceChildren(list);

@@ -26,7 +26,7 @@ const context={
 const source=readFileSync(new URL('../scripts/local-preview/studio.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
 vm.runInNewContext(source,context);
 
-const portfolioSource=readFileSync(new URL('../scripts/local-preview/portfolio.js',import.meta.url),'utf8').replace(/^export /gm,'');
+const portfolioSource=readFileSync(new URL('../scripts/local-preview/portfolio.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
 const portfolioContext={document:{addEventListener(){}}};
 vm.runInNewContext(portfolioSource,portfolioContext);
 const {formatDisplayDates,formatDisplayLabels}=portfolioContext;

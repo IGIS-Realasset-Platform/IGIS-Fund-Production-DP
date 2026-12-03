@@ -1,3 +1,5 @@
+import {scheduleDateDelta} from './permits.js';
+
 // Decorate the real portfolio rows. The application's search handler replaces only
 // tbody's children; observing that boundary keeps the filters and their focus intact.
 const observed = new WeakMap();
@@ -227,7 +229,7 @@ function processComparisonTable(comparison) {
   const table = node('table', 'process-tip-comparison');
   const header = table.createTHead().insertRow();
   header.append(node('td', ''));
-  for (const label of ['계획', '실제']) {
+  for (const label of ['계획', '실제', '계획 대비']) {
     const heading = node('th', '', label);
     heading.scope = 'col';
     header.append(heading);
@@ -237,7 +239,10 @@ function processComparisonTable(comparison) {
     const row = body.insertRow();
     const heading = node('th', '', name);
     heading.scope = 'row';
-    row.append(heading, node('td', '', planned), node('td', '', actual));
+    const difference = node('td', '');
+    const delta = scheduleDateDelta(planned, actual);
+    if (delta) difference.append(delta);
+    row.append(heading, node('td', '', formatDisplayDates(planned) || '—'), node('td', '', formatDisplayDates(actual) || '—'), difference);
   }
   return table;
 }
