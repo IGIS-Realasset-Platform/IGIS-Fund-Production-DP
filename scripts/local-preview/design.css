@@ -373,12 +373,19 @@
   background:var(--surface);color:var(--ink);border:4px solid var(--studio-accent);
   border-radius:12px;box-shadow:none;overflow-wrap:anywhere;
  }
- #dp-chart-tooltip:has(>:is(.studio-chart-tip-details,.studio-chart-tip-note)){
+ #dp-chart-tooltip:has(>:is(.studio-chart-tip-details,.studio-chart-tip-note,.process-tip-comparison)){
   --chart-tip-row-gap:3px;
   padding:12px 14px;font-size:13px;line-height:20px;word-break:keep-all;
  }
  .studio-tooltip-title{font-size:14px;font-weight:700}
  .studio-tooltip-title + :is(.studio-chart-tip-details,.studio-chart-tip-note){margin-block-start:var(--chart-tip-row-gap)}
+ .process-tip-comparison{width:100%;margin-top:4px;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .process-tip-comparison :is(th,td){padding:2px 0;text-align:left}
+ .process-tip-comparison :is(th,td):not(:first-child){padding-inline-start:14px;text-align:right}
+ .process-tip-comparison th{font-weight:500;color:var(--muted)}
+ .process-tip-comparison thead{border-bottom:1px solid var(--line)}
+ .process-tip-comparison tbody td{font-weight:600}
+ .process-tip-comparison+.studio-chart-tip-details{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
  .studio-chart-tip-details{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--chart-tip-row-gap) 16px;margin-block-end:0;margin-inline:0}
  .studio-chart-tip-details dt{color:var(--muted)}
  .studio-chart-tip-details dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:proportional-nums}

@@ -34,8 +34,16 @@ async function checkGroupControls(){
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
  }
 }
-async function checkMapTip(mark,title,fields,notes='',keyboard=false,records){
- // Closing a detail dialog restores the originating map on the next paint.
+async function checkWrappedText(label){
+ const metrics=await label.evaluate(el=>{
+  const text=document.createRange();
+  text.selectNodeContents(el);
+  const lines=[...text.getClientRects()],box=el.getBoundingClientRect();
+  return {lines:lines.length,visible:lines.every(line=>line.top>=box.top-1&&line.bottom<=box.bottom+1&&line.right<=box.right+1)};
+ });
+ assert.ok(metrics.lines>=2&&metrics.visible,JSON.stringify(metrics));
+}
+async function checkMapTip(mark,title,comparison,{keyboard=false,expectedText=[],wrappedTitle=false}={}){
  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  if(keyboard)await mark.focus();else{
   await mark.scrollIntoViewIfNeeded();
@@ -44,21 +52,20 @@ async function checkMapTip(mark,title,fields,notes='',keyboard=false,records){
   await mark.hover();
  }
  await tooltip.waitFor();
+ assert.equal(await tooltip.count(),1);
  assert.equal(await tooltip.locator('.studio-tooltip-title').textContent(),title);
- assert.deepEqual(await tooltip.locator('dt').allTextContents(),fields.map(([label])=>label));
- assert.deepEqual(await tooltip.locator('dd').allTextContents(),fields.map(([,value])=>value));
- if(records){
-  const entries=tooltip.locator('.studio-chart-tip-records li');
-  assert.deepEqual(await entries.locator('strong').allTextContents(),records.map(([label])=>label));
-  assert.deepEqual(await entries.locator('span').allTextContents(),records.map(([,value])=>value).filter(Boolean));
-  assert.doesNotMatch(await tooltip.innerText(),/실제/);
- }
- if(notes)assert.equal(await tooltip.locator('.studio-chart-tip-note').textContent(),notes);
+ if(wrappedTitle)await checkWrappedText(tooltip.locator('.studio-tooltip-title'));
+ const table=tooltip.locator('table.process-tip-comparison');
+ assert.deepEqual((await table.locator('thead th').allTextContents()).slice(-2),['계획','실제']);
+ const rows=await table.locator('tbody tr').evaluateAll(items=>items.map(tr=>[...tr.cells].map(cell=>cell.textContent)));
+ assert.deepEqual(rows,comparison);
+ const text=await tooltip.innerText();
+ for(const value of expectedText)assert.ok(text.includes(value),text);
  const style=await tooltip.evaluate(el=>{
   const css=getComputedStyle(el);
-  return [css.backgroundColor,css.borderTopWidth,css.borderTopColor,getComputedStyle(el.querySelector('dd')).textAlign,Boolean(el.dataset.pointer)];
+  return [css.backgroundColor,css.borderTopWidth,css.borderTopColor,Boolean(el.dataset.pointer)];
  });
- assert.deepEqual(style,['rgb(255, 255, 255)','4px','rgb(37, 57, 133)','right',true]);
+ assert.deepEqual(style,['rgb(255, 255, 255)','4px','rgb(37, 57, 133)',true]);
  assert.equal(await mark.getAttribute('title'),null);
  await p.keyboard.press('Escape');
  await tooltip.waitFor({state:'hidden'});
@@ -298,23 +305,58 @@ assert.ok(schedule,'계획 및 실제 기간이 모두 등록된 인허가');
 const dates=keys=>keys.map(key=>schedule[key].replaceAll('-','.'));
 const permitRow=panel.locator(`[data-process-item="${schedule.id}"]`);
 const [plannedStart,plannedEnd,actualStart,actualEnd]=dates(['plannedApplication','expected','application','approval']);
-await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),schedule.name,[
- ['구분','계획'],['계획 신청일',plannedStart],['승인 목표일',plannedEnd]
+const comparison=[['신청',plannedStart,actualStart],['승인',plannedEnd,actualEnd]];
+const lateDays=(Date.parse(schedule.application)-Date.parse(schedule.plannedApplication))/86400000;
+const pastVariance=lateDays>0?[lateDays+'일 늦음']:[];
+assert.equal(await panel.locator('tbody tr[data-process-group],tbody tr[data-process-item]').count(),await panel.locator('tbody tr[data-process-tip][data-tip]').count());
+assert.equal(await panel.locator('tbody tr [data-process-tip],tbody tr [data-tip]').count(),0,'행에 하나의 말풍선만 등록');
+await checkMapTip(permitRow.locator('.process-item-title'),schedule.name,comparison,{keyboard:true,expectedText:pastVariance});
+await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),schedule.name,comparison);
+await checkMapTip(permitRow.locator('.permit-timeline-period.actual'),schedule.name,comparison);
+const scheduled=await p.evaluate(()=>App.current().processScheduleItems.filter(row=>!row.deletedAt&&row.active!==false));
+const formatted=value=>value?value.replaceAll('-','.'): '—';
+await checkMapTip(rowFor(pending).locator('.permit-timeline-event.actual'),pending.name,[
+ ['신청',formatted(pending.plannedApplication),formatted(pending.application)],['승인',formatted(pending.expected),'—']
 ]);
-await checkMapTip(permitRow.locator('.permit-timeline-period.actual'),schedule.name,[
- ['구분','실제'],['실제 신청일',actualStart],['실제 승인일',actualEnd],
- ...[['신청',schedule.plannedApplication,schedule.application],['승인',schedule.expected,schedule.approval]]
-  .filter(([,plan,actual])=>actual>plan)
-  .map(([milestone,plan,actual])=>[milestone+' 계획 대비',(Date.parse(actual)-Date.parse(plan))/86400000+'일 늦음'])
+for(const group of ['design','construction']){
+ const item=scheduled.find(record=>record.group===group);
+ const row=panel.locator(`[data-process-item="${item.id}"]`);
+ await checkMapTip(row.locator('.permit-timeline-name'),item.name,[
+  ['시작',formatted(item.plannedStart),formatted(item.actualStart)],
+  ['완료',formatted(item.plannedEnd),formatted(item.actualEnd)]
+ ]);
+}
+// Use an in-memory schedule name longer than the available left column.
+const longItem=scheduled.find(record=>record.group==='design');
+const longName='기본설계 및 인허가 협의에 따른 업무시설과 공용시설의 층별 평면 검토 및 설계도서 변경사항 확인';
+async function renameExample(name){
+ await p.evaluate(({id,name})=>{
+  App.current().processScheduleItems.find(record=>record.id===id).name=name;
+  App.render();
+ },{id:longItem.id,name});
+}
+await renameExample(longName);
+try{
+ const title=panel.locator(`[data-process-item="${longItem.id}"] .process-item-title`);
+ assert.equal(await title.textContent(),longName);
+ await checkWrappedText(title);
+ await checkMapTip(title,longName,[
+  ['시작',formatted(longItem.plannedStart),formatted(longItem.actualStart)],
+  ['완료',formatted(longItem.plannedEnd),formatted(longItem.actualEnd)]
+ ],{wrappedTitle:true});
+}finally{await renameExample(longItem.name);}
+const missing=permits.find(record=>!record.application&&!record.approval);
+await checkMapTip(rowFor(missing).locator('.permit-timeline-canvas'),missing.name,[
+ ['신청',formatted(missing.plannedApplication),'—'],['승인',formatted(missing.expected),'—']
 ]);
 await permitRow.locator('.permit-timeline-period.planned').click();
 await p.locator('#app-dialog[open] [data-permit-detail-id]').waitFor();
 await p.keyboard.press('Escape');
 await p.locator('#app-dialog').waitFor({state:'hidden'});
 assert.equal(await permitGroup.locator('.process-group-toggle').getAttribute('aria-expanded'),'true');
-await checkMapTip(permitGroup.locator('.permit-timeline-period.planned'),'인허가',[
- ['구분','계획'],['시작일','2025.08.01'],['종료일','2030.03.31']
-]);
+const groupComparison=[['시작','2025.08.01','—'],['종료','2030.03.31','—']];
+await checkMapTip(permitGroup.locator('.permit-timeline-period.planned'),'인허가',groupComparison);
+await checkMapTip(permitGroup.locator('.process-group-toggle'),'인허가',groupComparison,{keyboard:true});
 assert.ok(await p.locator('.process-timeline-scroll').evaluate(scroll=>scroll.scrollWidth<=scroll.clientWidth+1));
 await checkMonthLines();
 await week.click();assert.equal(await week.getAttribute('aria-pressed'),'true');
@@ -344,9 +386,7 @@ for(const [index,{header,body}] of weekGrid.entries()){
  });
 }
 assert.ok(weekGrid[0].body.every(week=>weekGrid[1].body.every(month=>Math.abs(month.left-week.left)>0.1)));
-await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),schedule.name,[
- ['구분','계획'],['계획 신청일',plannedStart],['승인 목표일',plannedEnd]
-]);
+await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),schedule.name,comparison);
 await expand.click();assert.equal(await expand.innerText(),'펼쳐보기');
 await p.setViewportSize({width:1900,height:1000});
 await p.waitForFunction(()=>document.querySelector('[data-process-map]').offsetWidth===1490);
@@ -358,7 +398,7 @@ const bulletGaps=await panel.locator('.process-item-dot').evaluateAll(dots=>dots
  return dot.nextElementSibling.getBoundingClientRect().left-glyph.getBoundingClientRect().right;
 }));
 assert.ok(bulletGaps.length && bulletGaps.every(gap=>Math.abs(gap-4)<0.1),JSON.stringify(bulletGaps));
-assert.equal(style.arrow.font,'8px');assert.equal(style.arrow.width,14);assert.equal(style.arrow.height,14);assert.equal(style.arrowBorder,'1px');assert.equal(style.group.left-style.arrow.left-style.arrow.width,2);assert.equal(style.dot.font,'11px');assert.equal(style.item.left-style.dot.left-style.dot.width,2);assert.equal(style.group.font,'14px');assert.equal(style.group.weight,'700');assert.equal(style.item.font,'14px');assert.equal(style.item.weight,'500');assert.equal(style.sub.font,'11px');assert.equal(style.sub.line,'16.5px');assert.equal(style.period.width,108);assert.equal(style.period.font,'11px');assert.equal(style.status.font,'10px');assert.equal(style.groupIndent,'0px');assert.equal(style.itemIndent,'18px');assert(Math.abs(style.group.left-(style.groupSub.left+16))<1);assert(Math.abs(style.item.left-(style.sub.left+22))<1);assert(Math.abs(style.item.top-style.status.top)<5);
+assert.equal(style.arrow.font,'8px');assert.equal(style.arrow.width,14);assert.equal(style.arrow.height,14);assert.equal(style.arrowBorder,'1px');assert.equal(style.group.left-style.arrow.left-style.arrow.width,2);assert.equal(style.dot.font,'11px');assert.equal(style.item.left-style.dot.left-style.dot.width,2);assert.equal(style.group.font,'14px');assert.equal(style.group.weight,'700');assert.equal(style.item.font,'14px');assert.equal(style.item.weight,'500');assert.equal(style.sub.font,'11px');assert.equal(style.sub.line,'16.5px');assert.equal(style.period.width,108);assert.equal(style.period.font,'11px');assert.equal(style.status.font,'10px');assert.equal(style.groupIndent,'0px');assert.equal(style.itemIndent,'18px');assert(Math.abs(style.group.left-(style.groupSub.left+16))<1);assert(Math.abs(style.item.left-(style.sub.left+22))<1);assert(Math.abs((style.item.top+style.item.height/2)-(style.status.top+style.status.height/2))<1,JSON.stringify({title:style.item,badge:style.status}));
 await p.locator('[data-process-item] .process-item-title').first().click();await p.locator('#app-dialog[open] input[name="name"]').waitFor();await p.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'true');await p.locator('[data-action="process-map-all"]').click();assert.equal(await p.locator('[data-process-item]').count(),19);const geometry=await p.evaluate(()=>{const panel=document.querySelector('[data-process-map]'),scroll=panel.querySelector('.process-timeline-scroll'),row=panel.querySelector('[data-process-item]'),c=e=>getComputedStyle(e);return{radius:c(panel).borderRadius,pad:c(panel.querySelector('.panel-body')).padding,scrollRadius:c(scroll).borderRadius,maxHeight:c(scroll).maxHeight,header:[...panel.querySelectorAll('thead tr')].map(e=>e.offsetHeight),label:row.firstElementChild.offsetWidth,bar:c(panel.querySelector('.permit-timeline-period>span')).height,point:c(panel.querySelector('.permit-timeline-symbol')).fontSize,headPad:c(panel.querySelector('.panel-header')).padding,tool:c(panel.querySelector('.process-map-controls > button')).height,bg:[...row.children].map(e=>c(e).backgroundColor)};});
 assert.equal(geometry.radius,'32px');assert.equal(geometry.pad,'0px');assert.equal(geometry.scrollRadius,'0px');assert.equal(geometry.maxHeight,'750px');assert.deepEqual(geometry.header,[30,28]);assert.equal(geometry.label,410);assert.equal(geometry.bar,'12px');assert.equal(geometry.point,'20px');assert.equal(geometry.headPad,'10px 18px');assert.equal(geometry.tool,'34px');assert.equal(geometry.bg[0],geometry.bg[1]);
 const calendar=await p.evaluate(()=>{const panel=document.querySelector('[data-process-map]'),owner=document.getElementById('content').parentElement,r=panel.getBoundingClientRect(),o=owner.getBoundingClientRect(),months=[...panel.querySelectorAll('[data-process-month]')],lines=[...panel.querySelector('.permit-timeline-canvas').querySelectorAll('[data-process-month-line]')];return{left:r.left-o.left,right:o.right-r.right,head:panel.querySelector('.panel-header').offsetHeight,other:document.querySelector('#content .panel>.panel-header').offsetHeight,labels:months.map(e=>e.textContent),lineCount:lines.length,monthCount:months.length,headerGap:panel.querySelector('.permit-timeline-week').getBoundingClientRect().top-months[0].getBoundingClientRect().bottom,offsets:lines.map((e,i)=>Math.abs(e.getBoundingClientRect().left-months[i+1].getBoundingClientRect().left))};});assert.equal(calendar.left,100);assert.equal(calendar.right,100);assert.equal(calendar.head,calendar.other);assert.equal(calendar.headerGap,0);

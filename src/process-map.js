@@ -221,6 +221,25 @@
   for(const kind of kinds){const dates=points.filter(e=>e.kind===kind&&Number.isFinite(e.day)).map(e=>e.day);if(dates.length>1){const fromDay=Math.min(...dates),toDay=Math.max(...dates);periods.push({kind,fromDay,toDay,from:iso(fromDay),to:iso(toDay)});}}
   return {id:group.key,name:group.name,events:[],periods,periodLabels:{planned:'계획 일정',actual:'실제 일정'},action:null};
  }
+ function rowTooltip(row,group,delay){
+  const permit=group==='permits',amounts=[...(row.actualVariance||[])];
+  let comparison;
+  if(row.record){
+   const [planned,actual]=permit?permitDates:workDates;
+   comparison=(permit?['신청','승인']:['시작','완료']).map((name,i)=>[
+    name,date(row.record[planned[i+1]]),date(row.record[actual[i+1]])
+   ]);
+  }else{
+   const planned=row.periods.find(period=>period.kind==='planned'),actual=row.periods.find(period=>period.kind==='actual');
+   comparison=[['시작',date(planned?.from),date(actual?.from)],['종료',date(planned?.to),date(actual?.to)]];
+  }
+  if(delay){
+   const dueLabel=permit?(delay.delayStage==='신청'?'계획 신청일':'승인 목표일'):'계획 완료일';
+   amounts.push([(delay.delayStage||'완료')+' 지연',dueLabel+' '+date(delay.date)+' · '+delay.delayDays+'일 경과']);
+  }
+  const text=[row.name,...comparison.map(([name,plan,actual])=>name+'  계획 '+plan+'  실제 '+actual),...amounts.map(pair=>pair.join(' '))].join('\n');
+  return ' data-tip="'+E(text)+'" data-process-tip="'+E(JSON.stringify({title:row.name,comparison,amounts}))+'"';
+ }
  function state(p){return A.ui.processMapGroups?.[p.id]||[];}
  function label(row,axis){
   const days=row.events.map(event=>event.day).filter(Number.isFinite);
@@ -263,14 +282,13 @@
   };
   const body=list.map(group=>{
    const expanded=opened.includes(group.key),summary=groupRow(group),summaryLabel={...summary,events:group.rows.flatMap(r=>r.events)};
-   let html='<tr class="process-group-row" data-process-group="'+group.key+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-group"><div class="process-label-main"><button type="button" class="process-group-toggle" data-action="process-group-toggle" data-id="'+group.key+'" aria-expanded="'+expanded+'" aria-label="'+group.name+' '+(expanded?'접기':'펼치기')+'"><span class="process-chevron" aria-hidden="true">'+(expanded?'▼':'▶')+'</span><span class="process-group-title">'+group.name+'</span></button></div><div class="process-label-secondary">일정 '+group.rows.length+'건</div></div><span class="process-item-period">'+label(summaryLabel,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(summary)+'</td></tr>';
+   let html='<tr class="process-group-row" data-process-group="'+group.key+'"'+rowTooltip(summary,group.key)+'><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-group"><div class="process-label-main"><button type="button" class="process-group-toggle" data-action="process-group-toggle" data-id="'+group.key+'" aria-expanded="'+expanded+'" aria-label="'+group.name+' '+(expanded?'접기':'펼치기')+'"><span class="process-chevron" aria-hidden="true">'+(expanded?'▼':'▶')+'</span><span class="process-group-title">'+group.name+'</span></button></div><div class="process-label-secondary">일정 '+group.rows.length+'건</div></div><span class="process-item-period">'+label(summaryLabel,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(summary)+'</td></tr>';
    if(expanded)html+=group.rows.length?group.rows.map(row=>{
     const delay=delayedRows.get(group.key)?.get(row.id);
-    const delayText=delay?.delayStage?delay.delayStage+' '+delay.delayDays+'일 지연':'지연';
-    const delayTag=delay?'<span class="process-item-status delayed" title="'+(delay.delayStage?delayText:'계획 완료일 경과')+'">'+delayText+'</span>':'';
+    const delayTag=delay?'<span class="process-item-status delayed">지연</span>':'';
     const detail=group.key==='permits'?'':String(row.record?.detail||'').trim();
     const subtitle=detail?'<div class="process-label-secondary process-item-preview">'+E(detail)+'</div>':'';
-    return '<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'" data-order-row="'+E(orderRowKey(group.key,row.id))+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+delayTag+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div>'+subtitle+'</div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row,delay?.delayStage?delay:undefined)+'</td></tr>';
+    return '<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'"'+rowTooltip(row,group.key,delay)+' data-order-row="'+E(orderRowKey(group.key,row.id))+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+delayTag+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div>'+subtitle+'</div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row,delay?.delayStage?delay:undefined)+'</td></tr>';
    }).join(''):'<tr><th class="permit-timeline-name">등록된 일정이 없습니다.</th><td class="permit-timeline-canvas" colspan="1">'+gridLines+'</td></tr>';
    return html;
   }).join('');
