@@ -398,7 +398,7 @@
   const gap=actualMissing||current.planned==null?null:Number((current.actual-current.planned).toFixed(1));
   const gapText=gap==null?'—':(gap>0?'+':'')+A.num(gap)+'%p';
   const gapTone=gap==null?'construction-progress-missing':gap>0?'ahead':gap<0?'behind':'';
-  const manual=started?`<section class="construction-manual-progress" aria-label="공사 진행중">
+  const manual=started?`<section class="construction-manual-progress construction-started" aria-label="공사 진행중">
     <h3 class="construction-progress-heading">공사 진행중</h3>
     <div class="construction-progress-values">
       <div class="construction-progress-actual"><span class="construction-progress-label">실제<br>공정률</span>${actual}</div>

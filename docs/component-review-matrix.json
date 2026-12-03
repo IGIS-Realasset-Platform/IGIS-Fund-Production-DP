@@ -816549,5 +816549,6 @@
 "LOCAL-UI-355":{"component":"진행 제목·착공예정일 카운트다운 색·승인 완료 분모","implementation":"착공 전후 제목 전환, 괄호 없는 D 표기와 동일한 32px 승인 수치","browser":"local-process-overview-ui.cjs","preserved":"집계·날짜·수동 공정률 기록"},
 "LOCAL-UI-356":{"component":"착공예정일과 D 표기","implementation":"한 줄에 8px 간격","browser":"local-process-overview-ui.cjs"},
 "LOCAL-UI-357":{"component":"공정맵 제목열과 상태","implementation":"그룹 제목 간격 6px, 설계·시공 개별 행 진행내용 생략, 지연 시 예정 생략","browser":"local-process-map-ui.cjs, local-process-map-style.cjs"},
-"LOCAL-UI-358":{"component":"착공예정일과 기록일","implementation":"항목명과 값 사이 공통 10px","browser":"local-process-overview-ui.cjs"}
+"LOCAL-UI-358":{"component":"착공예정일과 기록일","implementation":"항목명과 값 사이 공통 10px","browser":"local-process-overview-ui.cjs"},
+"LOCAL-UI-359":{"component":"착공 후 기록일과 공정률 안내문","implementation":"인허가 단계와 같은 카드 높이","browser":"local-process-overview-ui.cjs"}
 }

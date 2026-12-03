@@ -229,11 +229,13 @@
 .dp-app #content .construction-progress-gap.behind{color:#e32436}
 .dp-app #content .construction-progress-values .construction-progress-missing{color:#8b9099}
 .dp-app #content .construction-progress-date{display:flex;align-items:baseline;gap:10px;margin-top:14px;font-size:16px;line-height:20px;font-weight:700;color:#6b7380}
+.dp-app #content .construction-started .construction-progress-values{min-height:50px}
+.dp-app #content .construction-started .construction-progress-date{margin-top:2px}
 .dp-app #content .construction-start-timing{display:inline-flex;align-items:baseline;column-gap:8px;white-space:nowrap}
 .dp-app #content .construction-countdown.upcoming{color:#006be6}
 .dp-app #content .construction-countdown.today{color:#24795a}
 .dp-app #content .construction-countdown.overdue{color:#c22d3e}
-.dp-app #content .construction-progress-notice{margin:4px 0 0;font-size:12px;line-height:20px;color:#677181;word-break:keep-all}
+.dp-app #content .construction-progress-notice{margin:4px 0 0;font-size:12px;line-height:17px;color:#677181;word-break:keep-all}
 .progress-planned-field{min-width:0}
 #app-form :is(.progress-planned-field input[name="planned"],.construction-input-fields input[name="construction__plannedProgress"]){color:#677181;font-weight:700}
 #app-form .progress-actual-entry input{font-weight:700}

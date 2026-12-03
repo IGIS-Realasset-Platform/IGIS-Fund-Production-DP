@@ -120,6 +120,22 @@ assert.equal(await page.evaluate(()=>JSON.stringify(App.current())),beforeStartu
 await page.evaluate(()=>{App.current().construction.actualStart='2099-01-10';App.render()});
 assert.equal(await startLine.textContent(),'착공예정일 2027.03.31 D-118');
 assert.equal(await metrics.count(),3);
+for(const width of [500,1440,1900]){
+ await page.setViewportSize({width,height:1000});
+ const setStarted=started=>page.evaluate(value=>{
+  App.current().construction.actualStart=value?App.businessDate():'';
+  App.render();
+ },started);
+ await setStarted(false);
+ const permitHeight=(await progressPanel.boundingBox()).height;
+ await setStarted(true);
+ const workHeight=(await progressPanel.boundingBox()).height;
+ assert.ok(Math.abs(workHeight-permitHeight)<1,JSON.stringify({width,permitHeight,workHeight}));
+ const notice=progressPanel.locator('.construction-progress-notice');
+ assert.ok(await notice.isVisible());
+ assert.ok(await notice.evaluate(el=>el.getBoundingClientRect().bottom<=el.parentElement.getBoundingClientRect().bottom+1));
+}
+await page.setViewportSize({width:1440,height:1000});
 await page.evaluate(()=>{
  App.current().construction.actualStart=App.businessDate?.()||App.today;
  App.render();
@@ -135,6 +151,12 @@ await page.evaluate(snapshot=>{
  project.construction.actualStart='2020-05-10';
  App.render();
 },seed);
+const savedWorkHeight=(await progressPanel.boundingBox()).height;
+await page.evaluate(()=>{App.current().construction.actualStart='';App.render()});
+const savedPermitHeight=(await progressPanel.boundingBox()).height;
+assert.ok(Math.abs(savedWorkHeight-savedPermitHeight)<1,JSON.stringify({savedWorkHeight,savedPermitHeight}));
+await page.evaluate(()=>{App.current().construction.actualStart='2020-05-10';App.render()});
+
 assert.equal(await page.locator('.process-summary-table tbody tr').count(),3);
 const summarySection=page.locator('.process-summary');
 const summarySpacing=await summarySection.evaluate(section=>{
