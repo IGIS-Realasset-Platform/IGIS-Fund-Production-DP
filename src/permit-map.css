@@ -96,7 +96,7 @@
 .dp-app #content .process-map-table .process-depth-group .process-label-secondary{padding-inline-start:16px}
 .dp-app #content .process-map-table .process-item-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dp-app #content .process-map-table .process-item-period{width:108px;min-width:108px;flex-shrink:0;text-align:right;font-size:11px;line-height:16.5px;font-weight:700;color:#435c9a}
-.dp-app #content .process-map-table .process-item-dot{width:20px;min-width:20px;flex-shrink:0;margin-inline-end:-6px;text-align:center;font-family:monospace;font-size:11px;font-weight:400;color:#858b94}
+.dp-app #content .process-map-table .process-item-dot{width:20px;min-width:20px;flex-shrink:0;margin-inline-end:-6px;box-sizing:border-box;padding-inline-end:2px;text-align:end;font-family:monospace;font-size:11px;font-weight:400;color:#858b94}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .permit-timeline-name .process-item-title{display:block;flex:0 1 auto;min-width:0;max-width:100%;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;text-decoration:none;font-size:14px;font-weight:500;line-height:21px;color:#3e4653}
 .dp-app #content .process-map-table .process-item-status{flex-shrink:0;padding:2px 6px;border:1px solid #ccd1d9;border-radius:999px;background:#f0f2f5;font-size:10px;font-weight:700;line-height:15px;color:#68717e}
 .process-map-table .process-group-row .permit-timeline-period{cursor:default}
@@ -183,7 +183,7 @@
 .dp-app #content .process-map-table thead tr:nth-child(2) .process-axis-cell{top:30px;height:28px}
 .process-axis-strip{display:flex;width:var(--permit-time-width);height:100%}
 .dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-unit{position:relative;top:0;left:auto;flex-shrink:0;box-sizing:border-box;height:30px;padding:6px 2px;border-bottom:1px solid #dce1e9;overflow:hidden}
-.dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-week{height:28px;padding:4px 1px;border-right:1px solid #dfe6ee;text-align:center}
+.dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-week{height:28px;padding:4px 1px;border-right:1px solid #c9cfd6;text-align:center}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead tr:nth-child(2) .process-axis-strip .permit-timeline-unit{top:0}
 
 /* LOCAL-UI-277: existing wide cards enclosed like the financing stage group. */
@@ -279,7 +279,8 @@
 /* LOCAL-UI-281: center both calendar header rows independently of table padding. */
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .permit-timeline-unit{display:flex;align-items:center;justify-content:center;padding:0 1px}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-unit{justify-content:flex-start;padding:0}
-.process-map-panel[data-process-zoom="month"]{--process-grid-line:rgb(0 0 0 / 12%);--process-month-line:rgb(0 0 0 / 8%);--process-year-line:rgb(0 0 0 / 25%)}
+.process-map-panel[data-process-zoom="week"] .permit-timeline-line{background:#cdd0d5}
+.process-map-panel[data-process-zoom="month"]{--process-grid-line:rgb(0 0 0 / 12%);--process-month-line:rgb(0 0 0 / 7%);--process-year-line:rgb(0 0 0 / 25%)}
 .process-map-panel[data-process-zoom="month"] .process-axis-strip{position:relative}
 .dp-app #content .process-map-panel[data-process-zoom="month"] .process-map-table thead .process-axis-strip .permit-timeline-unit{position:absolute;border-bottom-color:var(--process-grid-line)}
 .dp-app #content .process-map-table thead .process-year-unit:not(:first-child){border-left:1px solid var(--process-year-line)}
