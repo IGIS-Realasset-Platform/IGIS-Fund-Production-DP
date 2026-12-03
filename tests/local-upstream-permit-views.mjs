@@ -72,10 +72,10 @@ test('인허가 날짜 값 편집 저장·잘못된 날짜 차단·다른 자료
  assert.equal(JSON.stringify({sales:A.current().sales,land:A.current().land,plans:A.current().permits[0].actionItems}),before);
 });
 test('공정 현황을 먼저 보여주고 모든 구역 수정·일정·0%·약정을 보존',()=>{
- const {A,p}=fixture(),before=JSON.stringify(A.state),html=A.permitViews.construction(p);
- assert(html.includes('공정 현황'));assert(html.indexOf('공정 현황')<html.indexOf('착공·준공 일정'));assert.match(html,/data-action="construction-input-open"/);
- for(const section of ['start','completion','progress','pf','work','agreements'])assert(new RegExp('data-action="construction-section-edit"[^>]*data-section="'+section+'"').test(html),section+' 수정 누락');
- for(const value of ['2026-10-01','2026-10-03','2027-10-01','0%','검사자료/약정.pdf'])assert(html.includes(value),value+' 누락');assert.equal(JSON.stringify(A.state),before);
+ const {A,p}=fixture(),before=JSON.stringify(A.state),dashboard=A.permitViews.construction(p),html=A.permitViews.designConstruction(p);
+ assert(dashboard.includes('공정 현황'));assert(dashboard.includes('0%'));assert(!dashboard.includes('착공·준공 일정'));assert.match(dashboard,/data-action="progress-current-edit"/);assert.match(html,/착공·준공 일정/);assert.match(html,/data-action="construction-input-open"/);
+ for(const section of ['start','completion','pf','work','agreements'])assert(new RegExp('data-action="construction-section-edit"[^>]*data-section="'+section+'"').test(html),section+' 수정 누락');
+ for(const value of ['2026-10-01','2026-10-03','2027-10-01','검사자료/약정.pdf'])assert(html.includes(value),value+' 누락');assert.equal(JSON.stringify(A.state),before);
 });
 test('공정 전체 수정도 복수 사유를 입력하며 무수정·다른 필드 저장에 기존 배열 보존',()=>{
  const {A,p}=fixture();p.construction.startDelayReason=['인가·허가 등 행정적·법적문제','자금조달 등 금융문제'];let form;A.form=(title,fields,callback,label,options)=>{form={fields,callback,options};};A.permitViews.openConstructionEditor(p);

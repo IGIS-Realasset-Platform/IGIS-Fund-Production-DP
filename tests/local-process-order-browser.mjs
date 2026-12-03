@@ -10,7 +10,7 @@ const directory=await mkdtemp(join(tmpdir(),'idm-process-order-'));
 const project='TEST-20261016-A';
 let browser,server;
 try{
- await copyFile('deployment/review-data/workspace.json',join(directory,'original-workspace.json'));
+ await copyFile(process.env.PROCESS_MAP_FIXTURE||'deployment/review-data/workspace.json',join(directory,'original-workspace.json'));
  server=await startPreview({port:0,directory});
  const origin='http://127.0.0.1:'+server.address().port;
  const read=async()=>await(await fetch(origin+'/api/workspace')).json();
@@ -52,6 +52,7 @@ try{
   assert.deepEqual(geometry.sizes,[[22,22],[22,22]]);
  }
  await page.goto(origin+'/process/?project='+project);
+ await page.locator('[data-tab="design-construction"]').click();
  await expand('design');
  const design=await ids('map','design');
  assert.deepEqual(await ids('design','design'),design);
@@ -68,7 +69,7 @@ try{
    return {offset:box.left-left,width:box.width,height:box.height};
   });
  });
- assert.equal(arrowLayouts.length,3);
+ assert.equal(arrowLayouts.length,2);
  for(const layout of arrowLayouts){
   assert.ok(Math.abs(layout.offset)<1,JSON.stringify(layout));
   assert.deepEqual([layout.width,layout.height],[14,14]);
@@ -84,7 +85,7 @@ try{
  await page.waitForFunction(()=>{
   const timeline=document.querySelector('.process-timeline-scroll');
   const scale=parseFloat(timeline.style.getPropertyValue('--process-day-width'));
-  return Math.abs(scale-App.processMap.axisFor(App.processMap.groups(App.current()).flatMap(group=>group.rows),'week').dayWidth)<1e-8;
+  return Math.abs(scale-App.processMap.axisFor(App.processMap.groups(App.current()).filter(g=>g.key!=='permits').flatMap(group=>group.rows),'week').dayWidth)<1e-8;
  });
  await scroll.evaluate(el=>{el.scrollLeft=440;});
  assert.equal(await scroll.evaluate(el=>el.scrollLeft),440);
@@ -127,7 +128,7 @@ try{
  await page.locator('[data-action="sidebar-toggle"]').first().click();
  await page.setViewportSize({width:760,height:950});
  await button('permits','permits',changedPermits[0],1).click({trial:true});
- await page.locator('[data-tab="construction"]').click();
+ await page.locator('[data-tab="design-construction"]').click();
  await expand('design');
  const narrowMapButton=button('map','design',design[0],1);
  await narrowMapButton.click({trial:true});

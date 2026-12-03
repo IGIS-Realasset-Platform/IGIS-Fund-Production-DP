@@ -31,7 +31,7 @@
   const reportSourcePath=kind==='permit'?'permits':kind==='sale'?'sales':null,reportSourceBefore=reportSourcePath?A.clone(p[reportSourcePath]):null;const before=A.clone(x),historyBefore=A.clone(p.progressHistory||[]),asOfBefore=p.progressAsOf||'',candidate={...x,[key]:value};if(typeof value==='number'&&value<0)throw Error('0 이상으로 입력해 주세요.');if(/Date$|application|approval|expected|supplement|plannedStart|actualStart|plannedCompletion|actualCompletion|start$/.test(key)&&value&&!A.legal.isDate(value))throw Error('날짜를 확인해 주세요.');if(/Progress/.test(key)&&value>100)throw Error('공정률은 100% 이하로 입력해 주세요.');if(kind==='permit'){const validation=A.permitDomain.validatePermitFieldChange(before,candidate,p.permits);if(!validation.valid)throw A.inputError(validation.errors);if(key==='group'&&!A.legal.permitGroups.includes(value))throw Error('관리 분야를 선택해 주세요.');}
   if(kind==='sale'&&['total','planned','completed'].includes(key)&&candidate.total!==null&&candidate.total!==undefined&&candidate.total!==''&&[candidate.planned,candidate.completed].some(v=>v!==null&&v!==undefined&&v!==''&&Number(v)>Number(candidate.total)))throw Error('계획·완료 수량은 전체 수량을 초과할 수 없습니다.');if(kind==='landPayment'&&['amount','equityAmount','debtAmount','fundingState'].includes(key)&&candidate.fundingState!=='미확정'&&!A.legal.fundingRatios(candidate).complete)throw Error('자기·타인자본 합계를 확인해 주세요.');Object.assign(x,candidate);if(reportSourcePath)A.report?.captureSource(p,reportSourcePath,reportSourceBefore);
   const progressChange=kind==='construction'&&/Progress/.test(key);if(progressChange)storeProgress(p,{date:A.today,planned:p.construction.plannedProgress??null,actual:p.construction.actualProgress??null},null,{audit:false,baseline:{id:'progress-baseline-'+p.id,date:asOfBefore||p.asOf,planned:before.plannedProgress??null,actual:before.actualProgress??null}});
-  A.audit('UPDATE',kind,id,progressChange?{construction:before,progressHistory:historyBefore,progressAsOf:asOfBefore}:before,progressChange?{construction:x,progressHistory:p.progressHistory,progressAsOf:p.progressAsOf}:x,`${p.id} ${kind==='construction'?'공사 현황':kind==='permit'?'인허가':kind==='sale'?'분양·매각':'부지'} 변경`,{view:'permit',tab:kind==='permit'?'permits':kind==='sale'?'sales':kind==='construction'?'construction':'land',projectId:p.id});
+  A.audit('UPDATE',kind,id,progressChange?{construction:before,progressHistory:historyBefore,progressAsOf:asOfBefore}:before,progressChange?{construction:x,progressHistory:p.progressHistory,progressAsOf:p.progressAsOf}:x,`${p.id} ${kind==='construction'?'공사 현황':kind==='permit'?'인허가':kind==='sale'?'분양·매각':'부지'} 변경`,{view:'permit',tab:kind==='permit'?'permits':kind==='sale'?'sales':kind==='construction'?'design-construction':'land',projectId:p.id});
  });
  const actions=(p,kind,id)=>canEdit(p)&&p.active!==false&&!p.deletedAt?A.btn('수정','legal-edit',{type:kind,id},'text')+A.btn('삭제','legal-delete',{type:kind,id},'quiet'):'';
  function rateValue(value){if(value==null||typeof value==='string'&&!value.trim())return null;const n=Number(value);return Number.isFinite(n)&&n>=0&&n<=100?n:null;}
@@ -314,7 +314,7 @@
    candidate.plannedProgress=current.planned;
   }
   for(const change of changes)(change.definition[0]==='construction'?candidate:dates)[change.definition[1]]=change.value;if(changes.some(change=>change.definition[0]==='projectDates')&&(A.legal.isDate(dates.responsibleCompletion)||A.legal.isDate(dates.responsibleExtension))&&!String(dates.responsibleSourcePath||'').trim())throw A.inputError({projectDates__responsibleSourcePath:'책임준공 약정 근거 경로를 입력해 주세요.'});if(progressChanged){if(!constructionStarted(candidate))throw A.inputError({construction__actualStart:'실제 착공일을 확인해 주세요.'});if(String(reason??'').trim()&&rateValue(candidate.actualProgress)===null)throw A.inputError({progressReason:'판단 근거와 함께 책임자 기록 공정률을 입력해 주세요.'});if(!A.legal.isDate(progressDate))throw A.inputError({progressAsOf:'공정률 기준일을 입력해 주세요.'});if(rateValue(candidate.plannedProgress)===null&&rateValue(candidate.actualProgress)===null)throw A.inputError({construction__plannedProgress:'계획 또는 실제 공정률을 입력해 주세요.'});if(candidate.actualProgress!==null&&candidate.actualProgress!==''&&candidate.actualProgress!==undefined&&progressDate>A.today)throw A.inputError({progressAsOf:'미래 날짜에 실제 공정률을 기록할 수 없습니다.'});}if(!changes.length&&!progressChanged)return false;
-  return A.transaction(()=>{const before=A.clone({construction:p.construction||{},projectDates:p.projectDates||{},progressHistory:p.progressHistory||[],progressAsOf:p.progressAsOf||''}),at=A.businessDate?.()||A.today;for(const change of changes){const [section,key]=change.definition;p[section]=p[section]||{};p[section][key]=change.value;}if(progressChanged)storeProgress(p,{date:progressDate,planned:candidate.plannedProgress??null,actual:candidate.actualProgress??null,reason},null,{audit:false,baseline:initial?null:{id:'progress-baseline-'+p.id,date:before.progressAsOf||p.asOf,planned:before.construction.plannedProgress??null,actual:before.construction.actualProgress??null}});for(const change of changes){const[section,key]=change.definition;if(section==='construction'&&JSON.stringify(before.construction[key]??null)!==JSON.stringify(p.construction[key]??null)){p.reportFieldHistory=p.reportFieldHistory||[];p.reportFieldHistory.push({id:A.uid('report-field'),date:at,section,field:key,before:before.construction[key]??null,after:p.construction[key]??null});p.reportDataAsOf=at;}}A.audit('UPDATE','construction',p.id,before,{construction:p.construction,projectDates:p.projectDates,progressHistory:p.progressHistory||[],progressAsOf:p.progressAsOf||''},`${p.name} 착공·공사·준공 기재사항이 변경되었습니다`,{view:'permit',tab:'construction',projectId:p.id});return true;});
+  return A.transaction(()=>{const before=A.clone({construction:p.construction||{},projectDates:p.projectDates||{},progressHistory:p.progressHistory||[],progressAsOf:p.progressAsOf||''}),at=A.businessDate?.()||A.today;for(const change of changes){const [section,key]=change.definition;p[section]=p[section]||{};p[section][key]=change.value;}if(progressChanged)storeProgress(p,{date:progressDate,planned:candidate.plannedProgress??null,actual:candidate.actualProgress??null,reason},null,{audit:false,baseline:initial?null:{id:'progress-baseline-'+p.id,date:before.progressAsOf||p.asOf,planned:before.construction.plannedProgress??null,actual:before.construction.actualProgress??null}});for(const change of changes){const[section,key]=change.definition;if(section==='construction'&&JSON.stringify(before.construction[key]??null)!==JSON.stringify(p.construction[key]??null)){p.reportFieldHistory=p.reportFieldHistory||[];p.reportFieldHistory.push({id:A.uid('report-field'),date:at,section,field:key,before:before.construction[key]??null,after:p.construction[key]??null});p.reportDataAsOf=at;}}A.audit('UPDATE','construction',p.id,before,{construction:p.construction,projectDates:p.projectDates,progressHistory:p.progressHistory||[],progressAsOf:p.progressAsOf||''},`${p.name} 착공·공사·준공 기재사항이 변경되었습니다`,{view:'permit',tab:'design-construction',projectId:p.id});return true;});
  }
  function openConstructionEditor(p=A.current()){
   if(!canEdit(p))return A.toast('이 사업의 기재사항을 수정할 권한이 없습니다.');
@@ -343,7 +343,11 @@
   });
  }
  A.on('construction-input-open',()=>openConstructionEditor());
- A.on('construction-section-edit',button=>{const section=button.dataset.section;if(!['start','pf','work','completion','progress','agreements'].includes(section))return A.toast('수정할 공사 항목을 확인해 주세요.');const p=A.current();if(!canEdit(p))return A.toast('이 사업의 기재사항을 수정할 권한이 없습니다.');openConstructionEditor(p);queueMicrotask(()=>{const target=document.querySelector?.('[data-construction-section="'+section+'"]');target?.scrollIntoView?.({block:'start',inline:'nearest'});target?.querySelector?.('input,select,textarea')?.focus?.({preventScroll:true});});});
+ A.on('construction-section-edit',button=>{const section=button.dataset.section;if(!['start','pf','work','completion','progress','agreements'].includes(section))return A.toast('수정할 공사 항목을 확인해 주세요.');const p=A.current();if(!canEdit(p))return A.toast('이 사업의 기재사항을 수정할 권한이 없습니다.');if(A.ui.tabs.permit==='construction'&&section==='start'){
+   A.go('permit','design-construction',p.id);
+   if(A.ui.tabs.permit!=='design-construction'||A.current()?.id!==p.id)return;
+  }
+  openConstructionEditor(p);queueMicrotask(()=>{const target=document.querySelector?.('[data-construction-section="'+section+'"]');target?.scrollIntoView?.({block:'start',inline:'nearest'});target?.querySelector?.('input,select,textarea')?.focus?.({preventScroll:true});});});
  document.addEventListener('change',event=>{const target=event.target;if(target?.matches?.('[data-construction-reason-choice]')){const group=target.closest('[data-construction-reasons]'),hidden=group?.querySelector('input[type="hidden"]');if(hidden){hidden.value=JSON.stringify([...group.querySelectorAll('[data-construction-reason-choice]:checked')].map(input=>input.value));hidden.dispatchEvent(new Event('input',{bubbles:true}));}}if(target?.closest?.('[data-construction-batch]'))syncConstructionForm();});document.addEventListener('input',event=>{if(event.target?.closest?.('[data-construction-batch]'))syncConstructionForm();});
  function plannedStartCountdown(start,today){
   if(!A.legal.isDate(start))return '<span>—</span>';
@@ -374,18 +378,9 @@
     <div class="construction-progress-date"><span>착공예정일</span> ${plannedStartCountdown(start,today)}</div>
   </section>`;
  }
+ const constructionEdit=(section)=>A.btn('수정','construction-section-edit',{section},'small');
  function construction(p){
-  const c=p.construction||{},d=p.projectDates||{},current=currentProgress(p),editable=canEdit(p);
-  const shown=value=>E(value===null||value===undefined||value===''?'—':value);
-  const value=(section,key,raw,kind='text')=>{
-   const definition=constructionDefinitions().find(row=>row[0]===section&&row[1]===key);
-   const type=definition?.[3]||kind,label=definition?.[2]||key;
-   const options=type==='select'?constructionOptions(definition,raw):[];
-   if(section==='construction'&&constructionReasonKeys.has(key)){
-    return '<span data-construction-field="'+E(section+'.'+key)+'">'+A.report.reasonField(p,section,key,label)+'</span>';
-   }
-   return '<span data-construction-field="'+E(section+'.'+key)+'"'+(kind==='date'&&A.legal.isDate(raw)?' class="construction-date"':'')+'>'+cell(p,section,p[section]||{},key,label,type,options)+'</span>';
-  };
+  const c=p.construction||{},current=currentProgress(p),editable=canEdit(p);
   const progressValue=(field,label,display,missing=false)=>'<span data-construction-field="'+E(field)+'"'+(missing?' class="construction-progress-missing"':'')+'>'+valueAction(p,label,display,'progress-current-edit')+'</span>';
   const started=constructionStarted(c);
   const recordDate=current.date;
@@ -393,8 +388,6 @@
   const actual=progressValue('construction.actualProgress','실제 공정률',actualMissing?'미입력':A.num(current.actual)+'%',actualMissing);
   const planned=current.planned;
   const plan=progressValue('construction.plannedProgress','계획 공정률',planned==null?'미입력':A.num(planned)+'%',planned==null);
-  const field=(key,kind='text')=>value('construction',key,c[key],kind),modify=section=>editable?A.btn('수정','construction-section-edit',{section},'small'):'';
-  const facts=(rows,className='')=>'<dl class="construction-facts '+className+'">'+rows.map(([label,content])=>'<div><dt>'+E(label)+'</dt><dd>'+content+'</dd></div>').join('')+'</dl>';
   const gap=actualMissing||current.planned==null?null:Number((current.actual-current.planned).toFixed(1));
   const gapText=gap==null?'—':(gap>0?'+':'')+A.num(gap)+'%p';
   const gapTone=gap==null?'construction-progress-missing':gap>0?'ahead':gap<0?'behind':'';
@@ -408,11 +401,28 @@
     <div class="construction-progress-date"><span>기록일</span>${progressValue('project.progressAsOf','공정률 기준일',recordDate||'미입력')}</div>
     <p class="construction-progress-notice">실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.</p>
   </section>`:permitApprovalOverview(p);
-  const progress=A.panel('공정 현황','<div class="construction-overview-grid">'+manual+(A.processMap?.renderSummary(p)||'')+'</div>',(editable?modify(started?'progress':'start'):'')+A.btn('공정 이력','construction-detail')+(editable&&started?A.btn('공정률 기록','progress-record-add',{entry:'main'}):''));
+  const progress=A.panel('공정 현황','<div class="construction-overview-grid">'+manual+(A.processMap?.renderSummary(p)||'')+'</div>',(editable?(started?A.btn('수정','progress-current-edit',{projectId:p.id},'small'):constructionEdit('start')):'')+A.btn('공정 이력','construction-detail')+(editable&&started?A.btn('공정률 기록','progress-record-add',{entry:'main'}):''));
 
+  return '<div class="construction-workspace construction-management" data-construction-workspace><div class="construction-stage-group">'+progress+(A.processMap?.render(p)||'')+'</div></div>';
+ }
+ function designConstruction(p){
+  const c=p.construction||{},d=p.projectDates||{},editable=canEdit(p);
+  const modify=section=>editable?constructionEdit(section):'';
+  const shown=value=>E(value===null||value===undefined||value===''?'—':value);
+  const value=(section,key,raw,kind='text')=>{
+   const definition=constructionDefinitions().find(row=>row[0]===section&&row[1]===key);
+   const type=definition?.[3]||kind,label=definition?.[2]||key;
+   const options=type==='select'?constructionOptions(definition,raw):[];
+   if(section==='construction'&&constructionReasonKeys.has(key)){
+    return '<span data-construction-field="'+E(section+'.'+key)+'">'+A.report.reasonField(p,section,key,label)+'</span>';
+   }
+   return '<span data-construction-field="'+E(section+'.'+key)+'"'+(kind==='date'&&A.legal.isDate(raw)?' class="construction-date"':'')+'>'+cell(p,section,p[section]||{},key,label,type,options)+'</span>';
+  };
+  const field=(key,kind='text')=>value('construction',key,c[key],kind);
+  const facts=(rows,className='')=>'<dl class="construction-facts '+className+'">'+rows.map(([label,content])=>'<div><dt>'+E(label)+'</dt><dd>'+content+'</dd></div>').join('')+'</dl>';
   const headers=['단계','예정일','실제일','지연 여부','지연사유',...(editable?['수정']:[])],scheduleRows=[['start','착공',field('plannedStart','date'),field('actualStart','date'),field('startDelayed'),field('startDelayReason'),...(editable?[modify('start')]:[])],['completion','준공',field('plannedCompletion','date'),field('actualCompletion','date'),field('completionDelayed'),field('completionDelayReason'),...(editable?[modify('completion')]:[])]],comparison='<div class="table-wrap"><table class="dense-table construction-read-table construction-schedule-table"><thead><tr>'+headers.map(label=>'<th scope="col">'+E(label)+'</th>').join('')+'</tr></thead><tbody>'+scheduleRows.map(([phase,label,...cells])=>'<tr data-construction-phase="'+phase+'"><td data-label="단계">'+E(label)+'</td>'+cells.map((content,i)=>'<td data-label="'+E(headers[i+1])+'">'+content+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>',scheduleDetails=facts([['착공신고일',field('noticeDate','date')],['착공연기신고일',field('startDelayReportDate','date')],['착공 재개예정일',field('restartDate','date')],['착공 지연 세부내용',field('startDelayDetail')],['변경 준공예정일',field('revisedCompletion','date')],['준공 지연 세부내용',field('completionDelayDetail')]]),schedule=A.panel('착공·준공 일정','<div data-construction-schedule>'+comparison+'<details class="construction-supporting-details" '+A.disclosureAttributes('construction-notice-details',true,p.id)+'><summary>신고·지연 세부내용</summary>'+scheduleDetails+'</details></div>',editable?A.btn('전체 입력·수정','construction-input-open',{},'primary'):'');
   const work=A.panel('공사 지연·중단',facts([['사업 전체 지연',field('delay')],['공사지연 사유',field('constructionDelayReason')],['중단 여부',field('suspended')],['중단일',field('suspensionDate','date')],['재개예정일',field('constructionRestartDate','date')],['중단사유',field('suspensionReason')],['중단 세부내용',field('suspensionDetail')]]),modify('work')),pf=A.panel('본PF 전환(실행)',facts([['실행 여부',field('mainPf')],['실행일',field('mainPfDate','date')],['지연 여부',field('mainPfDelayed')],['지연사유',field('mainPfDelayReason')],['세부내용',field('mainPfDelayDetail')]]),modify('pf')),agreements=A.panel('계약·대출 약정 일정',facts([['계약상 준공일',value('projectDates','contractCompletion',d.contractCompletion,'date')],['책임준공 약정일',value('projectDates','responsibleCompletion',d.responsibleCompletion,'date')],['책임준공 연장 약정일',value('projectDates','responsibleExtension',d.responsibleExtension,'date')],['책임준공 약정 근거 경로',value('projectDates','responsibleSourcePath',d.responsibleSourcePath)],...live(p.loans).map(loan=>[(loan.institution||loan.name||'대출')+' 만기',shown(loan.maturity)])]),modify('agreements'));
-  return '<div class="construction-workspace construction-management" data-construction-workspace><div class="construction-stage-group">'+progress+(A.processMap?.render(p)||'')+'</div>'+ (A.processMap?.scheduleTables(p)||'')+schedule+work+'<details class="construction-supporting-details construction-financial-context" '+A.disclosureAttributes('construction-finance-details',true,p.id)+'><summary>본PF·준공 약정</summary>'+pf+agreements+'</details></div>';
+  return '<div class="construction-workspace construction-management" data-design-construction-workspace>'+(A.processMap?.render(p,'design-construction')||'')+ (A.processMap?.scheduleTables(p)||'')+schedule+work+'<details class="construction-supporting-details construction-financial-context" '+A.disclosureAttributes('construction-finance-details',true,p.id)+'><summary>본PF·준공 약정</summary>'+pf+agreements+'</details></div>';
  }
  function storeProgress(p,values,id=null,options={}){
   const previous=progressRows(p).find(row=>id?row.id===id:row.date===values.date);
@@ -497,9 +507,22 @@
  function openProgressHistory(p=A.current()){const editable=canEdit(p)&&constructionStarted(p.construction);A.modal('공정 이력',progressChart(p)+progressHistoryTable(p,editable),editable?A.btn('공정률 기록','progress-record-add'):'');}
  A.on('construction-detail',()=>openProgressHistory());
  function sales(p){const labels={category:'구분',unit:'단위',total:'전체',planned:'계획',completed:'완료',start:'개시일',amount:'매각금액'};return A.panel('분양·매각 현황',A.table(['구분','단위','전체','계획','완료','개시일','매각금액',''],live(p.sales).map(x=>[...['category','unit','total','planned','completed','start','amount'].map(k=>cell(p,'sale',x,k,labels[k],k==='amount'?'money':k==='start'?'date':['total','planned','completed'].includes(k)?'number':'text')),actions(p,'sale',x.id)])),canEdit(p)&&p.active!==false&&!p.deletedAt?A.btn('분양·매각 항목 추가','legal-add',{type:'sale'},'small'):'')}
- A.register('permit',p=>{const tab=A.ui.tabs.permit||'construction';return A.tabs('permit',[['construction','전체공정'],['land','부지·토지계약'],['permits','인허가·심의'],['sales','분양·매각'],['registration','개발업 등록']])+(tab==='land'?land(p):tab==='permits'?permits(p)+(A.report?.progressPanel?A.report.progressPanel(p,'permit','인허가 주요 추진경과'):''):tab==='construction'?construction(p)+(A.report?.progressPanel?A.report.progressPanel(p,'start','착공 관련 주요 추진경과')+A.report.progressPanel(p,'construction','공사 및 준공 관련 주요 추진경과'):''):tab==='sales'?sales(p):A.legal.ui.registration(p)+A.legal.ui.annual(p))});
+ A.register('permit',p=>{
+  const tab=A.ui.tabs.permit||'construction';
+  const tabs=A.tabs('permit',[['construction','전체공정'],['land','부지·토지계약'],['permits','인허가·심의'],['design-construction','설계·시공'],['sales','분양·매각'],['registration','개발업 등록']]);
+  const log=(key,title)=>A.report?.progressPanel?.(p,key,title)||'';
+  if(tab==='construction')return tabs+construction(p);
+  if(tab==='permits'){
+   const map=A.ui.permitLayout==='map'?'':A.processMap?.render(p,'permits')||'';
+   return tabs+map+permits(p)+log('permit','인허가 주요 추진경과');
+  }
+  if(tab==='design-construction')return tabs+designConstruction(p)+log('start','착공 관련 주요 추진경과')+log('construction','공사 및 준공 관련 주요 추진경과');
+  if(tab==='land')return tabs+land(p);
+  if(tab==='sales')return tabs+sales(p);
+  return tabs+A.legal.ui.registration(p)+A.legal.ui.annual(p);
+ });
  A.on('progress-current-edit',b=>{const p=A.current();if(!p||p.id!==b.dataset.projectId||!canEdit(p))return A.toast('수정할 공정률을 다시 선택해 주세요.');const current=currentProgress(p),date=current.date||progressToday(),record=progressRows(p).find(row=>row.date===date);return progressRecordForm(p,record||null,{direct:true,defaultDate:date});});
- A.onCloudReset?.(()=>{detailSession=null;reviewStates.clear();});A.permitViews={land,openLandEditor,permits,permitList,reviewActions,openReviewActions,construction,sales,openPermitDetail,detailContext,canEdit,permitBucket,progressRows,currentProgress,hasTrend,progressGeometry,progressChart,storeProgress,openConstructionEditor,constructionDefinitions,storeConstructionInput,inputOptions:permitInputOptions};
+ A.onCloudReset?.(()=>{detailSession=null;reviewStates.clear();});A.permitViews={land,openLandEditor,permits,permitList,reviewActions,openReviewActions,construction,designConstruction,sales,openPermitDetail,detailContext,canEdit,permitBucket,progressRows,currentProgress,hasTrend,progressGeometry,progressChart,storeProgress,openConstructionEditor,constructionDefinitions,storeConstructionInput,inputOptions:permitInputOptions};
  A.spec.featureContracts.permitUsability={version:'0.10.2',taxonomy:'group=관리6분야 / stage=업무상태 / reportCategory=국토부5분류. legacyCategory 보존, 미분류는 누락없이 보고.',permits:'상태 필터1줄,7개핵심열,행상세에서 나머지 일정·기관·의제·선행·분류 편집.',progress:'기준일·계획·실제·차이1줄.0~1날짜는추이금지.두 날짜이상 동일지표가 있을때만추이.미입력과0구별,차이는두값이있을때%p.기준일별입력과감사이력.'};
  A.spec.featureContracts.permitUsability.v0109='부지·토지계약/개발업 등록·신고 범위를 탭 이름에 반영. 추천 인허가 추가·인허가 직접 추가·조치 N건·수정·삭제처럼 실제 결과 중심 문구를 사용하고 action ID는 유지.';
  A.spec.featureContracts.permitUsability.v0111='인허가 5개 날짜와 조치기한은 입력여부 선택 없이 날짜를 직접 필수 입력한다. 추천 후보는 원장 밖에서 일반폼을 거쳐 유효한 항목만 저장한다. 개발업 등록은 수동 상태와 등록정보 조회·단일 입력팝업만 제공하며 숨긴 기존 원장은 보존한다.';

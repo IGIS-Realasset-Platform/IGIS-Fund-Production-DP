@@ -255,6 +255,8 @@ try{
  await nav('permit');
  await page.getByText('공정맵',{exact:true}).first().waitFor();
  assert.equal(await page.locator('#content .dp-schedule-table').count(),0);
+ assert.equal(await page.locator('#content [data-process-schedule]').count(),0);
+ await page.locator('[data-tab="design-construction"]').click();
  assert.deepEqual(await page.locator('#content [data-process-schedule]').evaluateAll(tables=>tables.map(table=>table.dataset.processSchedule)),['design','construction']);
  await nav('overview');
  await assertScheduleOpen(false);

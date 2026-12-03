@@ -6,7 +6,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
  try {
   const page = await browser.newPage({viewport:{width:1900,height:1000}});
   await page.route('**/*', route => ['GET','HEAD'].includes(route.request().method()) ? route.continue() : route.abort());
-  await page.goto('http://127.0.0.1:4178/?screen=permits');
+  await page.goto(process.env.PROCESS_MAP_TEST_URL||'http://127.0.0.1:4178/?screen=permits');
   await page.waitForFunction(() => typeof App !== 'undefined' && App.processMap);
   await page.evaluate(() => App.go('permit'));
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -25,7 +25,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
     const [overview, map] = content.querySelector('.construction-stage-group').children;
     const box = overview.getBoundingClientRect();
     const timeline = map.getBoundingClientRect();
-    const base = content.querySelector('.construction-workspace > .panel').getBoundingClientRect();
+    const base = content.querySelector('.construction-workspace').getBoundingClientRect();
     const parent = content.parentElement;
     return {
      width:box.width, height:box.height, left:box.left, mapWidth:timeline.width, mapLeft:timeline.left,

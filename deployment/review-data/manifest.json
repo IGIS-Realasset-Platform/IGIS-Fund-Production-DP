@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "revision": 34,
+  "revision": 57,
   "baselineSha256": "87f107978a5ae9b76dc9f698d456163b02982fdb95a43b12d0a647b18cf8534c",
-  "workspaceSha256": "4ea543f22a6641cc2e61108ec14ae67efe581f7805362166a9388b5bb3759924",
-  "seedHash": "0fdbbf149ebbb4853e09adb460e107d6efe7c0c068ab57e06698e00a6a46e72b",
+  "workspaceSha256": "649eb870d79dfa97e069b56a44765bdf1414a462dcc678d652949fa59afc3523",
+  "seedHash": "3ebef27a0734133196cf8991ac3b019022c46ec4708163f98e7fee53bb00ff9b",
   "files": {
     "workspace.json": {
-      "sha256": "4ea543f22a6641cc2e61108ec14ae67efe581f7805362166a9388b5bb3759924",
-      "bytes": 10002389
+      "sha256": "649eb870d79dfa97e069b56a44765bdf1414a462dcc678d652949fa59afc3523",
+      "bytes": 10422215
     },
     "finance-stages.json": {
       "sha256": "fc306213bae75618c0ea92aaa8a037625698a21a09959e4fc90d7cd2b5e017c1",
@@ -22,7 +22,7 @@
       "bytes": 110
     },
     "workspace-context.json": {
-      "sha256": "56a9feb512852aeb0847363e119c9bd7011cbc35baf2fdff491094a7678ba8fc",
+      "sha256": "eb8df0455326ff5fa79f92eac9a660f5876d7f2792d67fa45464cdf3bfb214fc",
       "bytes": 268
     },
     "partners-reference.json": {

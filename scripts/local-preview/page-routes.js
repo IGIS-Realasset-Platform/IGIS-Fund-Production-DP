@@ -10,6 +10,7 @@ export const pageRoutes = [
  {path:'process/permits',view:'permit',tab:'permits',layout:'list',project:true},
  {path:'process/permits/map',view:'permit',tab:'permits',layout:'map',project:true},
  {path:'process/permits/actions',view:'permit',tab:'permits',layout:'actions',project:true},
+ {path:'process/design-construction',view:'permit',tab:'design-construction',project:true},
  {path:'process/sales',view:'permit',tab:'sales',project:true},
  {path:'process/registration',view:'permit',tab:'registration',project:true},
  {path:'documents',view:'document',project:true},

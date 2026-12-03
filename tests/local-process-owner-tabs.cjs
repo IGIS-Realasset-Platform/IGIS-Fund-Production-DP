@@ -1,0 +1,106 @@
+const assert = require('node:assert/strict');
+const {mkdtemp, copyFile, rm} = require('node:fs/promises');
+const {tmpdir} = require('node:os');
+const {join} = require('node:path');
+const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+
+(async () => {
+ const {startPreview} = await import('../scripts/local-preview/server.mjs');
+ const directory = await mkdtemp(join(tmpdir(),'idm-process-tabs-'));
+ let server, browser;
+ try {
+  await copyFile('deployment/review-data/workspace.json',join(directory,'original-workspace.json'));
+  server = await startPreview({port:0,directory});
+  const origin = 'http://127.0.0.1:'+server.address().port;
+  browser = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+  const page = await browser.newPage({viewport:{width:1600,height:1000}});
+  page.setDefaultTimeout(8000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', route => route.request().url().startsWith(origin+'/') ? route.continue() : route.abort());
+  await page.goto(origin+'/process/?project=TEST-20261016-A');
+  await page.waitForFunction(() => typeof App!=='undefined' && App.processMap);
+  await page.evaluate(() => App.go('permit','construction',App.current().id));
+  const tab = key => page.locator('.subtabs [data-tab="'+key+'"]');
+  const groups = () => page.locator('[data-process-map] [data-process-group]').evaluateAll(rows => rows.map(row => row.dataset.processGroup));
+  const dialog = page.locator('#app-dialog[open]');
+  const map = page.locator('[data-process-map]');
+  const openGroup = async key => {
+   const button = map.locator('[data-process-group="'+key+'"] .process-group-toggle');
+   if (await button.getAttribute('aria-expanded') === 'false') await button.click();
+  };
+  assert.deepEqual(await page.locator('.subtabs [data-tab]').allTextContents(),
+   ['전체공정','부지·토지계약','인허가·심의','설계·시공','분양·매각','개발업 등록']);
+  assert.deepEqual(await groups(), ['permits','design','construction']);
+  assert.equal(await page.locator('[data-process-schedule]').count(), 0);
+  assert.equal(await map.locator('[data-action="process-order-move"]').count(), 0);
+  for (const [key, scopedGroups] of [
+   ['construction',['permits','design','construction']], ['permits',['permits']], ['design-construction',['design','construction']]
+  ]) {
+   await tab(key).click();
+   assert.deepEqual(await groups(), scopedGroups);
+   assert.equal(await map.locator('.process-group-toggle[aria-expanded="true"]').count(),scopedGroups.length);
+   assert.equal(await map.getByRole('button',{name:'줄여보기'}).count(),1);
+  }
+  await map.locator('[data-action="process-map-all"]').click();
+  await tab('construction').click();
+  assert.equal(await map.locator('.process-group-toggle[aria-expanded="true"]').count(),3);
+  await tab('design-construction').click();
+  assert.equal(await map.locator('[data-process-item]').count(),0);
+  await map.locator('[data-action="process-map-all"]').click();
+  const projectId = await page.evaluate(() => App.current().id);
+  for (const [group, owner] of [['permits','permits'],['design','design-construction'],['construction','design-construction']]) {
+   await tab('construction').click();
+   await openGroup(group);
+   const row = map.locator('[data-process-item-group="'+group+'"]:not([data-process-item="project-construction"])').first();
+   const title = await row.locator('.process-item-title').innerText();
+   await row.locator('.permit-timeline-period').first().click();
+   await dialog.waitFor();
+   assert.equal(await page.evaluate(() => App.ui.tabs.permit), owner);
+   assert.equal(await page.evaluate(() => App.current().id), projectId);
+   if (group === 'permits') assert.ok((await dialog.innerText()).includes(title));
+   else assert.equal(await dialog.locator('[name="name"]').inputValue(), title);
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   assert.deepEqual(await groups(), group === 'permits' ? ['permits'] : ['design','construction']);
+  }
+  const workUrl = page.url();
+  assert.match(new URL(workUrl).pathname,/\/process\/design-construction\/$/);
+  const tables = page.locator('[data-process-schedule]');
+  assert.deepEqual(await tables.evaluateAll(nodes => nodes.map(el=>el.dataset.processSchedule)), ['design','construction']);
+  assert.ok(await map.evaluate(el => !!(el.compareDocumentPosition(document.querySelector('[data-process-schedule]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+  await page.reload();
+  await map.waitFor();
+  assert.deepEqual(await groups(), ['design','construction']);
+  await page.locator('[data-action="process-item-add"][data-group="design"]').click();
+  await dialog.locator('[name="name"]').fill('검수용 설계 일정');
+  await dialog.locator('[name="plannedStart"]').fill('2027-04-01');
+  await dialog.locator('[name="plannedEnd"]').fill('2027-05-01');
+  await dialog.locator('button[type="submit"]').click();
+  await dialog.waitFor({state:'hidden'});
+  await openGroup('design');
+  const added = map.getByRole('button',{name:'검수용 설계 일정',exact:true});
+  assert.equal(await added.count(),1);
+  const rowId = await added.getAttribute('data-id');
+  await tab('construction').click();
+  await openGroup('design');
+  assert.equal(await added.getAttribute('data-id'),rowId);
+  await added.click();
+  await dialog.locator('[name="name"]').fill('검수용 설계 일정 수정');
+  await dialog.locator('button[type="submit"]').click();
+  await dialog.waitFor({state:'hidden'});
+  assert.match(await tables.first().innerText(),/검수용 설계 일정 수정/);
+  await tab('construction').click();
+  await openGroup('design');
+  assert.equal(await map.getByRole('button',{name:'검수용 설계 일정 수정',exact:true}).getAttribute('data-id'),rowId);
+  await page.reload();
+  await map.waitFor();
+  assert.equal(await map.getByRole('button',{name:'검수용 설계 일정 수정',exact:true}).getAttribute('data-id'),rowId);
+  assert.deepEqual(errors, []);
+  console.log('PASS 전체공정과 담당 탭, 세 그룹 상세 연결, 직접 주소 복원, 일정 등록과 수정 동기화');
+ } finally {
+  await browser?.close();
+  if(server) await new Promise(resolve=>server.close(resolve));
+  await rm(directory,{recursive:true,force:true});
+ }
+})().catch(error => {console.error(error);process.exitCode=1;});

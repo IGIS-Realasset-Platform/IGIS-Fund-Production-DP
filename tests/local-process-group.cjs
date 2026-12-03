@@ -2,7 +2,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 (async()=>{const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}),page=await browser.newPage({viewport:{width:1900,height:1000}}),writes=[];try{
 await page.route('**/*',r=>{if(!['GET','HEAD'].includes(r.request().method())){writes.push(r.request().url());return r.abort()}return r.continue()});
-await page.goto('http://127.0.0.1:4178/?screen=permits');await page.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);
+const base=new URL(process.env.PROCESS_MAP_TEST_URL||'http://127.0.0.1:4178/').origin;
+await page.goto(base+'/?screen=permits');await page.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);
 async function measure(){
  return page.evaluate(async()=>{
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -47,8 +48,14 @@ const compactSidebar=await checkAlignment(1900);
 assert.ok(compactSidebar.map[0]<wide.map[0]);
 await sidebarToggle.click();
 assert.deepEqual(await checkAlignment(1900),wide);
-await page.locator('[data-action="process-map-all"]').click();assert.equal(await page.locator('[data-process-item]').count(),19);
-await page.locator('[data-process-item] .process-item-title').first().click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.locator('[data-process-item]').count(),19);
+const expectedRows=await page.evaluate(()=>{
+ const project=App.current();
+ const permits=project.permits.filter(row=>!row.deletedAt).length;
+ const work=project.processScheduleItems.filter(row=>!row.deletedAt&&row.active!==false&&['design','construction'].includes(row.group)).length;
+ return permits+work+1;
+});
+assert.equal(await page.locator('[data-process-item]').count(),expectedRows);
+await page.locator('[data-process-item] .process-item-title').first().click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'permits');await page.locator('[data-tab="construction"]').click();assert.equal(await page.locator('[data-process-item]').count(),expectedRows);
 await page.evaluate(()=>App.go('permit','land'));assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'land');
 assert.deepEqual(await measure(),landFrame,'다른 공정관리 탭의 기존 프레임 복원');
 await page.evaluate(()=>App.go('overview'));
@@ -61,7 +68,7 @@ assert.equal(await page.locator('.subtabs button').first().innerText(),'전체�
 const projectIds=await page.evaluate(()=>App.state.projects.filter(p=>!p.deletedAt&&p.active!==false).map(p=>p.id));
 await page.selectOption('#project-select',projectIds[1]);assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'construction');
 await page.selectOption('#project-select',projectIds[0]);assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'construction');
-await page.goto('http://127.0.0.1:4178/process/?project='+encodeURIComponent(projectIds[0]));
+await page.goto(base+'/process/?project='+encodeURIComponent(projectIds[0]));
 await page.waitForFunction(id=>typeof App!=='undefined'&&App.current()?.id===id&&App.ui.view==='permit'&&App.ui.tabs.permit==='construction',projectIds[0]);
 assert.deepEqual(await checkAlignment(1900),wide);
 assert.deepEqual(writes,[]);console.log(JSON.stringify({pass:true,geometry,writes}));

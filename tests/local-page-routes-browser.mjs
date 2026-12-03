@@ -25,6 +25,7 @@ const routes=[
  ['financing','finance','loans',true],['process','permit','construction',true],
  ['process/land','permit','land',true],['process/permits','permit','permits',true,'list'],
  ['process/permits/map','permit','permits',true,'map'],['process/permits/actions','permit','permits',true,'actions'],
+ ['process/design-construction','permit','design-construction',true],
  ['process/sales','permit','sales',true],['process/registration','permit','registration',true],
  ['documents','document','contracts',true],['reports','report','generate',true],['partners','company'],
  ['laws','law','recent'],['laws/catalog','law','catalog'],['laws/search','law','search'],['feed','feed'],
@@ -132,7 +133,7 @@ try{
   if(localServer)await new Promise(resolve=>localServer.close(resolve));
   await rm(fixture,{recursive:true,force:true});
  }
- console.log('27개 정적 주소, 사업·하위 탭 복원, 브라우저 이동·편집 보호, 이전 Feed 주소 및 로컬 직접 주소 확인');
+ console.log('28개 정적 주소, 사업·하위 탭 복원, 브라우저 이동·편집 보호, 이전 Feed 주소 및 로컬 직접 주소 확인');
 }finally{
  await browser?.close();
  await new Promise(resolve=>server.close(resolve));

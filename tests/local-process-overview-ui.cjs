@@ -113,9 +113,11 @@ const preStartForm=page.locator('#app-form');
 assert.equal(await preStartForm.locator('[name="construction__actualStart"]').count(),1);
 assert.equal(await preStartForm.locator('[name="construction__actualProgress"],[name="construction__plannedProgress"],[data-progress-elapsed]').count(),0);
 await page.keyboard.press('Escape');
+await page.locator('[data-tab="design-construction"]').click();
 await page.locator('[data-action="construction-input-open"]').click();
 assert.equal(await preStartForm.locator('[name="construction__actualProgress"],[name="construction__plannedProgress"],[data-progress-elapsed]').count(),0);
 await page.keyboard.press('Escape');
+await page.locator('[data-tab="construction"]').click();
 assert.equal(await page.evaluate(()=>JSON.stringify(App.current())),beforeStartupEdits);
 await page.evaluate(()=>{App.current().construction.actualStart='2099-01-10';App.render()});
 assert.equal(await startLine.textContent(),'착공예정일 2027.03.31 D-118');
@@ -330,7 +332,9 @@ for(const unit of ['month','week']){
   assert.equal(await marked.locator('.process-item-title').innerText(),name);
   const milestone=fixture.missingApplication?'신청':'승인';
   assert.equal(await marked.locator('.process-item-status.delayed').innerText(),'지연');
-  await marked.locator('.process-item-title').hover();
+  const titleBox=await marked.locator('.process-item-title').boundingBox();
+  // Moving the pointer onto the sticky title must not scroll the date axis.
+  await page.mouse.move(titleBox.x+titleBox.width/2,titleBox.y+titleBox.height/2);
   const tip=page.getByRole('tooltip');
   await tip.waitFor();
   const explanation=await tip.innerText();
@@ -344,9 +348,9 @@ for(const unit of ['month','week']){
    const scroll=marker.closest('.process-timeline-scroll');
    const row=marker.closest('tr'),markerBox=marker.getBoundingClientRect(),windowBox=scroll.getBoundingClientRect();
    const x=endOnly?(markerBox.left+markerBox.right)/2:missingApplication?markerBox.left:markerBox.right;
-   return {left:scroll.scrollLeft,visible:x>row.firstElementChild.getBoundingClientRect().right&&x<=windowBox.right};
+   return {left:scroll.scrollLeft,x,from:row.firstElementChild.getBoundingClientRect().right,to:windowBox.right,visible:x>row.firstElementChild.getBoundingClientRect().right&&x<=windowBox.right};
   },{endOnly,missingApplication:fixture.missingApplication});
-  assert.ok(geometry.visible,name+' deadline is visible after clicking');
+  assert.ok(geometry.visible,name+' deadline is visible after clicking '+JSON.stringify(geometry));
   await page.evaluate(()=>window.completeDelayFixture());
   assert.equal(await delayedButton.count(),0);
   assert.equal(await marked.count(),0);
@@ -389,7 +393,7 @@ await page.evaluate(()=>{window.clearExtraDelay();delete window.clearExtraDelay;
 console.log('PASS delay navigation: permit, design, construction and permit deadline marker');
 const target=page.locator('[data-action="process-summary-show"][data-kind="complete"]').first();const group=await target.getAttribute('data-group');const expected=Number((await target.innerText()).split('/')[0]);await target.focus();await page.keyboard.press('Enter');assert.equal(await page.locator('.process-summary-match').count(),expected);assert.equal(await page.locator('.process-summary-match').first().getAttribute('data-process-item-group'),group);
 await page.locator('[data-action="process-summary-clear"]').click();assert.equal(await page.locator('.process-summary-match').count(),0);
-await page.locator('.process-summary-next').first().click();assert.equal(await page.locator('.process-summary-match').count(),1);await page.locator('.process-summary-match .process-item-title').click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.locator('.process-summary-match').count(),1);
+await page.locator('.process-summary-next').first().click();assert.equal(await page.locator('.process-summary-match').count(),1);await page.locator('.process-summary-match .process-item-title').click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');await page.locator('[data-tab="construction"]').click();assert.equal(await page.locator('.process-summary-match').count(),1);
 await page.locator('[data-action="progress-record-add"]').first().click();await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>JSON.stringify(App.current())),before);
 // Isolated progress values: zero, missing, advance and delay are distinct; 100% stays beside plan.
 const progressCases=await page.evaluate(()=>{
@@ -445,7 +449,8 @@ const projectBeforeProgress=await page.evaluate(()=>{
 const overview=page.locator('#content [data-progress-elapsed]');
 assert.equal(await overview.count(),0);
 const form=page.locator('#app-form');
-await page.locator('[data-action="construction-section-edit"][data-section="progress"]').click();
+await page.locator('[data-tab="design-construction"]').click();
+await page.locator('[data-action="construction-input-open"]').click();
 const batchPlan=form.locator('[name="construction__plannedProgress"]');
 async function checkPlanAppearance(input){
  const appearance=await input.evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el).fontWeight]);
@@ -508,12 +513,14 @@ await page.keyboard.press('Escape');
 await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
 const originalPlanned=await page.evaluate(()=>App.current().construction.plannedProgress);
 assert.equal(originalPlanned,projectBeforeProgress.construction.plannedProgress);
+await page.locator('[data-tab="design-construction"]').click();
 await page.locator('[data-action="construction-input-open"]').click();
 await checkManualForm();
 assert.equal(await batchPlan.inputValue(),'24.6');
 await page.keyboard.press('Escape');
 await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
 
+await page.locator('[data-tab="construction"]').click();
 await page.locator('[data-action="progress-record-add"]').first().click();
 const date=form.locator('[name="date"]');
 const planned=form.locator('[name="planned"]');
@@ -590,7 +597,8 @@ assert.equal(await planned.inputValue(),'');
 assert.equal(await actual.inputValue(),'');
 await page.keyboard.press('Escape');
 await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
-await page.locator('[data-action="construction-section-edit"][data-section="progress"]').click();
+await page.locator('[data-tab="design-construction"]').click();
+await page.locator('[data-action="construction-input-open"]').click();
 assert.equal(await form.locator('[name="progressAsOf"]').inputValue(),'2024-03-02');
 await checkManualForm();
 assert.equal(await batchPlan.inputValue(),'');
@@ -612,6 +620,7 @@ await page.evaluate(()=>{
 });
 await form.locator('button[type="submit"]').click();
 await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
+await page.locator('[data-tab="construction"]').click();
 assert.equal(await mainActual.innerText(),'미입력');
 assert.equal(await page.locator('.construction-progress-gap').innerText(),'—');
 assert.deepEqual(await page.evaluate(()=>App.current().progressHistory.map(row=>[row.planned,row.actual])),[[42.5,null]]);
@@ -668,7 +677,8 @@ assert.match(await form.locator('.progress-history-disclosure').innerText(),/현
 assert.match(await form.locator('.progress-history-disclosure').innerText(),/공정 점검 결과 현장 진행을 확인함/);
 await page.keyboard.press('Escape');
 await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
-await page.locator('[data-action="construction-section-edit"][data-section="progress"]').click();
+await page.locator('[data-tab="design-construction"]').click();
+await page.locator('[data-action="construction-input-open"]').click();
 assert.equal(await form.getByRole('textbox',{name:'판단 근거'}).inputValue(),updatedReason);
 await form.getByRole('textbox',{name:'판단 근거'}).fill('수정창에서 근거 보완');
 await form.locator('button[type="submit"]').click();
