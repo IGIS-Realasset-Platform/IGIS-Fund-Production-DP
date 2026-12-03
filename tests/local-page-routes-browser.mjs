@@ -93,7 +93,8 @@ try{
  await copied.close();
 
  await page.goto(base+'process/permits/?project='+id);
- await page.locator('#content [data-action="permit-layout"][data-layout="map"]').click();
+ assert.equal(await page.locator('#content [data-action="permit-layout"][data-layout="map"]').count(),0);
+ await page.goto(base+'process/permits/map/?project='+id);
  await matches(page,'process/permits/map/?project='+id,'permit','permits',id,'map');
  await page.locator('#content [data-action="permit-layout"][data-layout="actions"]').click();
  await matches(page,'process/permits/actions/?project='+id,'permit','permits',id,'actions');

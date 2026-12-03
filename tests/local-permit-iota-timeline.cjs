@@ -10,8 +10,8 @@ const close=(actual,expected,label,tolerance=1)=>assert(Math.abs(actual-expected
  page.setDefaultTimeout(7000);
  await context.route('**/*',route=>{if(!['GET','HEAD'].includes(route.request().method())){writes.push(route.request().method()+' '+route.request().url());return route.abort();}return route.continue();});
  try{
-  await page.goto((process.env.LOCAL_PREVIEW_URL||'http://127.0.0.1:4178/')+'?screen=permits');
-  await page.locator('[data-action="permit-layout"][data-layout="map"]').waitFor();
+  await page.goto((process.env.LOCAL_PREVIEW_URL||'http://127.0.0.1:4178/')+'process/permits/map/');
+  await page.locator('[data-permit-workspace] .permit-timeline-scroll').waitFor();
   const storedBefore=await page.evaluate(async()=>JSON.stringify(await (await fetch('/api/workspace')).json()));
   const fixtureBefore=await page.evaluate(()=>{
    const p=App.current(),base=structuredClone(p.permits.find(row=>!row.deletedAt)||{});
@@ -21,7 +21,6 @@ const close=(actual,expected,label,tolerance=1)=>assert(Math.abs(actual-expected
    dated.actionItems[0].date='2026-01-12';dated.actionItems[0].title='당일 검토 결과 원문';
    App.ui.permitMapWindows={...(App.ui.permitMapWindows||{}),[p.id]:{startMonth:'2026-01',zoom:'week',offset:0}};App.render();return JSON.stringify(App.state);
   });
-  await page.locator('[data-action="permit-layout"][data-layout="map"]').click();
   const scroll=page.locator('.permit-timeline-scroll');await scroll.waitFor();
   await page.locator('[data-action="permit-map-zoom"][data-unit="week"]').click();
   const metrics=await scroll.evaluate(el=>{
@@ -83,7 +82,7 @@ const close=(actual,expected,label,tolerance=1)=>assert(Math.abs(actual-expected
    const result=row.locator('[data-permit-event-source="result"]');assert.equal(await result.getAttribute('data-action'),'permit-record-detail');assert.equal(await result.getAttribute('data-tab'),'results');assert.equal(await result.getAttribute('data-permit-event-id'),'QA273-result-0');
    // Preserve the current native route: result events use the common detail action;
    // the existing results route opens the review/actions page, not a new modal.
-   await result.click();await page.waitForFunction(()=>App.ui.permitLayout==='actions');assert((await page.locator('#content').innerText()).includes('QA273 검토의견 원문'));await page.locator('[data-action="permit-layout"][data-layout="map"]').click();await scroll.waitFor();
+   await result.click();await page.waitForFunction(()=>App.ui.permitLayout==='actions');assert((await page.locator('#content').innerText()).includes('QA273 검토의견 원문'));await page.goBack();await scroll.waitFor();
    assert.deepEqual(await page.evaluate(()=>{const p=App.current().permits[0];return{note:p.rounds[0].note,title:p.actionItems[0].title,plan:p.actionItems[0].plans[0].actionPlan,reported:p.actionItems[0].plans[0].authorityReported};}),{note:'QA273 심의 원문',title:'QA273 검토의견 원문',plan:'QA273 조치계획 원문',reported:false});
   });
   await check('900px viewport uses650px height without rewriting stored records',async()=>{await page.setViewportSize({width:1440,height:900});close(await scroll.evaluate(el=>parseFloat(getComputedStyle(el).maxHeight)),650,'900px viewport minus250');assert.equal(await page.evaluate(()=>JSON.stringify(App.state)),fixtureBefore,'in-memory source unchanged');assert.equal(await page.evaluate(async()=>JSON.stringify(await (await fetch('/api/workspace')).json())),storedBefore,'server workspace unchanged');assert.equal(writes.length,0,'no writes attempted');});
@@ -92,7 +91,7 @@ const close=(actual,expected,label,tolerance=1)=>assert(Math.abs(actual-expected
    const box=await scroll.boundingBox();await page.mouse.move(box.x+box.width-50,Math.min(800,box.y+100));await page.mouse.wheel(0,160);await page.waitForFunction(()=>document.querySelector('.permit-timeline-scroll').scrollTop>0);
    await scroll.evaluate(el=>el.scrollTop=el.scrollHeight);const before=await page.locator('.main-scroll').evaluate(el=>el.scrollTop);await page.mouse.wheel(0,180);await page.waitForFunction(top=>document.querySelector('.main-scroll').scrollTop>top,before);
   });
-  await page.reload();await page.locator('[data-action="permit-layout"][data-layout="map"]').click();await scroll.waitFor();
+  await page.reload();await scroll.waitFor();
   console.log(JSON.stringify({suite:'LOCAL-UI-273',metrics,checks,writes},null,2));
   if(checks.some(c=>!c.pass))process.exitCode=1;
  }finally{await browser.close();}

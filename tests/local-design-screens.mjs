@@ -371,7 +371,7 @@ try {
  assert.equal(await page.locator('.lp-permit-focus').count(),0);
  await page.locator('.permit-core-table [data-action="permit-record-detail"]').first().click();
  await page.locator('#app-dialog[open]').waitFor();await page.keyboard.press('Escape');
- await page.locator('[data-action="permit-layout"][data-layout="map"]').click();
+ await page.goto(base+'/process/permits/map/?project='+await page.evaluate(()=>encodeURIComponent(App.current().id)));
  await expectTopRowPadding('.permit-map-table');
  await page.locator('[data-action="permit-layout"][data-layout="list"]').click();
  await page.locator('.lp-dates').first().waitFor();

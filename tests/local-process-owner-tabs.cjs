@@ -44,6 +44,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   ]) {
    await tab(key).click();
    assert.deepEqual(await groups(), scopedGroups);
+   if(key==='permits')assert.deepEqual(await page.locator('[data-permit-workspace] [data-action="permit-layout"]').allTextContents(),['목록','검토의견 및 조치계획']);
    assert.equal(await map.getByRole('heading',{name:'공정 MAP',exact:true}).count(),1);
    const corner=map.locator('.permit-timeline-corner');
    assert.equal(await corner.innerText(),'공정단계 / 주제');
