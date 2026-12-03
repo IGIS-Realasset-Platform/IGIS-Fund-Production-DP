@@ -816522,5 +816522,5 @@
 "LOCAL-UI-327":{"component":"계획 공정률·계획 대비와 공정률 기록","implementation":"기존 비교 방식 복원","browser":"Chrome 기존 레이블·편집과 75% 참고값, 기록 후 저장 계획 0%·실제 30%·차이 +30%p 검증","preserved":"판단 근거와 변경 기록, 공정맵","serverSave":"로컬 리비전 31 캡처, 격리 입력 및 계획·실제·근거와 변경 기록 검수"},
 "LOCAL-UI-328":{"component":"공정률 입력·자동 계산 수치·변경 기록 구분선","implementation":"입력과 요약 수치 굵기 변경, 구분선 양끝 정렬","browser":"Chrome 1440px·500px 수치 스타일, 두 열, 판단 근거 설명, 꺾쇠·제목·수치 간격과 구분선 정렬 통과","preserved":"공정률 자료·계산·이력","serverSave":"리비전 32 동일 캡처·공유 패키지 검증"},
 "LOCAL-UI-329":{"component":"공정률과 판단 근거 입력칸","implementation":"판단 근거 한 줄 기본 높이와 폭 확대","browser":"Chrome 500px·1440px 한 줄 및 폭, 직접 높이 조절, 여러 줄 저장·재조회 통과","preserved":"높이 조절, 자료·계산·이력","serverSave":"리비전 32 동일 캡처 및 공유 패키지 검증"},
-"LOCAL-UI-330":{"component":"공정률과 판단 근거 입력 안내","implementation":"공통 글자 스타일과 안내 문구","browser":"Chrome 500px·1440px 글꼴·행간·간격과 줄바꿈, 저장 회귀 통과","preserved":"입력 값·높이 조절·변경 기록","serverSave":"리비전 32 동일 캡처·정적 공유 패키지 검증"}
+"LOCAL-UI-330":{"component":"공정률과 판단 근거 입력 안내","implementation":"공통 글자 스타일과 안내 문구","browser":"Chrome 500px·1440px 원래 문구 복원·입력해주세요 통일, 글자와 간격 및 줄바꿈 검사","preserved":"입력 값·높이 조절·변경 기록","serverSave":"리비전 32 동일 캡처·정적 공유 패키지 검증"}
 }

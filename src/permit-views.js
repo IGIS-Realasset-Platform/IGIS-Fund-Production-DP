@@ -72,7 +72,7 @@
  function actualProgressEntry(field,reasonName,reason){
   const rate=field
    .replace('<input ','<input aria-describedby="progress-actual-guide" ')
-   .replace('</label>','<small id="progress-actual-guide" class="progress-entry-guide">실제 진행 상황을 반영해 입력하세요.</small></label>');
+   .replace('</label>','<small id="progress-actual-guide" class="progress-entry-guide">사업의 실제 진행 상황을 종합해 책임자가 판단한 공정률을 입력해주세요</small></label>');
   const evidence=A.field(reasonName,'판단 근거',reason,'textarea')
    .replace('<textarea ','<textarea aria-describedby="progress-reason-guide" ')
    .replace('rows="3"','rows="1"')
