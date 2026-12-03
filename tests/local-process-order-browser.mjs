@@ -59,16 +59,20 @@ try{
  assert.equal(await button('design','design',design.at(-1),1).isEnabled(),false);
  await railOutside(button('map','design',design[0],1));
  await railOutside(button('design','design',design[0],1));
- const parentLayout=await map.evaluate(panel=>{
-  const corner=panel.querySelector('.permit-timeline-corner'),title=panel.querySelector('.process-group-title');
-  const text=document.createRange();
-  text.selectNodeContents(corner);
-  const arrow=panel.querySelector('.process-chevron');
-  return {offset:Math.abs(text.getBoundingClientRect().left-title.getBoundingClientRect().left),
-   width:arrow.getBoundingClientRect().width,height:arrow.getBoundingClientRect().height};
+ const arrowLayouts=await map.evaluate(panel=>{
+  const heading=document.createRange();
+  heading.selectNodeContents(panel.querySelector('.permit-timeline-corner'));
+  const left=heading.getBoundingClientRect().left;
+  return [...panel.querySelectorAll('.process-chevron')].map(arrow=>{
+   const box=arrow.getBoundingClientRect();
+   return {offset:box.left-left,width:box.width,height:box.height};
+  });
  });
- assert.ok(parentLayout.offset<1,JSON.stringify(parentLayout));
- assert.deepEqual([parentLayout.width,parentLayout.height],[14,16]);
+ assert.equal(arrowLayouts.length,3);
+ for(const layout of arrowLayouts){
+  assert.ok(Math.abs(layout.offset)<1,JSON.stringify(layout));
+  assert.deepEqual([layout.width,layout.height],[14,14]);
+ }
  await button('map','design',design[0],1).focus();
  await page.keyboard.press('Enter');
  const swapped=[design[1],design[0],...design.slice(2)];
