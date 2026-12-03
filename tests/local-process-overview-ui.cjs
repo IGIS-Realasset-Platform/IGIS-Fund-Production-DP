@@ -275,7 +275,10 @@ async function checkActualGuide(input){
  assert.equal(await reasonGuide.innerText(),'공정률 판단 근거를 간략하게 입력해주세요');
  assert.equal(await reason.getAttribute('aria-describedby'),await reasonGuide.getAttribute('id'));
  const fieldBox=await input.boundingBox(),guideBox=await guide.boundingBox(),reasonBox=await reason.boundingBox();
- assert.ok(Math.abs(fieldBox.width-reasonBox.width)<1,'rate and reason fields have equal widths');
+ assert.equal(await reason.getAttribute('rows'),'1');
+ assert.equal(await reason.evaluate(el=>getComputedStyle(el).resize),'vertical');
+ assert.ok(reasonBox.width>fieldBox.width,'judgment entry is wider than the rate');
+ assert.ok(Math.abs(reasonBox.height-fieldBox.height)<2,'the two inputs begin with a one-line height');
  assert.ok((await reasonGuide.boundingBox()).y>=reasonBox.y+reasonBox.height,'the description sits below the reason field');
  assert.ok(reasonBox.x>fieldBox.x+fieldBox.width,'judgment entry sits to the right of the rate');
  assert.ok(reasonBox.x+reasonBox.width<=page.viewportSize().width,'reason stays inside the viewport');
@@ -346,7 +349,14 @@ async function checkHistoryRule(){
 }
 await checkHistoryRule();
 await checkActualGuide(actual);
-assert.ok(Math.abs((await actual.boundingBox()).width-(await date.boundingBox()).width)<1,'desktop entry aligns with the row above');
+const compactReason=form.getByRole('textbox',{name:'판단 근거'});
+const handle=await compactReason.boundingBox();
+await page.mouse.move(handle.x+handle.width-4,handle.y+handle.height-4);
+await page.mouse.down();
+await page.mouse.move(handle.x+handle.width-4,handle.y+handle.height+31);
+await page.mouse.up();
+assert.ok((await compactReason.boundingBox()).height>handle.height+20,'the user can drag the field taller');
+await compactReason.evaluate(el=>el.style.removeProperty('height'));
 await page.setViewportSize({width:500,height:900});
 await checkActualGuide(actual);
 await checkHistoryRule();

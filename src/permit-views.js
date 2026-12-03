@@ -73,6 +73,7 @@
   const rate=field.replace('<input ','<input aria-describedby="progress-actual-guide" ');
   const evidence=A.field(reasonName,'판단 근거',reason,'textarea')
    .replace('<textarea ','<textarea aria-describedby="progress-reason-guide" ')
+   .replace('rows="3"','rows="1"')
    .replace('</label>','<small id="progress-reason-guide" class="progress-actual-guide">공정률 판단 근거를 간략하게 입력해주세요</small></label>');
   return `<div class="full progress-actual-entry">
    ${rate}${evidence}
