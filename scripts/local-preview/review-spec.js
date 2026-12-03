@@ -91,7 +91,7 @@ export const menuSections=[
  item('진입·단계 전환 애니메이션 · 추가','진입 시 최초UW 값이 비교 위치로 부드럽게 이동하고 최근값이 나타납니다. 다른 단계 선택은 현재쪽 내용을 교체하며 최초UW로 돌아가면 단독 결과를 보여줍니다.','400ms 효과, 빠른 재클릭은 취소·최종 선택 우선. 박스 높이와 실제 최종 숫자는 유지하고 reduced-motion은 즉시 반영합니다.')
  ],['scripts/local-preview/finance-overview.js','scripts/local-preview/finance-overview.css','scripts/local-preview/finance-milestones.js','scripts/local-preview/finance-capital.js','scripts/local-preview/finance-stage-editor-model.js','scripts/local-preview/finance-stage-editor-ui.js','scripts/local-preview/finance-stage-store.mjs']),
  section('permit','공정관리','원래 업무 단계와 입력 기능을 유지하면서 일정과 상태를 읽기 쉬운 표로 정리했습니다.',[
- item('등록 인허가 목록 · 변경','등록 인허가로 제목을 정리하고 계획 신청/목표 완료를 계획 일정, 실제 신청/승인을 실제 일정으로 묶었습니다.','미입력은 —이며 화면을 채우기 위해 날짜를 만들지 않습니다. 기존 셀 편집 요소와 데이터 연결을 옮겨 재사용합니다.'),
+ item('인허가·심의 목록 · 변경','신청 일정은 계획신청일과 실제신청일을, 승인 일정은 승인목표일과 실제승인일을 보여줍니다.','미입력은 —이며 화면을 채우기 위해 날짜를 만들지 않습니다. 기존 셀 편집 요소와 데이터 연결을 옮겨 재사용합니다.'),
  item('등록·상세·수정 · 보존','기존 필터, 등록, 수정, 상세, 열 크기 조절, 검토의견과 조치계획을 유지하고 공통 제목·표·팝업 디자인을 적용했습니다.','취소·X·Escape가 실제 부모 화면으로 복귀해야 하며 의견/계획 중 하나를 표시 개선 과정에서 누락하지 않습니다.'),
  item('부지·사업관리 표 · 변경','제목 밑줄과 표 사이 여백, 라벨/본문 배경, 버튼 우측 정렬을 공통 기준으로 맞췄습니다.','기존 권한확보·법인·인허가 자료를 복사 원장으로 만들지 않습니다.'),
  item('개발업 등록 · 보존','프로젝트 개요의 요약 카드만 숨겼으며 이 메뉴의 등록 관련 업무 기능과 저장자료는 유지합니다.','담당팀 입력 기준을 유지하고 자동으로 등록 대상 여부를 확정하는 기능을 추가하지 않습니다.')

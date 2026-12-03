@@ -6,6 +6,11 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   await page.route('**/*',r=>['GET','HEAD'].includes(r.request().method())?r.continue():r.abort());
   await page.goto('http://127.0.0.1:4178/?screen=permits');
+  await page.waitForFunction(()=>typeof App!=='undefined'&&App.permitViews);
+  await page.evaluate(()=>{App.ui.permitLayout='list';App.go('permit','permits',App.current().id);});
+  const heading=page.locator('[data-permit-workspace] .permit-workspace-heading h2');
+  await page.locator('[data-permit-workspace][data-local-permit-decorated]').waitFor();
+  assert.equal(await heading.innerText(),'인허가·심의');
   const button=page.locator('[data-action="permit-status-filter"][data-key="all"]');
   await button.waitFor();
   const result=await button.evaluate(b=>{const r=b.getBoundingClientRect(),p=b.closest('.permit-workspace-list');return {radius:getComputedStyle(p).borderTopLeftRadius,visible:[[4,3],[5,2],[8,1],[1,10]].every(([x,y])=>b.contains(document.elementFromPoint(r.left+x,r.top+y)))};});

@@ -55,8 +55,6 @@ function pair(cell, entries) {
 export function decoratePermits(A, content, p) {
   const workspace = content.querySelector('[data-permit-workspace]');
   if (!workspace || !p) return;
-  const title = workspace.querySelector('.permit-workspace-heading h2');
-  if (title) title.textContent = '등록 인허가';
   decoratePermitList(A, workspace, p);
 }
 
