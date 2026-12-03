@@ -32,6 +32,11 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   assert.deepEqual(await page.locator('.subtabs [data-tab]').allTextContents(),
    ['전체공정','부지·토지계약','인허가·심의','설계·시공','분양·매각','개발업 등록']);
   assert.deepEqual(await groups(), ['permits','design','construction']);
+  const counts=page.getByRole('region',{name:'인허가 진행중'}).locator('.construction-progress-values > div');
+  for(const [label,color] of [['신청 후미승인','rgb(227, 36, 54)'],['미신청','rgb(103, 113, 129)']]){
+   const value=counts.filter({hasText:label}).locator('.construction-metric-value');
+   assert.equal(await value.evaluate(el=>getComputedStyle(el).color),color);
+  }
   assert.equal(await page.locator('[data-process-schedule]').count(), 0);
   assert.equal(await map.locator('[data-action="process-order-move"]').count(), 0);
   for (const [key, scopedGroups] of [

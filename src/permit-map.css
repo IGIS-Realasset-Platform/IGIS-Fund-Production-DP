@@ -219,7 +219,8 @@
 .dp-app #content .construction-progress-values :is([data-construction-field],.construction-metric-value,.construction-progress-gap){font-size:32px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
 .dp-app #content .construction-progress-actual :is([data-construction-field],.construction-metric-value){color:#1d1d1f}
 .dp-app #content .construction-progress-planned :is([data-construction-field],.construction-metric-value){color:#717b8b}
-.dp-app #content .permit-approval-total{color:#677181}
+.dp-app #content .permit-awaiting-approval{color:#e32436}
+.dp-app #content .permit-approval-total,.dp-app #content .permit-not-applied{color:#677181}
 .dp-app #content .construction-manual-progress .permit-detail-value-trigger{
   display:block;height:auto;min-height:0;padding:3px 4px;margin:0 -4px;
   font:inherit;color:inherit;letter-spacing:0;white-space:nowrap;

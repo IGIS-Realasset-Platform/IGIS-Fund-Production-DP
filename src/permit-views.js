@@ -372,8 +372,8 @@
     <h3 class="construction-progress-heading">인허가 진행중</h3>
     <div class="construction-progress-values permit-approval-counts">
       <div><span class="construction-progress-label">승인<br>완료</span><span class="construction-metric-value">${A.num(approved)}<span class="permit-approval-total" aria-label="전체 ${A.num(permits.length)}건"> / ${A.num(permits.length)}건</span></span></div>
-      <div><span class="construction-progress-label">신청 후<br>미승인</span><span class="construction-metric-value">${A.num(awaitingApproval)}건</span></div>
-      <div><span class="construction-progress-label">미신청</span><span class="construction-metric-value">${A.num(notApplied)}건</span></div>
+      <div><span class="construction-progress-label">신청 후<br>미승인</span><span class="construction-metric-value permit-awaiting-approval">${A.num(awaitingApproval)}건</span></div>
+      <div><span class="construction-progress-label">미신청</span><span class="construction-metric-value permit-not-applied">${A.num(notApplied)}건</span></div>
     </div>
     <div class="construction-progress-date"><span>착공예정일</span> ${plannedStartCountdown(start,today)}</div>
   </section>`;
