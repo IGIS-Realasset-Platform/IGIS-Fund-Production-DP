@@ -79,16 +79,15 @@
 /* LOCAL-UI-275: IOTA label hierarchy; only colors differ from the source. */
 .dp-app #content .process-map-table .process-label-layout{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .dp-app #content .process-map-table .process-label-content{min-width:0;flex:1}
-.dp-app #content .process-map-table .process-depth-group{padding-left:18px}
-.dp-app #content .process-map-table .process-depth-item{padding-left:36px}
+.dp-app #content .process-map-table .process-depth-item{padding-inline-start:18px}
 .dp-app #content .process-map-table .process-label-main{display:flex;align-items:center;gap:8px;min-width:0;height:21px}
 .dp-app #content .process-map-table .process-group-title{font-size:14px;font-weight:700;line-height:21px;color:#303747;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .process-map-table .process-group-toggle{display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:100%;padding:0;border:0;border-radius:5px;background:transparent;text-align:left;cursor:pointer}
-.process-map-table .process-chevron{display:grid;place-items:center;width:20px;height:20px;flex:none;border:1px solid #bdcbe0;border-radius:5px;background:#fff;color:#3f5070;font-size:10px;font-weight:400;line-height:15px}
+.process-map-table .process-chevron{display:grid;place-items:center;width:14px;height:16px;flex:none;border:1px solid #bdcbe0;border-radius:4px;background:#fff;color:#3f5070;font-size:8px;font-weight:400;line-height:12px}
 .process-map-table .process-group-toggle:is(:hover,:focus-visible) .process-chevron{background:#dce3ef;color:#293982}
 .process-map-table .process-group-toggle:focus-visible{outline:2px solid #293982;outline-offset:2px}
 .dp-app #content .process-map-table .process-label-secondary{display:flex;align-items:center;gap:8px;padding-inline-start:24px;margin-top:0;font-size:11px;line-height:16.5px;font-weight:400;color:#727b8a}
-.dp-app #content .process-map-table .process-depth-group .process-label-secondary{padding-inline-start:22px}
+.dp-app #content .process-map-table .process-depth-group .process-label-secondary{padding-inline-start:16px}
 .dp-app #content .process-map-table .process-item-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dp-app #content .process-map-table .process-item-period{width:108px;min-width:108px;flex-shrink:0;text-align:right;font-size:11px;line-height:16.5px;font-weight:700;color:#435c9a}
 .dp-app #content .process-map-table .process-item-dot{width:20px;min-width:20px;flex-shrink:0;margin-inline-end:-4px;text-align:center;font-family:monospace;font-size:11px;font-weight:400;color:#858b94}
@@ -116,6 +115,9 @@
 }
 /* Reference shell/toolbar/axis/row surface — colors mapped to the white theme. */
 .dp-app #content .panel.process-map-panel{border:1px solid #dce1e9;border-radius:32px;overflow:hidden;box-shadow:0 1px 2px #19233b0d}
+.dp-app #content .process-map-panel:has(>.process-order-rail){position:relative;overflow:visible}
+.dp-app #content .process-map-panel:has(>.process-order-rail)>.panel-header{border-radius:31px 31px 0 0}
+.dp-app #content .process-map-panel:has(>.process-order-rail)>.panel-body{overflow:hidden;border-radius:0 0 31px 31px}
 .dp-app #content .panel.process-map-panel>.panel-header{height:58px;min-height:58px;padding:10px 18px;display:flex;gap:10px;background:#f7f8fa;border-bottom:1px solid #dce1e9}
 .dp-app #content .panel.process-map-panel>.panel-header h2{font-size:18px;font-weight:650;line-height:1.35;margin:0}
 .dp-app #content .panel.process-map-panel>.panel-header .permit-timeline-legend{margin:0;margin-inline-start:10px;font-size:12px;gap:12px}
@@ -126,6 +128,7 @@
 .process-timeline-inner{position:relative;min-width:100%;--process-today-color:#49b48b;--process-today-line-color:#328769}
 .dp-app #content .process-map-table{--permit-label-width:var(--process-label-width);border-radius:0;border-collapse:separate;border-spacing:0}
 .dp-app #content .process-map-table tbody .permit-timeline-name{padding:0 12px;border-bottom:1px solid #dce1e9}
+.dp-app #content .process-map-table tbody .process-group-row .permit-timeline-name{padding-inline-start:2px}
 .dp-app #content .process-map-table tbody .permit-timeline-canvas{vertical-align:middle;background:#f7f8fa;border-bottom:1px solid #dce1e9}
 .dp-app #content .process-map-table tbody tr[data-process-item]{cursor:pointer}
 .dp-app #content .process-map-table .permit-timeline-header-label{font-weight:700;font-size:11px;line-height:16.5px;margin-inline:auto}
@@ -134,7 +137,15 @@
 .dp-app #content .process-map-table .process-item-status.progress{background:#eaf0fa;border-color:#bacce7;color:#3b6093}
 .dp-app #content .process-map-table .process-item-status.hold{background:#fbf2df;border-color:#e5d3a6;color:#8b691d}
 .dp-app #content .process-map-table .process-item-status.delayed{background:#fff0f2;border-color:#efbbc2;color:#b42e43}
-.dp-app #content .permit-map-table.process-map-table thead .permit-timeline-corner{font-size:13px}
+.dp-app #content .permit-map-table.process-map-table thead .permit-timeline-corner{padding-inline-start:18px;font-size:13px}
+.process-order-table{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:stretch;gap:8px;min-width:0}
+.process-order-rail{position:relative;width:48px}
+.process-map-panel>.process-order-rail{position:absolute;inset-block:0;inset-inline-start:calc(100% + 9px)}
+.process-order-buttons{position:absolute;inset-inline:0;display:flex;justify-content:space-between;transform:translateY(-50%)}
+.process-order-buttons[hidden]{display:none}
+.process-order-button{display:grid;place-items:center;width:22px;height:24px;padding:0;border:1px solid #cbd3e0;border-radius:6px;background:#fff;color:#42506a;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
+.process-order-button:enabled:hover{background:#edf1f8;color:#293982}
+.process-order-button:disabled{opacity:.36;cursor:default}
 .process-map-panel{--process-planned:#68a9cb;--process-actual:#293982}
 .process-map-panel :is(.permit-timeline-period,.permit-timeline-event,.permit-timeline-legend > span).planned{--process-track-color:var(--process-planned)}
 .process-map-panel :is(.permit-timeline-period,.permit-timeline-event,.permit-timeline-legend > span).actual{--process-track-color:var(--process-actual)}

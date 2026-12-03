@@ -33,9 +33,69 @@
   }
   return {id:item.id,name:item.name,stage:item.status||'',record:item,events,periods,action,section,periodLabels:{planned:"계획 시작~완료",actual:"실제 시작~완료"}};
  }
+ function orderedRows(p,group,rows){
+  const order=p.processScheduleOrder?.[group];
+  if(!Array.isArray(order)||!order.length)return rows;
+  const rank=new Map(order.map((id,index)=>[id,index]));
+  const position=row=>rank.get(row.id)??order.length;
+  return [...rows].sort((a,b)=>position(a)-position(b));
+ }
+ function scheduleRows(p,group){
+  const rows=group==='permits'?(p.permits||[]).filter(row=>!row.deletedAt):live(p.processScheduleItems).filter(row=>row.group===group);
+  return orderedRows(p,group,rows);
+ }
  function groups(p){
-  const c=p.construction||{},items=live(p.processScheduleItems),construction=workRow({id:'project-construction',name:'착공 ~ 준공',plannedStart:c.plannedStart,plannedEnd:plannedCompletion(c),actualStart:c.actualStart,actualEnd:c.actualCompletion,status:c.suspended==='예'?'공사 중단':c.actualCompletion?'완료':c.actualStart?'진행 중':'착공 예정'},'process-construction-open');
-  return [{key:'permits',name:'인허가',rows:A.permitMap.mapProjection(p).rows},{key:'design',name:'설계',rows:items.filter(x=>x.group==='design').map(x=>workRow(x))},{key:'construction',name:'시공',rows:[construction,...items.filter(x=>x.group==='construction').map(x=>workRow(x))]}];
+  const c=p.construction||{},construction=workRow({id:'project-construction',name:'착공 ~ 준공',plannedStart:c.plannedStart,plannedEnd:plannedCompletion(c),actualStart:c.actualStart,actualEnd:c.actualCompletion,status:c.suspended==='예'?'공사 중단':c.actualCompletion?'완료':c.actualStart?'진행 중':'착공 예정'},'process-construction-open');
+  return [{key:'permits',name:'인허가',rows:A.permitMap.mapProjection(p).rows},{key:'design',name:'설계',rows:scheduleRows(p,'design').map(x=>workRow(x))},{key:'construction',name:'시공',rows:[construction,...scheduleRows(p,'construction').map(x=>workRow(x))]}];
+ }
+ const orderRowKey=(group,id)=>group+':'+id;
+ const canOrder=p=>A.canEditProject(p.id)&&!p.deletedAt&&p.active!==false&&A.permitViews?.canEdit(p);
+ function orderRail(p,sections){
+  if(!canOrder(p))return '';
+  const content=sections.filter(section=>section.rows.length>1).map(({key,rows,filter='all'})=>rows.map((row,index)=>{
+   const name=row.name||row.detail||'일정';
+   const buttons=[[-1,'위로','↑'],[1,'아래로','↓']].map(([step,label,icon])=>{
+    const neighbor=rows[index+step];
+    return `<button type="button" class="process-order-button" data-action="process-order-move" data-project-id="${E(p.id)}" data-group="${key}" data-id="${E(row.id)}" data-filter="${E(filter)}" data-step="${step}" data-neighbor="${E(neighbor?.id||'')}" aria-label="${E(name+' '+label+' 이동')}" title="${label} 이동"${neighbor?'':' disabled'}>${icon}</button>`;
+   }).join('');
+   return `<div class="process-order-buttons" data-order-for="${E(orderRowKey(key,row.id))}" hidden>${buttons}</div>`;
+  }).join('')).join('');
+  if(!content)return '';
+  queueMicrotask(mountOrderRails);
+  return '<div class="process-order-rail" role="group" aria-label="일정 순서 이동">'+content+'</div>';
+ }
+ function orderTable(p,key,rows,table,filter='all'){
+  const controls=orderRail(p,[{key,rows,filter}]);
+  return controls?`<div class="process-order-table" data-order-surface="${key}">${table}${controls}</div>`:table;
+ }
+ const mountedRails=new WeakSet();
+ function mountOrderRails(){
+  for(const rail of document.querySelectorAll('.process-order-rail')){
+   if(mountedRails.has(rail))continue;
+   mountedRails.add(rail);
+   const surface=rail.parentElement,scroll=surface.querySelector('.process-timeline-scroll,.table-wrap'),table=scroll?.querySelector('table');
+   if(!table)continue;
+   const rows=new Map([...table.querySelectorAll('[data-order-row]')].map(row=>[row.dataset.orderRow,row]));
+   const controls=[...rail.children].map(buttons=>[buttons,rows.get(buttons.dataset.orderFor)]).filter(([,row])=>row);
+   const border=table.tHead;
+   const sync=()=>{
+    if(!rail.isConnected){observer.disconnect();return;}
+    const origin=rail.getBoundingClientRect(),viewport=scroll.getBoundingClientRect();
+    const headerBottom=Math.max(viewport.top,...[...(border?.querySelectorAll('th')||[])].map(cell=>cell.getBoundingClientRect().bottom));
+    const bottom=viewport.top+scroll.clientTop+scroll.clientHeight;
+    for(const [buttons,row] of controls){
+     const bounds=row.getBoundingClientRect(),center=(bounds.top+bounds.bottom)/2;
+     buttons.hidden=center-12<headerBottom||center+12>bottom;
+     buttons.style.top=center-origin.top+'px';
+    }
+   };
+   const observer=new ResizeObserver(sync);
+   observer.observe(scroll);
+   observer.observe(table);
+   for(const [,row] of controls)observer.observe(row);
+   scroll.addEventListener('scroll',sync,{passive:true});
+   sync();
+  }
  }
  // Counts describe individual schedules, never the separately recorded progress percentage.
  function summary(p,asOf=A.businessDate?.()||A.today,sourceGroups=groups(p)){
@@ -177,7 +237,7 @@
    if(expanded)html+=group.rows.length?group.rows.map(row=>{
     const detail=group.key==='permits'?'':String(row.record?.detail||'').trim();
     const subtitle=detail?'<div class="process-label-secondary process-item-preview">'+E(detail)+'</div>':'';
-    return '<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+(delayedIds.get(group.key)?.has(row.id)?'<span class="process-item-status delayed" title="계획 완료일 경과">지연</span>':'')+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div>'+subtitle+'</div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row)+'</td></tr>';
+    return '<tr class="'+(highlighted?.group===group.key&&selectedIds.has(row.id)?'process-summary-match':'')+'" data-process-item-group="'+group.key+'" data-process-item="'+E(row.id)+'" data-order-row="'+E(orderRowKey(group.key,row.id))+'" data-action="'+E(row.action||'permit-record-detail')+'" data-id="'+E(row.id)+'"><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-item"><div class="process-label-main"><span class="process-item-dot" aria-hidden="true">•</span>'+A.btn(row.name,row.action||'permit-record-detail',{id:row.id},'text process-item-title')+(delayedIds.get(group.key)?.has(row.id)?'<span class="process-item-status delayed" title="계획 완료일 경과">지연</span>':'')+(row.stage?'<span class="process-item-status '+statusTone(row.stage)+'">'+E(row.stage)+'</span>':'')+'</div>'+subtitle+'</div><span class="process-item-period">'+label(row,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(row)+'</td></tr>';
    }).join(''):'<tr><th class="permit-timeline-name">등록된 일정이 없습니다.</th><td class="permit-timeline-canvas" colspan="1">'+gridLines+'</td></tr>';
    return html;
   }).join('');
@@ -188,7 +248,10 @@
    +A.btn('오늘','process-map-jump',{position:'today'},'small')+A.btn(all?'줄여보기':'펼쳐보기','process-map-all',{},'small')
    +(highlighted?A.btn('강조 해제','process-summary-clear',{},'small'):'');
   queueMicrotask(mount);
-  return `<section class="panel process-map-panel" data-process-map="${E(p.id)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정맵</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="전체 공정 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(p.id)}" style="--process-label-width:${processLabelWidth}px;--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div></section>`;
+  const rail=orderRail(p,list.filter(group=>opened.includes(group.key)).map(group=>({
+   key:group.key,rows:group.rows.filter(row=>row.id!=='project-construction')
+  })));
+  return `<section class="panel process-map-panel" data-order-surface="map" data-process-map="${E(p.id)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정맵</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="전체 공정 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(p.id)}" style="--process-label-width:${processLabelWidth}px;--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div>${rail}</section>`;
  }
  let observer=null;
  function mount(){
@@ -329,8 +392,52 @@
  function saveItem(projectId,id,baseline,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p))throw Error('수정할 프로젝트와 권한을 다시 확인해 주세요.');const row=live(p.processScheduleItems).find(r=>r.id===id);if(!row||JSON.stringify(row)!==baseline)throw Error('일정이 변경되거나 삭제되었습니다. 다시 열어 주세요.');const clean=validate(values);return A.transaction(()=>{const before=A.clone(row);Object.assign(row,clean);A.audit('UPDATE','processSchedule',id,before,A.clone(row),'공정 일정 수정',{view:'permit',tab:'construction',projectId:p.id});});}
  function scheduleTables(p){
   const editable=A.permitViews.canEdit(p);
-  return ['design','construction'].map(group=>{const name=group==='design'?'설계':'시공',rows=live(p.processScheduleItems).filter(r=>r.group===group);return A.panel(name+' 일정','<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="'+group+'"><colgroup><col style="width:24%"><col style="width:9%"><col style="width:20%"><col style="width:20%"><col><col style="width:116px"></colgroup><thead><tr>'+['일정명','상태','계획 시작 / 완료','실제 시작 / 완료','진행내용',''].map(t=>'<th>'+E(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr data-process-record="'+E(r.id)+'"><td><strong>'+E(r.name)+'</strong></td><td>'+E(r.status||'—')+'</td><td>'+E(range(r.plannedStart,r.plannedEnd))+'</td><td>'+E(range(r.actualStart,r.actualEnd))+'</td><td>'+E(r.detail||'—')+'</td><td><div class="process-row-actions">'+(editable?A.btn('수정','process-item-open',{id:r.id},'small')+A.btn('삭제','process-item-delete',{id:r.id},'small'):'')+'</div></td></tr>').join('')+(!rows.length?'<tr><td colspan="6">등록된 일정이 없습니다.</td></tr>':'')+'</tbody></table></div>',editable?A.btn('+ 일정 추가','process-item-add',{group},'primary'):'');}).join('');
+  return ['design','construction'].map(group=>{
+   const name=group==='design'?'설계':'시공',rows=scheduleRows(p,group);
+   const head=['일정명','상태','계획 시작 / 완료','실제 시작 / 완료','진행내용',''].map(label=>'<th>'+E(label)+'</th>').join('');
+   const body=rows.map(row=>{
+    const actions=editable?A.btn('수정','process-item-open',{id:row.id},'small')+A.btn('삭제','process-item-delete',{id:row.id},'small'):'';
+    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td><strong>${E(row.name)}</strong></td><td>${E(row.status||'—')}</td><td>${E(range(row.plannedStart,row.plannedEnd))}</td><td>${E(range(row.actualStart,row.actualEnd))}</td><td>${E(row.detail||'—')}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
+   }).join('')||'<tr><td colspan="6">등록된 일정이 없습니다.</td></tr>';
+   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:24%"><col style="width:9%"><col style="width:20%"><col style="width:20%"><col><col style="width:116px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+   return A.panel(name+' 일정',orderTable(p,group,rows,table),editable?A.btn('+ 일정 추가','process-item-add',{group},'primary'):'');
+  }).join('');
  }
+ A.on('process-order-move',button=>{
+  const p=A.current(),{projectId,group,id,step,neighbor,filter}=button.dataset;
+  const currentSurface=button.closest('[data-order-surface]'),surface=currentSurface?.dataset.orderSurface;
+  if(!p||p.id!==projectId||!canOrder(p)||!['permits','design','construction'].includes(group)||!['-1','1'].includes(step))return;
+  if(filter!=='all'&&(surface!=='permits'||filter!==A.ui.permitStatusFilter))return;
+  const all=scheduleRows(p,group);
+  const visible=filter==='all'?all:all.filter(row=>A.permitViews.permitBucket(row)===filter);
+  const index=visible.findIndex(row=>row.id===id);
+  if(index<0||!neighbor||visible[index+Number(step)]?.id!==neighbor)return;
+  const before=all.map(row=>row.id),after=[...before];
+  const a=after.indexOf(id),b=after.indexOf(neighbor);
+  [after[a],after[b]]=[after[b],after[a]];
+  const key=orderRowKey(group,id),focused=button===document.activeElement;
+  const rowFor=area=>[...(area?.querySelectorAll('[data-order-row]')||[])].find(row=>row.dataset.orderRow===key);
+  const oldTop=rowFor(currentSurface)?.getBoundingClientRect().top;
+  A.transaction(()=>{
+   p.processScheduleOrder={...p.processScheduleOrder,[group]:after};
+   A.audit('UPDATE','processSchedule',id,{group,order:before},{group,order:after},'공정 일정 순서 변경',{view:'permit',tab:surface==='permits'?'permits':'construction',projectId:p.id});
+  });
+  const refresh=()=>{
+   if(A.current()?.id!==projectId)return;
+   A.render();
+   if(!focused)return;
+   queueMicrotask(()=>{
+    const next=document.querySelector(`[data-order-surface="${surface}"]`);
+    const scroll=next?.querySelector('.process-timeline-scroll,.table-wrap'),row=rowFor(next);
+    if(scroll&&row&&Number.isFinite(oldTop))scroll.scrollTop+=row.getBoundingClientRect().top-oldTop;
+    const buttons=[...(next?.querySelectorAll('.process-order-buttons')||[])].find(value=>value.dataset.orderFor===key);
+    const focus=buttons?.querySelector(`button[data-step="${step}"]:enabled`)||buttons?.querySelector('button:enabled');
+    focus?.focus({preventScroll:true});
+   });
+  };
+  if(A.cloudPersistence?.pending?.())return A.cloudPersistence.wait().then(refresh);
+  return refresh();
+ });
  function saveNew(projectId,group,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p)||!['design','construction'].includes(group))throw Error('등록할 프로젝트와 권한을 다시 확인해 주세요.');const clean=validate(values);return A.transaction(()=>{const row={...clean,id:A.uid('process'),group};(p.processScheduleItems??=[]).push(row);A.audit('CREATE','processSchedule',row.id,null,A.clone(row),'공정 일정 등록',{view:'permit',tab:'construction',projectId:p.id});return row;});}
  function openItem(p,row,group){
   const editable=A.permitViews.canEdit(p);
@@ -357,5 +464,5 @@
  A.on('process-item-add',b=>openItem(A.current(),null,b.dataset.group));
  A.on('process-item-delete',b=>{const p=A.current(),row=live(p?.processScheduleItems).find(r=>r.id===b.dataset.id);if(!row||!A.permitViews.canEdit(p))return A.toast('삭제할 일정과 권한을 확인해 주세요.');const baseline=JSON.stringify(row);A.confirmDelete(row.name,()=>saveItem(p.id,row.id,baseline,{name:row.name,deletedAt:new Date().toISOString()}));});
  A.on('process-construction-open',()=>{const p=A.current();if(A.permitViews.canEdit(p))return A.permitViews.openConstructionEditor(p);const c=p.construction||{};A.modal('착공·준공 일정',A.table(['항목','계획','실제'],[['착공',E(date(c.plannedStart)),E(date(c.actualStart))],['준공',E(date(c.revisedCompletion||c.plannedCompletion)),E(date(c.actualCompletion))]]));});
- A.processMap={groups,summary,plannedElapsed,renderSummary,axisFor,render,scheduleTables,validate,saveItem,saveNew};
+ A.processMap={groups,summary,plannedElapsed,renderSummary,axisFor,render,scheduleTables,orderedRows,orderTable,validate,saveItem,saveNew};
 })(App);

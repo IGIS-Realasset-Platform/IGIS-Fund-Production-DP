@@ -28,3 +28,13 @@ const newRow=A.processMap.saveNew('P','design',{name:'검토',plannedStart:'2027
 A.processMap.saveItem('P',newRow.id,JSON.stringify(newRow),{name:newRow.name,deletedAt:'2026-11-25'});assert.equal(A.processMap.groups(p)[1].rows.length,1);
 A.permitViews.canEdit=()=>false;assert.throws(()=>A.processMap.saveNew('P','design',{name:'권한없음'}));
 console.log('PASS table source edit/create/delete reflected in graph; missing/stale target, project isolation and readonly guards');
+
+const orderFixture={id:'order',processScheduleItems:[
+ {id:'design-a',group:'design',name:'기본설계'},{id:'construction-a',group:'construction',name:'착수'},
+ {id:'design-b',group:'design',name:'실시설계'},{id:'design-new',group:'design',name:'새 일정'}
+],processScheduleOrder:{design:['design-b','missing','design-a']}};
+const orderedSource=JSON.stringify(orderFixture.processScheduleItems);
+const reordered=A.processMap.groups(orderFixture);
+assert.deepEqual(Array.from(reordered[1].rows,row=>row.id),['design-b','design-a','design-new']);
+assert.deepEqual(Array.from(reordered[2].rows,row=>row.id),['project-construction','construction-a']);
+assert.equal(JSON.stringify(orderFixture.processScheduleItems),orderedSource);

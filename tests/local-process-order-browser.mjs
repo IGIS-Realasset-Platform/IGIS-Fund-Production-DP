@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import {copyFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createRequire} from 'node:module';
+import {startPreview} from '../scripts/local-preview/server.mjs';
+
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const directory=await mkdtemp(join(tmpdir(),'idm-process-order-'));
+const project='TEST-20261016-A';
+let browser,server;
+try{
+ await copyFile('deployment/review-data/workspace.json',join(directory,'original-workspace.json'));
+ server=await startPreview({port:0,directory});
+ const origin='http://127.0.0.1:'+server.address().port;
+ const read=async()=>await(await fetch(origin+'/api/workspace')).json();
+ const initial=await read();
+ const savedProject=state=>state.projects.find(row=>row.id===project);
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+ const page=await browser.newPage({viewport:{width:1800,height:1050}});
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.setDefaultTimeout(8000);
+ await page.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+ const map=page.locator('[data-order-surface="map"]');
+ const rows=(surface,group)=>page.locator(`[data-order-surface="${surface}"] tbody [data-order-row^="${group}:"]`);
+ const ids=(surface,group)=>rows(surface,group).evaluateAll(items=>items.map(row=>row.dataset.orderRow.split(':').slice(1).join(':')));
+ const button=(surface,group,id,step)=>page.locator(`[data-order-surface="${surface}"] button[data-action="process-order-move"][data-group="${group}"][data-id="${id}"][data-step="${step}"]`);
+ const toggle=group=>map.locator(`[data-process-group="${group}"] .process-group-toggle`);
+ async function expand(group){if(await toggle(group).getAttribute('aria-expanded')!=='true')await toggle(group).click();}
+ async function moved(surface,group,list){
+  await page.waitForFunction(({surface,group,list})=>{
+   const rows=document.querySelectorAll(`[data-order-surface="${surface}"] tbody [data-order-row^="${group}:"]`);
+   return JSON.stringify([...rows].map(row=>row.dataset.orderRow.slice(group.length+1)))===JSON.stringify(list);
+  },{surface,group,list});
+ }
+ async function railOutside(control){
+  await control.waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const geometry=await control.evaluate(async button=>{
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const surface=button.closest('[data-order-surface]');
+   const scroll=surface.querySelector('.process-timeline-scroll,.table-wrap');
+   const key=button.closest('[data-order-for]').dataset.orderFor;
+   const row=[...scroll.querySelectorAll('[data-order-row]')].find(item=>item.dataset.orderRow===key);
+   const b=button.getBoundingClientRect(),r=row.getBoundingClientRect();
+   const frame=surface.matches('[data-process-map]')?surface:scroll;
+   return {outside:b.left-frame.getBoundingClientRect().right,offset:Math.abs((b.top+b.bottom-r.top-r.bottom)/2)};
+  });
+  assert.ok(geometry.outside>=7 && geometry.offset<1,JSON.stringify(geometry));
+ }
+ await page.goto(origin+'/process/?project='+project);
+ await expand('design');
+ const design=await ids('map','design');
+ assert.deepEqual(await ids('design','design'),design);
+ assert.equal(await button('map','design',design[0],-1).isEnabled(),false);
+ assert.equal(await button('design','design',design.at(-1),1).isEnabled(),false);
+ await railOutside(button('map','design',design[0],1));
+ await railOutside(button('design','design',design[0],1));
+ const parentLayout=await map.evaluate(panel=>{
+  const corner=panel.querySelector('.permit-timeline-corner'),title=panel.querySelector('.process-group-title');
+  const text=document.createRange();
+  text.selectNodeContents(corner);
+  const arrow=panel.querySelector('.process-chevron');
+  return {offset:Math.abs(text.getBoundingClientRect().left-title.getBoundingClientRect().left),
+   width:arrow.getBoundingClientRect().width,height:arrow.getBoundingClientRect().height};
+ });
+ assert.ok(parentLayout.offset<1,JSON.stringify(parentLayout));
+ assert.deepEqual([parentLayout.width,parentLayout.height],[14,16]);
+ await button('map','design',design[0],1).focus();
+ await page.keyboard.press('Enter');
+ const swapped=[design[1],design[0],...design.slice(2)];
+ await moved('map','design',swapped);
+ await moved('design','design',swapped);
+ assert.equal(await button('map','design',design[0],1).evaluate(el=>el===document.activeElement),true);
+ await page.locator('[data-action="process-map-zoom"][data-unit="week"]').click();
+ const scroll=map.locator('.process-timeline-scroll');
+ await page.waitForFunction(()=>{
+  const timeline=document.querySelector('.process-timeline-scroll');
+  const scale=parseFloat(timeline.style.getPropertyValue('--process-day-width'));
+  return Math.abs(scale-App.processMap.axisFor(App.processMap.groups(App.current()).flatMap(group=>group.rows),'week').dayWidth)<1e-8;
+ });
+ await scroll.evaluate(el=>{el.scrollLeft=440;});
+ assert.equal(await scroll.evaluate(el=>el.scrollLeft),440);
+ await railOutside(button('map','design',design[0],-1));
+ await button('design','design',design[0],-1).click();
+ await moved('design','design',design);
+ await moved('map','design',design);
+
+ await expand('construction');
+ const work=await ids('construction','construction');
+ assert.equal(await button('map','construction','project-construction',1).count(),0);
+ await button('construction','construction',work[0],1).click();
+ await moved('map','construction',['project-construction',work[1],work[0],...work.slice(2)]);
+ await page.locator('[data-tab="permits"]').click();
+ const permits=await ids('permits','permits');
+ const completeFilter=page.locator('[data-action="permit-status-filter"][data-key="complete"]');
+ await completeFilter.click();
+ const complete=await ids('permits','permits');
+ assert.equal(complete.length,2);
+ await railOutside(button('permits','permits',complete[0],1));
+ await button('permits','permits',complete[0],1).click();
+ await moved('permits','permits',complete.toReversed());
+ const changedPermits=permits.map(idInOrder=>idInOrder===complete[0]?complete[1]:idInOrder===complete[1]?complete[0]:idInOrder);
+ await page.locator('[data-tab="construction"]').click();
+ await expand('permits');
+ await moved('map','permits',changedPermits);
+ await page.reload();
+ await expand('permits');
+ await moved('map','permits',changedPermits);
+ await page.locator('[data-tab="permits"]').click();
+ await page.locator('[data-action="permit-status-filter"][data-key="all"]').click();
+ await moved('permits','permits',changedPermits);
+ const after=await read();
+ assert.equal(after.revision,initial.revision+4);
+ assert.deepEqual(savedProject(after.state).processScheduleItems,savedProject(initial.state).processScheduleItems);
+ assert.deepEqual(savedProject(after.state).permits,savedProject(initial.state).permits);
+ assert.deepEqual(after.state.projects.filter(row=>row.id!==project),initial.state.projects.filter(row=>row.id!==project));
+ await page.locator('[data-action="sidebar-toggle"]').first().click();
+ await page.setViewportSize({width:760,height:950});
+ await button('permits','permits',changedPermits[0],1).click({trial:true});
+ await page.locator('[data-tab="construction"]').click();
+ await expand('design');
+ const narrowMapButton=button('map','design',design[0],1);
+ await narrowMapButton.click({trial:true});
+ await railOutside(narrowMapButton);
+ await page.evaluate(()=>{App.isSampleViewer=()=>true;App.render();});
+ assert.equal(await page.locator('.process-order-rail').count(),0);
+ assert.deepEqual(errors,[]);
+ console.log('PASS row controls, alignment, monthly/weekly, filtered permits, both directions, persistence, readonly');
+}finally{
+ await browser?.close();
+ if(server)await new Promise(ok=>server.close(ok));
+ await rm(directory,{recursive:true,force:true});
+}
