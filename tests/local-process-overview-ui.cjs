@@ -17,7 +17,16 @@ const seed=await page.evaluate(()=>{
 const approvalBox=progressPanel.getByRole('region',{name:'인허가 승인 현황',exact:true});
 const metrics=approvalBox.locator('.construction-progress-values .construction-metric-value');
 assert.equal(await approvalBox.getByRole('heading',{name:'인허가 승인 현황',exact:true}).count(),1);
-assert.match(await approvalBox.innerText(),/착공 전\s*·\s*착공예정일\s*2027\.03\.31/);
+const startLine=approvalBox.locator('.construction-progress-date');
+assert.equal(await startLine.innerText(),'착공예정일 2027.03.31 (D-118)');
+for(const [date,display] of [
+ ['2026-12-04','2026.12.04 (D-01)'],['2026-12-03','2026.12.03 (D-day)'],
+ ['2026-12-02','2026.12.02 (D+01)'],['','—'],['2026-02-30','—']
+]){
+ await page.evaluate(value=>{App.current().construction.plannedStart=value;App.render()},date);
+ assert.equal(await startLine.innerText(),'착공예정일 '+display);
+}
+await page.evaluate(()=>{App.current().construction.plannedStart='2027-03-31';App.render()});
 assert.equal(await progressPanel.locator('[data-action="progress-record-add"],[data-action="progress-current-edit"]').count(),0);
 assert.deepEqual(await metrics.allTextContents(),['2 / 6건','2건','2건']);
 const metricNames=await approvalBox.locator('.construction-progress-label').allInnerTexts();
@@ -87,7 +96,7 @@ assert.equal(await preStartForm.locator('[name="construction__actualProgress"],[
 await page.keyboard.press('Escape');
 assert.equal(await page.evaluate(()=>JSON.stringify(App.current())),beforeStartupEdits);
 await page.evaluate(()=>{App.current().construction.actualStart='2099-01-10';App.render()});
-assert.match(await progressPanel.innerText(),/착공 전/);
+assert.equal(await startLine.innerText(),'착공예정일 2027.03.31 (D-118)');
 assert.equal(await metrics.count(),3);
 await page.evaluate(()=>{
  App.current().construction.actualStart=App.businessDate?.()||App.today;

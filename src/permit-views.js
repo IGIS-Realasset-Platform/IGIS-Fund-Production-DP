@@ -345,6 +345,13 @@
  A.on('construction-input-open',()=>openConstructionEditor());
  A.on('construction-section-edit',button=>{const section=button.dataset.section;if(!['start','pf','work','completion','progress','agreements'].includes(section))return A.toast('수정할 공사 항목을 확인해 주세요.');const p=A.current();if(!canEdit(p))return A.toast('이 사업의 기재사항을 수정할 권한이 없습니다.');openConstructionEditor(p);queueMicrotask(()=>{const target=document.querySelector?.('[data-construction-section="'+section+'"]');target?.scrollIntoView?.({block:'start',inline:'nearest'});target?.querySelector?.('input,select,textarea')?.focus?.({preventScroll:true});});});
  document.addEventListener('change',event=>{const target=event.target;if(target?.matches?.('[data-construction-reason-choice]')){const group=target.closest('[data-construction-reasons]'),hidden=group?.querySelector('input[type="hidden"]');if(hidden){hidden.value=JSON.stringify([...group.querySelectorAll('[data-construction-reason-choice]:checked')].map(input=>input.value));hidden.dispatchEvent(new Event('input',{bubbles:true}));}}if(target?.closest?.('[data-construction-batch]'))syncConstructionForm();});document.addEventListener('input',event=>{if(event.target?.closest?.('[data-construction-batch]'))syncConstructionForm();});
+ function plannedStartCountdown(start,today){
+  if(!A.legal.isDate(start))return '—';
+  const days=(Date.parse(start)-Date.parse(today))/86400000;
+  const count=String(Math.abs(days)).padStart(2,'0');
+  const label=days===0?'D-day':(days>0?'D-':'D+')+count;
+  return start.replace(/-/g,'.')+' ('+label+')';
+ }
  function permitApprovalOverview(p){
   const today=progressToday();
   const permits=live(p.permits).filter(row=>row.active!==false&&permitBucket(row)!=='excluded');
@@ -363,7 +370,7 @@
       <div><span class="construction-progress-label">신청 후<br>미승인</span><span class="construction-metric-value">${A.num(awaitingApproval)}건</span></div>
       <div><span class="construction-progress-label">미신청</span><span class="construction-metric-value">${A.num(notApplied)}건</span></div>
     </div>
-    <div class="construction-progress-date">착공 전 · 착공예정일 ${A.legal.isDate(start)?E(start.replace(/-/g,'.')):'—'}</div>
+    <div class="construction-progress-date">착공예정일 ${E(plannedStartCountdown(start,today))}</div>
   </section>`;
  }
  function construction(p){
