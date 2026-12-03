@@ -350,7 +350,8 @@
   const days=(Date.parse(start)-Date.parse(today))/86400000;
   const count=String(Math.abs(days)).padStart(2,'0');
   const label=days===0?'D-day':(days>0?'D-':'D+')+count;
-  return start.replace(/-/g,'.')+' ('+label+')';
+  const state=days===0?'today':days>0?'upcoming':'overdue';
+  return `${E(start.replace(/-/g,'.'))} <span class="construction-countdown ${state}">${E(label)}</span>`;
  }
  function permitApprovalOverview(p){
   const today=progressToday();
@@ -363,14 +364,14 @@
   }
   const notApplied=permits.length-approved-awaitingApproval;
   const start=p.construction?.plannedStart;
-  return `<section class="construction-manual-progress" aria-label="인허가 승인 현황">
-    <h3 class="construction-progress-heading">인허가 승인 현황</h3>
+  return `<section class="construction-manual-progress" aria-label="인허가 진행중">
+    <h3 class="construction-progress-heading">인허가 진행중</h3>
     <div class="construction-progress-values permit-approval-counts">
-      <div><span class="construction-progress-label">승인<br>완료</span><span class="construction-metric-value">${A.num(approved)}<small aria-label="전체 ${A.num(permits.length)}건"> / ${A.num(permits.length)}건</small></span></div>
+      <div><span class="construction-progress-label">승인<br>완료</span><span class="construction-metric-value">${A.num(approved)}<span class="permit-approval-total" aria-label="전체 ${A.num(permits.length)}건"> / ${A.num(permits.length)}건</span></span></div>
       <div><span class="construction-progress-label">신청 후<br>미승인</span><span class="construction-metric-value">${A.num(awaitingApproval)}건</span></div>
       <div><span class="construction-progress-label">미신청</span><span class="construction-metric-value">${A.num(notApplied)}건</span></div>
     </div>
-    <div class="construction-progress-date">착공예정일 ${E(plannedStartCountdown(start,today))}</div>
+    <div class="construction-progress-date construction-start-date">착공예정일 ${plannedStartCountdown(start,today)}</div>
   </section>`;
  }
  function construction(p){
@@ -397,8 +398,8 @@
   const gap=actualMissing||current.planned==null?null:Number((current.actual-current.planned).toFixed(1));
   const gapText=gap==null?'—':(gap>0?'+':'')+A.num(gap)+'%p';
   const gapTone=gap==null?'construction-progress-missing':gap>0?'ahead':gap<0?'behind':'';
-  const manual=started?`<section class="construction-manual-progress" aria-label="공사 공정률">
-    <h3 class="construction-progress-heading">공사 공정률</h3>
+  const manual=started?`<section class="construction-manual-progress" aria-label="공사 진행중">
+    <h3 class="construction-progress-heading">공사 진행중</h3>
     <div class="construction-progress-values">
       <div class="construction-progress-actual"><span class="construction-progress-label">실제<br>공정률</span>${actual}</div>
       <div class="construction-progress-planned"><span class="construction-progress-label">계획<br>공정률</span>${plan}</div>

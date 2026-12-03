@@ -14,21 +14,33 @@ const seed=await page.evaluate(()=>{
  App.render();
  return snapshot;
 });
-const approvalBox=progressPanel.getByRole('region',{name:'인허가 승인 현황',exact:true});
+const approvalBox=progressPanel.getByRole('region',{name:'인허가 진행중',exact:true});
 const metrics=approvalBox.locator('.construction-progress-values .construction-metric-value');
-assert.equal(await approvalBox.getByRole('heading',{name:'인허가 승인 현황',exact:true}).count(),1);
+assert.equal(await approvalBox.getByRole('heading',{name:'인허가 진행중',exact:true}).count(),1);
 const startLine=approvalBox.locator('.construction-progress-date');
-assert.equal(await startLine.innerText(),'착공예정일 2027.03.31 (D-118)');
+assert.equal(await startLine.innerText(),'착공예정일 2027.03.31 D-118');
 for(const [date,display] of [
- ['2026-12-04','2026.12.04 (D-01)'],['2026-12-03','2026.12.03 (D-day)'],
- ['2026-12-02','2026.12.02 (D+01)'],['','—'],['2026-02-30','—']
+ ['2026-12-04','2026.12.04 D-01'],['2026-12-03','2026.12.03 D-day'],
+ ['2026-12-02','2026.12.02 D+01'],['','—'],['2026-02-30','—']
 ]){
  await page.evaluate(value=>{App.current().construction.plannedStart=value;App.render()},date);
  assert.equal(await startLine.innerText(),'착공예정일 '+display);
+ const marker=startLine.locator('.construction-countdown');
+ if(display==='—')assert.equal(await marker.count(),0);
+ else{
+  const color=display.includes('D-01')?'rgb(0, 107, 230)':display.includes('D-day')?'rgb(36, 121, 90)':'rgb(194, 45, 62)';
+  assert.equal(await marker.evaluate(el=>getComputedStyle(el).color),color);
+ }
 }
 await page.evaluate(()=>{App.current().construction.plannedStart='2027-03-31';App.render()});
 assert.equal(await progressPanel.locator('[data-action="progress-record-add"],[data-action="progress-current-edit"]').count(),0);
 assert.deepEqual(await metrics.allTextContents(),['2 / 6건','2건','2건']);
+const ratioTextSizes=await metrics.first().evaluate(root=>{
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),sizes=[];
+ while(walker.nextNode())if(walker.currentNode.textContent.trim())sizes.push(getComputedStyle(walker.currentNode.parentElement).fontSize);
+ return sizes;
+});
+assert.deepEqual([...new Set(ratioTextSizes)],['32px']);
 const metricNames=await approvalBox.locator('.construction-progress-label').allInnerTexts();
 assert.deepEqual(metricNames.map(text=>text.replace(/\s/g,'')),['승인완료','신청후미승인','미신청']);
 await page.evaluate(()=>{
@@ -96,13 +108,13 @@ assert.equal(await preStartForm.locator('[name="construction__actualProgress"],[
 await page.keyboard.press('Escape');
 assert.equal(await page.evaluate(()=>JSON.stringify(App.current())),beforeStartupEdits);
 await page.evaluate(()=>{App.current().construction.actualStart='2099-01-10';App.render()});
-assert.equal(await startLine.innerText(),'착공예정일 2027.03.31 (D-118)');
+assert.equal(await startLine.innerText(),'착공예정일 2027.03.31 D-118');
 assert.equal(await metrics.count(),3);
 await page.evaluate(()=>{
  App.current().construction.actualStart=App.businessDate?.()||App.today;
  App.render();
 });
-assert.equal(await progressPanel.getByRole('heading',{name:'공사 공정률',exact:true}).count(),1);
+assert.equal(await progressPanel.getByRole('heading',{name:'공사 진행중',exact:true}).count(),1);
 assert.equal(await progressPanel.locator('[data-action="progress-record-add"]').count(),1);
 await page.evaluate(snapshot=>{
  const project=App.current();
@@ -137,7 +149,7 @@ assert.equal(summarySpacing.padding.length,15);
 for(const sides of summarySpacing.padding)assert.deepEqual(sides,['9px','9px']);
 assert.ok(summarySpacing.normal<=1&&summarySpacing.taller<=1,JSON.stringify(summarySpacing));
 assert.equal(await page.locator('.construction-overview-grid').count(),1);
-assert.equal(await page.locator('.construction-manual-progress h3').innerText(),'공사 공정률');
+assert.equal(await page.locator('.construction-manual-progress h3').innerText(),'공사 진행중');
 assert.deepEqual(await page.locator('.construction-progress-values .construction-progress-label').allInnerTexts(), ['실제\n공정률','계획\n공정률','계획\n대비']);
 assert.deepEqual(await page.locator('.process-summary-table thead th').allTextContents(),['공정','완료','주의사항','다음 일정','날짜·내용']);
 assert.equal(await page.locator('.process-summary-table').innerText().then(t=>t.includes('0건')),false);

@@ -220,7 +220,7 @@
 .dp-app #content .construction-progress-values :is([data-construction-field],.construction-metric-value,.construction-progress-gap){font-size:32px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
 .dp-app #content .construction-progress-actual :is([data-construction-field],.construction-metric-value){color:#1d1d1f}
 .dp-app #content .construction-progress-planned :is([data-construction-field],.construction-metric-value){color:#717b8b}
-.dp-app #content .permit-approval-counts .construction-metric-value small{font-size:18px;color:#677181}
+.dp-app #content .permit-approval-total{color:#677181}
 .dp-app #content .construction-manual-progress .permit-detail-value-trigger{
   display:block;height:auto;min-height:0;padding:3px 4px;margin:0 -4px;
   font:inherit;color:inherit;letter-spacing:0;white-space:nowrap;
@@ -230,6 +230,10 @@
 .dp-app #content .construction-progress-gap.behind{color:#e32436}
 .dp-app #content .construction-progress-values .construction-progress-missing{color:#8b9099}
 .dp-app #content .construction-progress-date{display:flex;align-items:baseline;gap:10px;margin-top:14px;font-size:16px;line-height:20px;font-weight:700;color:#6b7380}
+.dp-app #content .construction-start-date{display:block}
+.dp-app #content .construction-countdown.upcoming{color:#006be6}
+.dp-app #content .construction-countdown.today{color:#24795a}
+.dp-app #content .construction-countdown.overdue{color:#c22d3e}
 .dp-app #content .construction-progress-notice{margin:4px 0 0;font-size:12px;line-height:20px;color:#677181;word-break:keep-all}
 .progress-planned-field{min-width:0}
 #app-form :is(.progress-planned-field input[name="planned"],.construction-input-fields input[name="construction__plannedProgress"]){color:#677181;font-weight:700}
