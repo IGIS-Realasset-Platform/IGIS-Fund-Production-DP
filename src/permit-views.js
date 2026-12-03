@@ -57,12 +57,18 @@
  }
  function currentProgress(p){
   const rows=progressRows(p),latest=rows.filter(row=>row.date<=A.today).at(-1)||rows.at(-1);
-  const {actual,initial}=progressValues(p);
+  const {planned,actual,initial}=progressValues(p);
   const date=p.progressAsOf||latest?.date||p.asOf||'';
-  return {date,actual,initial,reason:rows.find(row=>row.date===date)?.reason||''};
+  return {date,planned,actual,initial,reason:rows.find(row=>row.date===date)?.reason||''};
  }
  function calculatedPlanValue(elapsed){return elapsed?.rate==null?null:String(Number(elapsed.rate.toFixed(1)));}
  const progressToday=()=>A.businessDate?.()||A.today;
+ function firstPlanEstimate(p,current){
+  if(!current.initial)return null;
+  const date=progressToday();
+  const value=calculatedPlanValue(A.processMap?.plannedElapsed?.(p,date));
+  return value===null?null:{date,value};
+ }
  function actualProgressEntry(field,reasonName,reason){
   const rate=field.replace('<input ','<input aria-describedby="progress-actual-guide" ');
   return `<div class="full progress-actual-entry">
@@ -380,22 +386,22 @@
    return '<span data-construction-field="'+E(section+'.'+key)+'"'+(kind==='date'&&A.legal.isDate(raw)?' class="construction-date"':'')+'>'+cell(p,section,p[section]||{},key,label,type,options)+'</span>';
   };
   const progressValue=(field,label,display,missing=false)=>'<span data-construction-field="'+E(field)+'"'+(missing?' class="construction-progress-missing"':'')+'>'+valueAction(p,label,display,'progress-current-edit')+'</span>';
+  const estimate=firstPlanEstimate(p,current);
+  const recordDate=estimate?.date||current.date;
   const actualMissing=current.actual==null;
-  const recordDate=actualMissing?'':current.date;
-  const calculationDate=actualMissing?progressToday():recordDate;
-  const actual=progressValue('construction.actualProgress','책임자 기록 공정률',actualMissing?'미입력':A.num(current.actual)+'%',actualMissing);
-  const elapsed=A.processMap?.plannedElapsed?.(p,calculationDate);
-  const calculated=calculatedPlanValue(elapsed);
+  const actual=progressValue('construction.actualProgress','실제 공정률',actualMissing?'미입력':A.num(current.actual)+'%',actualMissing);
+  const planned=estimate?.value??current.planned;
+  const plan=progressValue('construction.plannedProgress','계획 공정률',planned==null?'미입력':A.num(planned)+'%');
   const field=(key,kind='text')=>value('construction',key,c[key],kind),modify=section=>editable?A.btn('수정','construction-section-edit',{section},'small'):'';
   const facts=(rows,className='')=>'<dl class="construction-facts '+className+'">'+rows.map(([label,content])=>'<div><dt>'+E(label)+'</dt><dd>'+content+'</dd></div>').join('')+'</dl>';
-  const gap=actualMissing||calculated===null?null:Number((current.actual-Number(calculated)).toFixed(1));
+  const gap=actualMissing||current.planned==null?null:Number((current.actual-current.planned).toFixed(1));
   const gapText=actualMissing?'—':gap==null?'미확인':(gap>0?'+':'')+A.num(gap)+'%p';
   const gapTone=actualMissing?'construction-progress-missing':gap>0?'ahead':gap<0?'behind':'';
   const manual=`<section class="construction-manual-progress" aria-label="공정률">
     <div class="construction-progress-values">
-      <div class="construction-progress-actual"><span class="construction-progress-label">책임자<br>기록 공정률</span>${actual}</div>
-      <div class="construction-progress-planned"><span class="construction-progress-label">자동계산<br>공정률</span><span class="construction-progress-calculated${calculated===null?' construction-progress-missing':''}">${calculated===null?'확인 필요':E(A.num(calculated))+'%'}</span></div>
-      <div><span class="construction-progress-label">자동계산<br>대비</span><span class="construction-progress-gap ${gapTone}">${E(gapText)}</span></div>
+      <div class="construction-progress-actual"><span class="construction-progress-label">실제<br>공정률</span>${actual}</div>
+      <div class="construction-progress-planned"><span class="construction-progress-label">계획<br>공정률</span>${plan}</div>
+      <div><span class="construction-progress-label">계획<br>대비</span><span class="construction-progress-gap ${gapTone}">${E(gapText)}</span></div>
     </div>
     <div class="construction-progress-date"><span>기록일</span>${progressValue('project.progressAsOf','공정률 기준일',recordDate||'미입력')}</div>
     <p class="construction-progress-notice">실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.</p>
@@ -491,7 +497,7 @@
  A.on('construction-detail',()=>openProgressHistory());
  function sales(p){const labels={category:'구분',unit:'단위',total:'전체',planned:'계획',completed:'완료',start:'개시일',amount:'매각금액'};return A.panel('분양·매각 현황',A.table(['구분','단위','전체','계획','완료','개시일','매각금액',''],live(p.sales).map(x=>[...['category','unit','total','planned','completed','start','amount'].map(k=>cell(p,'sale',x,k,labels[k],k==='amount'?'money':k==='start'?'date':['total','planned','completed'].includes(k)?'number':'text')),actions(p,'sale',x.id)])),canEdit(p)&&p.active!==false&&!p.deletedAt?A.btn('분양·매각 항목 추가','legal-add',{type:'sale'},'small'):'')}
  A.register('permit',p=>{const tab=A.ui.tabs.permit||'construction';return A.tabs('permit',[['construction','전체 공정'],['land','부지·토지계약'],['permits','인허가·심의'],['sales','분양·매각'],['registration','개발업 등록']])+(tab==='land'?land(p):tab==='permits'?permits(p)+(A.report?.progressPanel?A.report.progressPanel(p,'permit','인허가 주요 추진경과'):''):tab==='construction'?construction(p)+(A.report?.progressPanel?A.report.progressPanel(p,'start','착공 관련 주요 추진경과')+A.report.progressPanel(p,'construction','공사 및 준공 관련 주요 추진경과'):''):tab==='sales'?sales(p):A.legal.ui.registration(p)+A.legal.ui.annual(p))});
- A.on('progress-current-edit',b=>{const p=A.current();if(!p||p.id!==b.dataset.projectId||!canEdit(p))return A.toast('수정할 공정률을 다시 선택해 주세요.');const current=currentProgress(p),date=current.initial?progressToday():current.date,record=progressRows(p).find(row=>row.date===date);return progressRecordForm(p,record||null,{direct:true,defaultDate:date});});
+ A.on('progress-current-edit',b=>{const p=A.current();if(!p||p.id!==b.dataset.projectId||!canEdit(p))return A.toast('수정할 공정률을 다시 선택해 주세요.');const current=currentProgress(p),date=firstPlanEstimate(p,current)?.date||current.date,record=progressRows(p).find(row=>row.date===date);return progressRecordForm(p,record||null,{direct:true,defaultDate:date});});
  A.onCloudReset?.(()=>{detailSession=null;reviewStates.clear();});A.permitViews={land,openLandEditor,permits,permitList,reviewActions,openReviewActions,construction,sales,openPermitDetail,detailContext,canEdit,permitBucket,progressRows,currentProgress,hasTrend,progressGeometry,progressChart,storeProgress,openConstructionEditor,constructionDefinitions,storeConstructionInput,inputOptions:permitInputOptions};
  A.spec.featureContracts.permitUsability={version:'0.10.2',taxonomy:'group=관리6분야 / stage=업무상태 / reportCategory=국토부5분류. legacyCategory 보존, 미분류는 누락없이 보고.',permits:'상태 필터1줄,7개핵심열,행상세에서 나머지 일정·기관·의제·선행·분류 편집.',progress:'기준일·계획·실제·차이1줄.0~1날짜는추이금지.두 날짜이상 동일지표가 있을때만추이.미입력과0구별,차이는두값이있을때%p.기준일별입력과감사이력.'};
  A.spec.featureContracts.permitUsability.v0109='부지·토지계약/개발업 등록·신고 범위를 탭 이름에 반영. 추천 인허가 추가·인허가 직접 추가·조치 N건·수정·삭제처럼 실제 결과 중심 문구를 사용하고 action ID는 유지.';

@@ -6,7 +6,7 @@ await page.goto(process.env.PROCESS_MAP_TEST_URL||'http://127.0.0.1:4178/?screen
 assert.equal(await page.locator('.process-summary-table tbody tr').count(),3);
 assert.equal(await page.locator('.construction-overview-grid').count(),1);
 assert.equal(await page.locator('.construction-manual-progress h3').count(),0);
-assert.deepEqual(await page.locator('.construction-progress-values .construction-progress-label').allInnerTexts(), ['책임자\n기록 공정률','자동계산\n공정률','자동계산\n대비']);
+assert.deepEqual(await page.locator('.construction-progress-values .construction-progress-label').allInnerTexts(), ['실제\n공정률','계획\n공정률','계획\n대비']);
 assert.equal(await page.locator('.process-summary-table thead th').count(),4);
 assert.equal(await page.locator('.process-summary-table').innerText().then(t=>t.includes('0건')),false);
 assert.equal(await page.locator('.construction-progress-values > *').count(),3);
@@ -66,7 +66,7 @@ const dateWeights = await page.locator('.construction-progress-date').evaluate(r
  Array.from(row.querySelectorAll(':scope > span:first-child, button'), elem => getComputedStyle(elem).fontWeight));
 assert.deepEqual(dateWeights, ['700', '700']);
 
-for (const field of ['construction.actualProgress','project.progressAsOf']) {
+for (const field of ['construction.actualProgress','construction.plannedProgress','project.progressAsOf']) {
  const button = page.locator(`[data-construction-field="${field}"] button`);
  const initialBox = await button.boundingBox();
  await button.hover();
@@ -211,7 +211,7 @@ const progressCases=await page.evaluate(()=>{
  p.construction.revisedCompletion='';
  p.construction.plannedCompletion='2024-04-10';
  for(const [days,actual] of [[95,100],[25,12],[null,null],[30,30.4],[0,0],[100,null],[0,100],[100,0]]){
-  p.construction.plannedProgress=0;
+  p.construction.plannedProgress=days;
   p.construction.actualProgress=actual;
   p.progressHistory=[];
   p.progressAsOf=new Date(Date.UTC(2024,0,1+(days??0))).toISOString().slice(0,10);
@@ -225,7 +225,12 @@ const progressCases=await page.evaluate(()=>{
  }
  p.construction.plannedCompletion='';
  App.render();
- results.push({text:document.querySelector('.construction-progress-calculated').textContent,gap:document.querySelector('.construction-progress-gap').textContent});
+ const plan=()=>document.querySelector('[data-construction-field="construction.plannedProgress"]').textContent;
+ const difference=()=>document.querySelector('.construction-progress-gap').textContent;
+ results.push({text:plan(),gap:difference()});
+ p.construction.plannedProgress=null;
+ App.render();
+ results.push({text:plan(),gap:difference()});
  Object.assign(p,original);App.render();return results;
 });
 assert.match(progressCases[0].text,/^\+5%p$/);
@@ -235,7 +240,8 @@ assert.ok(progressCases[1].cls.includes('behind'));
 assert.equal(progressCases[2].text,'—');
 assert.deepEqual(progressCases.slice(3,8).map(entry=>entry.text),['+0.4%p','0%p','—','+100%p','-100%p']);
 assert.ok(progressCases.slice(0,8).every(row=>row.fits&&row.sameLine),'all three indicators fit on one row');
-assert.deepEqual(progressCases[8],{text:'확인 필요',gap:'미확인'});
+assert.deepEqual(progressCases[8],{text:'100%',gap:'-100%p'},'stored plan works without schedule dates');
+assert.deepEqual(progressCases[9],{text:'미입력',gap:'미확인'});
 // Isolated in-memory fixture: source edits recompute counts, not manual progress.
 const changes=await page.evaluate(()=>{const p=App.current(),row=p.processScheduleItems.find(r=>r.group==='design'&&r.status!=='완료'),manual=JSON.stringify(p.construction),first=App.processMap.summary(p).groups[1].complete.length;row.status='완료';App.render();return{before:first,after:App.processMap.summary(p).groups[1].complete.length,manual:manual===JSON.stringify(p.construction)}});assert.equal(changes.after,changes.before+1);assert.equal(changes.manual,true);
 const ids=await page.evaluate(()=>App.state.projects.filter(p=>!p.deletedAt&&p.active!==false).map(p=>p.id));await page.selectOption('#project-select',ids[1]);assert.equal(await page.locator('.process-summary-table tbody tr').count(),3);assert.equal(await page.locator('.process-summary-match').count(),0);await page.selectOption('#project-select',ids[0]);
@@ -338,19 +344,19 @@ await page.evaluate(()=>{
  Object.assign(p.construction,{plannedProgress:0,actualProgress:0});
  App.render();
 });
-const mainPlan=page.locator('#content .construction-progress-calculated');
+const mainPlan=page.locator('#content [data-construction-field="construction.plannedProgress"]');
 const mainActual=page.locator('#content [data-construction-field="construction.actualProgress"]');
 assert.equal(await mainPlan.innerText(),'75%');
 assert.equal(await progressNotice.innerText(),originalNotice);
 assert.equal(await mainActual.innerText(),'미입력');
 assert.equal(await mainActual.locator('button').evaluate(el=>getComputedStyle(el).color),'rgb(139, 144, 153)');
 assert.equal(await page.locator('.construction-progress-gap').evaluate(el=>getComputedStyle(el).color),'rgb(139, 144, 153)');
-assert.match(await page.locator('.construction-progress-date').innerText(),/기록일.*미입력/s);
+assert.match(await page.locator('.construction-progress-date').innerText(),/기록일.*2024\.03\.02/s);
 assert.equal(await page.locator('.construction-manual-progress').getByText('계획 일정 경과 기준',{exact:false}).count(),0);
-assert.equal(await mainPlan.locator('button').count(),0);
+assert.equal(await mainPlan.locator('button').count(),1);
 assert.equal(await page.locator('.construction-progress-gap').innerText(),'—');
 assert.equal(await page.evaluate(()=>App.current().progressHistory.length),0);
-await mainActual.locator('button').click();
+await mainPlan.locator('button').click();
 assert.equal(await date.inputValue(),'2024-03-02');
 assert.equal(await planned.inputValue(),'75');
 assert.equal(await actual.inputValue(),'');
@@ -394,9 +400,9 @@ await page.evaluate(()=>{
 });
 assert.equal(await mainActual.innerText(),'0%');
 assert.equal(await progressNotice.innerText(),originalNotice);
-assert.equal(await mainPlan.innerText(),'75%');
+assert.equal(await mainPlan.innerText(),'0%');
 assert.match(await page.locator('.construction-progress-date').innerText(),/기록일.*2024\.03\.02/s);
-assert.equal(await page.locator('.construction-progress-gap').innerText(),'-75%p');
+assert.equal(await page.locator('.construction-progress-gap').innerText(),'0%p');
 assert.deepEqual(await page.evaluate(()=>App.current().progressHistory.map(row=>[row.planned,row.actual,row.reason])),[[0,0,initialReason]]);
 await mainActual.locator('button').click();
 assert.equal(await actual.inputValue(),'0');
@@ -415,8 +421,8 @@ await reason.fill(updatedReason);
 await form.locator('button[type="submit"]').click();
 await page.locator('#app-dialog[open]').waitFor({state:'hidden'});
 assert.equal(await mainActual.innerText(),'30%');
-assert.equal(await mainPlan.innerText(),'75%');
-assert.equal(await page.locator('.construction-progress-gap').innerText(),'-45%p');
+assert.equal(await mainPlan.innerText(),'0%');
+assert.equal(await page.locator('.construction-progress-gap').innerText(),'+30%p');
 await mainActual.locator('button').click();
 await historyToggle.click();
 assert.match(await form.locator('.progress-history-disclosure').innerText(),/변경 전.*변경 후/s);
