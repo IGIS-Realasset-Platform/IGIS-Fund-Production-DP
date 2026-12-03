@@ -228,9 +228,7 @@
   const gridLines=weeklyLines+monthLines;
 
   const track=row=>{
-   // A paired period already exposes its exact start/end. Keep standalone events and history clickable.
-   const projected={...row,events:row.events.filter(e=>!row.periods.some(r=>r.kind===e.kind&&(e.day===r.fromDay||e.day===r.toDay)&&!['round','result'].includes(e.source)))};
-   return A.permitMap.timelineTrack(projected,axis,row.action).replace('class="permit-timeline-track"','class="permit-timeline-track'+(!row.events.length&&!row.periods.length?' process-unscheduled':'')+'"')+gridLines+(!row.events.length&&!row.periods.length?'<span class="process-unscheduled-label">일정 미정</span>':'');
+   return A.permitMap.timelineTrack(row,axis,row.action).replace('class="permit-timeline-track"','class="permit-timeline-track'+(!row.events.length&&!row.periods.length?' process-unscheduled':'')+'"')+gridLines+(!row.events.length&&!row.periods.length?'<span class="process-unscheduled-label">일정 미정</span>':'');
   };
   const body=list.map(group=>{
    const expanded=opened.includes(group.key),summary=groupRow(group),summaryLabel={...summary,events:group.rows.flatMap(r=>r.events)};

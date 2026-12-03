@@ -43,6 +43,12 @@
 .permit-timeline-event.actual .permit-timeline-symbol{border:0;border-radius:0;transform:none;background:none;color:#293982}
 .permit-timeline-event:hover .permit-timeline-symbol{outline:0;filter:brightness(1.2)}
 .permit-timeline-event-label{display:none}
+.permit-timeline-event-count{position:absolute;top:4px;left:calc(var(--permit-point-position) + 10px);width:var(--permit-event-count-width);height:16px;border-radius:8px;background:#e6ecf7;color:#293982;font-size:10px;font-weight:700;line-height:16px;text-align:center;white-space:nowrap}
+.permit-timeline-event.label-before .permit-timeline-event-count{left:calc(var(--permit-point-position) - 10px - var(--permit-event-count-width))}
+.permit-timeline-date-records h3{margin:0 0 8px;font-size:14px}
+.permit-timeline-date-records details{border-bottom:1px solid var(--line,#dce1e9)}
+.permit-timeline-date-records summary{padding:10px 0;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.permit-timeline-date-records summary span{margin-inline-start:8px;font-weight:500}
 .permit-timeline-period:hover>span,.permit-timeline-period:focus-visible>span{filter:brightness(1.1);box-shadow:0 0 0 2px #29398225}
 .permit-timeline-line{background:#e4e7ed}
 /* Override generic table padding so each header keeps the reference height. */

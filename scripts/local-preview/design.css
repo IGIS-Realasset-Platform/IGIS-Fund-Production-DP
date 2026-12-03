@@ -382,6 +382,7 @@
  .studio-chart-tip-details{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:var(--chart-tip-row-gap) 16px;margin-block-end:0;margin-inline:0}
  .studio-chart-tip-details dt{color:var(--muted)}
  .studio-chart-tip-details dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:proportional-nums}
+ .studio-chart-tip-records{grid-template-columns:max-content minmax(0,1fr)}
  .studio-chart-tip-note{color:var(--muted);font-size:12px}
  .studio-chart-tip-details + .studio-chart-tip-note{margin-block-start:var(--chart-tip-row-gap)}
  .studio-chart-tip-note strong{color:var(--ink);font-weight:600}

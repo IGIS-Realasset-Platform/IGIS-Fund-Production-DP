@@ -241,6 +241,25 @@ await expand.click();assert.equal(await expand.innerText(),'줄여보기');
 assert.equal(await p.locator('[data-process-item]').count(),19);
 await checkParentBars(true);
 await checkTrackStyles();
+const traffic=await p.evaluate(()=>{
+ const permit=App.current().permits.find(row=>row.name==='교통영향평가 보완');
+ const result=App.legal.permitResults(permit).find(item=>item.date===permit.supplement);
+ return {id:permit.id,date:permit.supplement,title:result.title,plan:App.legal.permitResultView(permit).find(item=>item.id===result.id).plans[0].actionPlan};
+});
+const trafficDate=panel.locator(`[data-process-item="${traffic.id}"] .permit-timeline-event[data-permit-event-date="${traffic.date}"]`);
+assert.equal(await trafficDate.count(),1);
+assert.equal(await trafficDate.locator('.permit-timeline-event-count').textContent(),'2');
+await checkMapTip(trafficDate,'교통영향평가 보완',[
+ ['날짜','2026.08.19'],['실제','보완 요청'],['검토 결과',traffic.title]
+]);
+await trafficDate.click();
+const trafficDetails=p.locator('#app-dialog[open] .permit-timeline-date-records');
+await trafficDetails.waitFor();
+assert.equal(await trafficDetails.locator('details').count(),2);
+await trafficDetails.locator('summary').filter({hasText:traffic.title}).click();
+await trafficDetails.getByText(traffic.plan,{exact:true}).waitFor();
+await p.keyboard.press('Escape');
+await p.waitForFunction(({id,date})=>document.activeElement?.matches(`[data-action="permit-timeline-date"][data-id="${id}"][data-permit-event-date="${date}"]`),traffic);
 const schedule=await p.evaluate(()=>App.current().permits.find(row=>row.name==='지구단위계획 결정'));
 const dates=keys=>keys.map(key=>schedule[key].replaceAll('-','.'));
 const permitRow=panel.locator(`[data-process-item="${schedule.id}"]`);

@@ -16,6 +16,9 @@ const close=(actual,expected,label,tolerance=1)=>assert(Math.abs(actual-expected
   const fixtureBefore=await page.evaluate(()=>{
    const p=App.current(),base=structuredClone(p.permits.find(row=>!row.deletedAt)||{});
    p.permits=Array.from({length:16},(_,i)=>({...structuredClone(base),id:'QA273-'+i,name:'QA273 일정 '+i,deletedAt:null,active:true,stage:'완료',plannedApplication:'2026-01-05',expected:'2026-01-12',application:'2026-01-07',approval:'2026-01-20',supplement:'',predecessorId:'',predecessorIds:[],deemedBy:'',amendsId:'',integratedWith:[],rounds:[{id:'QA273-round-'+i,kind:'review',date:'2026-01-10',note:'QA273 심의 원문',sourcePath:'QA273/round.pdf'}],actionItems:[{id:'QA273-result-'+i,title:'QA273 검토의견 원문',date:'2026-01-11',plansVersion:2,plans:[{id:'QA273-plan-'+i,resultItemId:'QA273-result-'+i,reviewTrackingVersion:1,actionPlan:'QA273 조치계획 원문',authorityReported:false,drawingReflected:true}]}]}));
+   const dated=p.permits[1];
+   dated.rounds[0].kind='supplement';dated.rounds[0].date='2026-01-12';dated.rounds[0].note='당일 보완 요청 원문';
+   dated.actionItems[0].date='2026-01-12';dated.actionItems[0].title='당일 검토 결과 원문';
    App.ui.permitMapWindows={...(App.ui.permitMapWindows||{}),[p.id]:{startMonth:'2026-01',zoom:'week',offset:0}};App.render();return JSON.stringify(App.state);
   });
   await page.locator('[data-action="permit-layout"][data-layout="map"]').click();
@@ -32,6 +35,30 @@ const close=(actual,expected,label,tolerance=1)=>assert(Math.abs(actual-expected
    const points=await page.locator('[data-permit-timeline-row="QA273-0"] .permit-timeline-event').evaluateAll(nodes=>nodes.map(node=>{const symbol=node.querySelector('.permit-timeline-symbol').getBoundingClientRect(),track=node.closest('.permit-timeline-track').getBoundingClientRect();return{date:node.dataset.permitEventDate,x:(symbol.left+symbol.right)/2-track.left};}));
    assert(points.length>=6,'all planned, actual, round and result dates');
    for(const point of points){const day=(Date.parse(point.date+'T00:00:00Z')-Date.UTC(2026,0,1))/86400000;close(point.x,(day+.5)*48/7,point.date+' point center',0.7);}
+  });
+  await check('same-date records use one exact marker, one preview and individual details',async()=>{
+   const row=page.locator('[data-permit-timeline-row="QA273-1"]');
+   const sameDate=row.locator('.permit-timeline-event[data-permit-event-date="2026-01-12"]');
+   assert.equal(await sameDate.count(),1);
+   assert.equal(await sameDate.locator('.permit-timeline-event-count').textContent(),'3');
+   assert.equal(await page.evaluate(()=>{const viewer=App.isSampleViewer;try{App.isSampleViewer=()=>true;return App.canUseAction('permit-timeline-date');}finally{App.isSampleViewer=viewer;}}),true);
+   const markerX=await sameDate.evaluate(el=>{const r=el.firstElementChild.getBoundingClientRect();return(r.left+r.right)/2-el.closest('.permit-timeline-track').getBoundingClientRect().left;});
+   close(markerX,11.5*48/7,'grouped point center',0.7);
+   await sameDate.hover();
+   const tip=page.getByRole('tooltip');
+   await tip.waitFor();
+   assert.match(await tip.innerText(),/보완 요청/);
+   assert.match(await tip.innerText(),/당일 검토 결과 원문/);
+   await sameDate.focus();await page.keyboard.press('Enter');
+   const detail=page.locator('#app-dialog[open] .permit-timeline-date-records');
+   await detail.waitFor();
+   assert.equal(await detail.locator('details').count(),3);
+   await detail.locator('summary').filter({hasText:'보완 요청'}).click();
+   await detail.getByText('당일 보완 요청 원문',{exact:true}).waitFor();
+   await detail.locator('summary').filter({hasText:'당일 검토 결과 원문'}).click();
+   await detail.getByText('QA273 조치계획 원문',{exact:true}).waitFor();
+   await page.keyboard.press('Escape');
+   assert.equal(await sameDate.evaluate(el=>el===document.activeElement),true);
   });
   await check('left labels and two-row header remain sticky while scrolling',async()=>{
    const before=await scroll.evaluate(el=>{el.scrollLeft=0;el.scrollTop=0;return{left:el.querySelector('.permit-timeline-corner').getBoundingClientRect().left,top:el.querySelector('.permit-timeline-corner').getBoundingClientRect().top};});
@@ -61,7 +88,7 @@ const close=(actual,expected,label,tolerance=1)=>assert(Math.abs(actual-expected
    const box=await scroll.boundingBox();await page.mouse.move(box.x+box.width-50,Math.min(800,box.y+100));await page.mouse.wheel(0,160);await page.waitForFunction(()=>document.querySelector('.permit-timeline-scroll').scrollTop>0);
    await scroll.evaluate(el=>el.scrollTop=el.scrollHeight);const before=await page.locator('.main-scroll').evaluate(el=>el.scrollTop);await page.mouse.wheel(0,180);await page.waitForFunction(top=>document.querySelector('.main-scroll').scrollTop>top,before);
   });
-  await page.reload();await page.locator('[data-action="permit-layout"][data-layout="map"]').click();await scroll.waitFor();await page.screenshot({path:'/private/tmp/idm273.png'});
+  await page.reload();await page.locator('[data-action="permit-layout"][data-layout="map"]').click();await scroll.waitFor();
   console.log(JSON.stringify({suite:'LOCAL-UI-273',metrics,checks,writes},null,2));
   if(checks.some(c=>!c.pass))process.exitCode=1;
  }finally{await browser.close();}
