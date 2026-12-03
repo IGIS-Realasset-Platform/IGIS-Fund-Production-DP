@@ -259,13 +259,24 @@ assert.equal(await overview.count(),0);
 const form=page.locator('#app-form');
 await page.locator('[data-action="construction-section-edit"][data-section="progress"]').click();
 const batchPlan=form.locator('[name="construction__plannedProgress"]');
+async function checkPlanAppearance(input){
+ const appearance=await input.evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el).fontWeight]);
+ assert.deepEqual(appearance,['rgb(103, 113, 129)','700']);
+}
+await checkPlanAppearance(batchPlan);
 async function checkActualGuide(input){
- const guide=form.locator('.progress-actual-guide');
+ const guide=form.locator('#progress-actual-guide');
  assert.equal(await guide.count(),1);
  assert.equal(await guide.innerText(),'기록일 기준 사업의 실제 진행 상황을 종합해 책임자가 판단한 공정률을 입력해 주세요.');
  assert.equal(await input.getAttribute('aria-describedby'),await guide.getAttribute('id'));
  const reason=form.getByRole('textbox',{name:'판단 근거'});
+ const reasonGuide=form.locator('#progress-reason-guide');
+ assert.equal(await reasonGuide.count(),1);
+ assert.equal(await reasonGuide.innerText(),'공정률 판단 근거를 간략하게 입력해주세요');
+ assert.equal(await reason.getAttribute('aria-describedby'),await reasonGuide.getAttribute('id'));
  const fieldBox=await input.boundingBox(),guideBox=await guide.boundingBox(),reasonBox=await reason.boundingBox();
+ assert.ok(Math.abs(fieldBox.width-reasonBox.width)<1,'rate and reason fields have equal widths');
+ assert.ok((await reasonGuide.boundingBox()).y>=reasonBox.y+reasonBox.height,'the description sits below the reason field');
  assert.ok(reasonBox.x>fieldBox.x+fieldBox.width,'judgment entry sits to the right of the rate');
  assert.ok(reasonBox.x+reasonBox.width<=page.viewportSize().width,'reason stays inside the viewport');
  assert.ok(guideBox.y>=fieldBox.y+fieldBox.height,'the guidance sits below the rate');
@@ -277,10 +288,25 @@ await checkActualGuide(batchActual);
 await page.setViewportSize({width:1440,height:1000});
 assert.equal(await batchPlan.inputValue(),String(projectBeforeElapsed.construction.plannedProgress??''));
 const calculated=form.locator('[data-progress-elapsed]');
+async function checkCalcSpacing(){
+ const layout=await calculated.locator('summary').evaluate(summary=>{
+  const children=[...summary.children];
+  if(children.length!==3)return {items:children.length};
+  const [arrow,label,number]=children.map(element=>element.getBoundingClientRect());
+  return {items:3,arrowGap:label.left-arrow.right,numberGap:number.left-label.right,
+   direction:getComputedStyle(children[0],'::before').transform};
+ });
+ assert.equal(layout.items,3,'chevron, label and value occupy separate positions');
+ assert.equal(layout.arrowGap,10);
+ assert.equal(layout.numberGap,10);
+ return layout.direction;
+}
+const collapsedDirection=await checkCalcSpacing();
 assert.ok((await calculated.boundingBox()).y > (await batchPlan.boundingBox()).y);
 await calculated.locator('summary').focus();
 await page.keyboard.press('Enter');
 assert.ok(await calculated.locator('[data-elapsed-detail]').isVisible());
+assert.notEqual(await checkCalcSpacing(),collapsedDirection);
 assert.match(await calculated.innerText(),/2024.02.28 · 건축 심의/);
 assert.match(await calculated.innerText(),/2024.03.03/);
 assert.match(await calculated.innerText(),/2024.03.01/);
@@ -307,15 +333,31 @@ await page.locator('[data-action="progress-record-add"]').first().click();
 const date=form.locator('[name="date"]');
 const planned=form.locator('[name="planned"]');
 const actual=form.locator('[name="actual"]');
+await checkPlanAppearance(planned);
+await checkPlanAppearance(calculated.locator('[data-elapsed-rate]'));
+async function checkHistoryRule(){
+ const aligned=await form.locator('.progress-history-disclosure').evaluate(el=>{
+  const body=el.closest('.dialog-body'),rule=el.getBoundingClientRect(),inner=body.getBoundingClientRect();
+  const summary=el.querySelector('summary').getBoundingClientRect(),form=el.closest('form').getBoundingClientRect();
+  return Math.abs(rule.left-inner.left-body.clientLeft)<1&&Math.abs(rule.right-inner.left-body.clientLeft-body.clientWidth)<1
+   &&Math.abs(summary.left-form.left)<1&&getComputedStyle(el).borderTopWidth==='1px';
+ });
+ assert.equal(aligned,true,'rule reaches dialog edges and heading remains on the form rail');
+}
+await checkHistoryRule();
 await checkActualGuide(actual);
+assert.ok(Math.abs((await actual.boundingBox()).width-(await date.boundingBox()).width)<1,'desktop entry aligns with the row above');
 await page.setViewportSize({width:500,height:900});
 await checkActualGuide(actual);
+await checkHistoryRule();
+await checkCalcSpacing();
 await page.setViewportSize({width:1440,height:1000});
 const initialDate=await date.inputValue(),initialActual=await actual.inputValue();
 assert.equal(await planned.inputValue(),'100');
 assert.ok((await calculated.boundingBox()).y > (await planned.boundingBox()).y);
 await calculated.locator('summary').click();
-await actual.fill('21.5');
+await actual.pressSequentially('21.5');
+assert.equal(await actual.evaluate(el=>getComputedStyle(el).fontWeight),'700');
 await date.fill('2024-03-02');
 assert.equal(await actual.inputValue(),'21.5');
 assert.equal(await planned.inputValue(),'75');

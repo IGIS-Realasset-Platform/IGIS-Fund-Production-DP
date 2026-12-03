@@ -71,8 +71,11 @@
  }
  function actualProgressEntry(field,reasonName,reason){
   const rate=field.replace('<input ','<input aria-describedby="progress-actual-guide" ');
+  const evidence=A.field(reasonName,'판단 근거',reason,'textarea')
+   .replace('<textarea ','<textarea aria-describedby="progress-reason-guide" ')
+   .replace('</label>','<small id="progress-reason-guide" class="progress-actual-guide">공정률 판단 근거를 간략하게 입력해주세요</small></label>');
   return `<div class="full progress-actual-entry">
-   ${rate}${A.field(reasonName,'판단 근거',reason,'textarea')}
+   ${rate}${evidence}
    <span id="progress-actual-guide" class="progress-actual-guide">기록일 기준 사업의 실제 진행 상황을 종합해 책임자가 판단한 공정률을 입력해 주세요.</span>
   </div>`;
  }
@@ -96,7 +99,7 @@
   const initial=calculatedPlanValue(elapsed)??originalPlan;
   const autofill=autoFill?` data-auto-value="${E(initial)}" data-original-plan="${E(originalPlan)}"`:'';
   return `<details class="progress-elapsed" data-progress-elapsed="${E(p.id)}"${autofill}>
-    <summary>자동 계산 근거 <strong data-elapsed-rate>${E(elapsedPercent(elapsed))}</strong></summary>
+    <summary><span class="progress-elapsed-chevron" aria-hidden="true"></span><span>자동 계산 근거</span><strong data-elapsed-rate>${E(elapsedPercent(elapsed))}</strong></summary>
     <div class="progress-elapsed-detail" data-elapsed-detail>${elapsedExplanation(elapsed)}</div>
   </details>`;
  }
