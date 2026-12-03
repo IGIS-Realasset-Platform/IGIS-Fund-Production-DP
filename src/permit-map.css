@@ -231,6 +231,7 @@
 .dp-app #content .construction-progress-values .construction-progress-missing{color:#8b9099}
 .dp-app #content .construction-progress-date{display:flex;align-items:baseline;gap:10px;margin-top:14px;font-size:16px;line-height:20px;font-weight:700;color:#6b7380}
 .dp-app #content .construction-start-date{display:block}
+.dp-app #content .construction-start-timing{display:inline-flex;align-items:baseline;column-gap:8px;white-space:nowrap}
 .dp-app #content .construction-countdown.upcoming{color:#006be6}
 .dp-app #content .construction-countdown.today{color:#24795a}
 .dp-app #content .construction-countdown.overdue{color:#c22d3e}

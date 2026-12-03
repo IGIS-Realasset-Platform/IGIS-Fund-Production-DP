@@ -18,16 +18,22 @@ const approvalBox=progressPanel.getByRole('region',{name:'인허가 진행중',e
 const metrics=approvalBox.locator('.construction-progress-values .construction-metric-value');
 assert.equal(await approvalBox.getByRole('heading',{name:'인허가 진행중',exact:true}).count(),1);
 const startLine=approvalBox.locator('.construction-progress-date');
-assert.equal(await startLine.innerText(),'착공예정일 2027.03.31 D-118');
+assert.equal(await startLine.textContent(),'착공예정일 2027.03.31 D-118');
 for(const [date,display] of [
  ['2026-12-04','2026.12.04 D-01'],['2026-12-03','2026.12.03 D-day'],
  ['2026-12-02','2026.12.02 D+01'],['','—'],['2026-02-30','—']
 ]){
  await page.evaluate(value=>{App.current().construction.plannedStart=value;App.render()},date);
- assert.equal(await startLine.innerText(),'착공예정일 '+display);
+ assert.equal(await startLine.textContent(),'착공예정일 '+display);
  const marker=startLine.locator('.construction-countdown');
  if(display==='—')assert.equal(await marker.count(),0);
  else{
+  const gap=await marker.evaluate(el=>{
+   const date=el.previousElementSibling.getBoundingClientRect();
+   const markerBox=el.getBoundingClientRect();
+   return Math.abs(date.top-markerBox.top)<1?markerBox.left-date.right:NaN;
+  });
+  assert.ok(Math.abs(gap-8)<0.1,'날짜와 D 표기 간격: '+gap+'px');
   const color=display.includes('D-01')?'rgb(0, 107, 230)':display.includes('D-day')?'rgb(36, 121, 90)':'rgb(194, 45, 62)';
   assert.equal(await marker.evaluate(el=>getComputedStyle(el).color),color);
  }
@@ -108,7 +114,7 @@ assert.equal(await preStartForm.locator('[name="construction__actualProgress"],[
 await page.keyboard.press('Escape');
 assert.equal(await page.evaluate(()=>JSON.stringify(App.current())),beforeStartupEdits);
 await page.evaluate(()=>{App.current().construction.actualStart='2099-01-10';App.render()});
-assert.equal(await startLine.innerText(),'착공예정일 2027.03.31 D-118');
+assert.equal(await startLine.textContent(),'착공예정일 2027.03.31 D-118');
 assert.equal(await metrics.count(),3);
 await page.evaluate(()=>{
  App.current().construction.actualStart=App.businessDate?.()||App.today;

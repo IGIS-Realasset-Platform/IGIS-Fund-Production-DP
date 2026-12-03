@@ -351,7 +351,7 @@
   const count=String(Math.abs(days)).padStart(2,'0');
   const label=days===0?'D-day':(days>0?'D-':'D+')+count;
   const state=days===0?'today':days>0?'upcoming':'overdue';
-  return `${E(start.replace(/-/g,'.'))} <span class="construction-countdown ${state}">${E(label)}</span>`;
+  return `<span class="construction-start-timing"><time datetime="${E(start)}">${E(start.replace(/-/g,'.'))}</time> <span class="construction-countdown ${state}">${E(label)}</span></span>`;
  }
  function permitApprovalOverview(p){
   const today=progressToday();
