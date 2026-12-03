@@ -223,26 +223,34 @@
 .progress-elapsed-detail p{margin:0}
 .progress-elapsed-detail .progress-elapsed-formula{margin:0 0 4px;color:#293982;font-weight:700}
 .dp-app #content .process-summary{min-width:0}
-.dp-app #content .process-summary-heading{text-align:right;margin:0 0 8px}
-.dp-app #content .process-summary-heading>span{font-size:12px;color:#77808e}
+.dp-app #content .process-summary-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dp-app #content .process-summary-heading{white-space:nowrap;font-variant-numeric:tabular-nums}
 .dp-app #content .process-summary-table{width:100%;table-layout:fixed;border-collapse:collapse;background:transparent;border:0;border-radius:0}
-.dp-app #content .process-summary-table :is(th,td){padding:5px 10px;background:transparent;border:0;border-bottom:1px solid #e7e9ef;text-align:left;vertical-align:middle;box-shadow:none;font-size:13px;line-height:18px}
+.dp-app #content .process-summary-table :is(th,td){padding:5px 10px;background:transparent;border:0;border-bottom:1px solid #e7e9ef;text-align:left;vertical-align:middle;box-shadow:none;font-size:14px;line-height:19px}
 .dp-app #content .process-summary-table thead th{padding-top:0!important;padding-bottom:6px;font-size:12px;font-weight:500;color:#77808e}
 .dp-app #content .process-summary-table tbody th{font-weight:700;color:#1d1d1f}
 .dp-app #content .process-summary-table :is(th,td):first-child{padding-left:0}
 .dp-app #content .process-summary-table :is(th,td):last-child{padding-right:0}
 .dp-app #content .process-summary-table tbody tr:last-child>*{border-bottom:0}
-.dp-app #content .process-summary-table button{padding:0;min-height:0;line-height:18px;font-size:13px;text-decoration:none;background:transparent;border:0;border-radius:4px;cursor:pointer}
+.dp-app #content .process-summary-table :is(.process-summary-count,.process-summary-next){padding:0;min-height:0;height:auto;line-height:19px;font-size:14px;text-decoration:none;background:transparent;border:0;border-radius:4px;cursor:pointer}
 .dp-app #content .process-summary-count.complete{font-weight:500;color:#677181}
 .dp-app #content .process-summary-count.delayed{font-weight:700;color:#e32436}
 .dp-app #content .process-summary-count.unknown{font-weight:600;color:#88601c}
 .dp-app #content .process-summary-alerts{display:flex;gap:10px;flex-wrap:wrap}
-.dp-app #content .process-summary-zero,.dp-app #content .process-summary-total{color:#788190;font-size:13px}
-.dp-app #content .process-summary-next{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;color:#1d1d1f}
-.dp-app #content .process-summary-next-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.dp-app #content .process-summary-zero,.dp-app #content .process-summary-total{color:#788190}
+.dp-app #content .process-summary-next{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;white-space:normal;color:#1d1d1f}
+.dp-app #content .process-summary-next-name{max-width:100%;word-break:keep-all;overflow-wrap:anywhere;font-weight:500}
 .dp-app #content .process-summary-next-date{font-size:12px;color:#788190;line-height:16px}
 .dp-app #content .process-summary-table button:is(:hover,:focus-visible){color:#293982}
 .dp-app #content .process-summary-table button:focus-visible{outline:2px solid #293982;outline-offset:3px}
+.dp-app #content .process-delay-popover{position:fixed;inset:auto;box-sizing:border-box;margin:0;padding:6px;overflow:auto;overscroll-behavior:contain;border:1px solid #cbd7e5;border-radius:12px;background:#fff;color:#1d1d1f;box-shadow:0 8px 24px #202e4926}
+.dp-app #content .process-delay-popover ul{list-style:none;margin:0;padding:0}
+.dp-app #content .process-delay-popover li+li{border-top:1px solid #e7e9ef}
+.dp-app #content .process-delay-item{display:grid;gap:4px;width:100%;min-height:0;padding:8px 10px;border:0;border-radius:7px;background:transparent;text-align:left;font:inherit;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+.dp-app #content .process-delay-item:is(:hover,:focus-visible){background:#edf1f8}
+.dp-app #content .process-delay-item:focus-visible{outline-offset:-2px}
+.dp-app #content .process-delay-item span{font-size:12px;color:#59677b}
+.dp-app #content .process-delay-item .process-delay-days{color:#b52235;font-weight:600}
 
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .process-summary-match :is(.permit-timeline-name,.permit-timeline-canvas){background:#e9efff;box-shadow:inset 0 1px #bbc8ec,inset 0 -1px #bbc8ec}
 

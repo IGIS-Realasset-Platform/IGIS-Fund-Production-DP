@@ -48,17 +48,60 @@
     const fields=[start,end,actualStart,actualEnd],invalid=fields.some(v=>v&&day(v)===null),futureActual=[actualStart,actualEnd].some(v=>day(v)!==null&&day(v)>today),complete=status==='완료'||(!permit&&day(actualEnd)!==null);
     if(today===null||invalid||futureActual||!status){result.unknown.push(row);continue;}
     if(complete){result.complete.push(row);continue;}
-    if(day(end)===null)result.unknown.push(row);else if(day(end)<today)result.delayed.push({...row,date:end});
+    const endDay=day(end);
+    if(endDay===null)result.unknown.push(row);
+    else if(endDay<today)result.delayed.push({...row,date:end,delayDays:today-endDay});
     if(!actualStart&&day(start)!==null&&day(start)>=today)upcoming.push({...row,date:start,event:permit?'신청 예정':'시작 예정'});
     if(day(end)!==null&&day(end)>=today)upcoming.push({...row,date:end,event:permit?'승인 목표':'완료 예정'});
    }
    result.next=upcoming.sort((a,b)=>a.date.localeCompare(b.date))[0]||null;return result;
   })};
  }
+ function renderDelayPopover(group){
+  const id='process-delay-'+group.key;
+  const plannedLabel=group.key==='permits'?'승인 목표일':'계획 완료일';
+  const items=group.delayed.map(row=>`<li><button type="button" class="process-delay-item" data-action="process-summary-show" data-group="${group.key}" data-kind="delayed" data-id="${E(row.id)}">
+   <strong>${E(row.name||'일정')}</strong>
+   <span>${plannedLabel} <time datetime="${E(row.date)}">${E(date(row.date))}</time></span>
+   <span class="process-delay-days">기준일 현재 ${row.delayDays}일 지연</span>
+  </button></li>`).join('');
+  return `<button type="button" class="btn text process-summary-count delayed" popovertarget="${id}">지연 ${group.delayed.length}</button><div class="process-delay-popover" id="${id}" popover="auto" role="group" aria-label="${E(group.name)} 지연 일정"><ul>${items}</ul></div>`;
+ }
  function renderSummary(p){
   const data=summary(p),count=(g,key,label)=>A.btn(label,'process-summary-show',{group:g.key,kind:key},'text process-summary-count '+key);
-  return '<section class="process-summary" aria-label="공정별 일정"><div class="process-summary-heading"><span>'+E(date(data.asOf))+' 기준</span></div><table class="process-summary-table"><colgroup><col style="width:11%"><col style="width:15%"><col style="width:23%"><col></colgroup><thead><tr><th scope="col">공정</th><th scope="col">완료</th><th scope="col">주의사항</th><th scope="col">다음 일정</th></tr></thead><tbody>'+data.groups.map(g=>'<tr><th scope="row">'+g.name+'</th><td>'+(g.complete.length?count(g,'complete',g.complete.length+'/'+g.total+' 완료'):'<span class="process-summary-total">0/'+g.total+' 완료</span>')+'</td><td><div class="process-summary-alerts">'+(g.delayed.length?count(g,'delayed','지연 '+g.delayed.length):'')+(g.unknown.length?count(g,'unknown','확인 필요 '+g.unknown.length):'')+(!g.delayed.length&&!g.unknown.length?'<span class="process-summary-zero">—</span>':'')+'</div></td><td>'+(g.next?'<button type="button" class="btn text process-summary-next" data-action="process-summary-show" data-group="'+g.key+'" data-kind="next"><span class="process-summary-next-name">'+E(g.next.name||'일정')+'</span><span class="process-summary-next-date">'+E(date(g.next.date))+' · '+g.next.event+'</span></button>':'<span class="process-summary-zero">예정 일정 없음</span>')+'</td></tr>').join('')+'</tbody></table></section>';
+  return `<section class="process-summary" aria-label="공정별 일정">
+   <table class="process-summary-table">
+    <colgroup><col style="width:11%"><col style="width:15%"><col style="width:23%"><col></colgroup>
+    <thead><tr><th scope="col">공정</th><th scope="col">완료</th><th scope="col">주의사항</th><th scope="col"><div class="process-summary-header"><span>다음 일정</span><time class="process-summary-heading" datetime="${E(data.asOf)}">${E(date(data.asOf))} 기준</time></div></th></tr></thead>
+    <tbody>${data.groups.map(g=>`<tr><th scope="row">${g.name}</th>
+     <td>${g.complete.length?count(g,'complete',g.complete.length+'/'+g.total+' 완료'):'<span class="process-summary-total">0/'+g.total+' 완료</span>'}</td>
+     <td><div class="process-summary-alerts">${g.delayed.length?renderDelayPopover(g):''}${g.unknown.length?count(g,'unknown','확인 필요 '+g.unknown.length):''}${!g.delayed.length&&!g.unknown.length?'<span class="process-summary-zero">—</span>':''}</div></td>
+     <td>${g.next?`<button type="button" class="btn text process-summary-next" data-action="process-summary-show" data-group="${g.key}" data-kind="next"><span class="process-summary-next-name">${E(g.next.name||'일정')}</span><span class="process-summary-next-date">${E(date(g.next.date))} · ${g.next.event}</span></button>`:'<span class="process-summary-zero">예정 일정 없음</span>'}</td></tr>`).join('')}</tbody>
+   </table></section>`;
  }
+ function positionDelayPopover(popover){
+  const rect=popover.previousElementSibling.getBoundingClientRect(),edge=8,gap=6;
+  const width=Math.min(290,document.documentElement.clientWidth-edge*2);
+  const below=window.innerHeight-rect.bottom-gap-edge;
+  const above=rect.top-gap-edge;
+  const placeBelow=below>=96||below>=above;
+  popover.style.width=width+'px';
+  popover.style.left=Math.max(edge,Math.min(rect.left,document.documentElement.clientWidth-width-edge))+'px';
+  popover.style.top=placeBelow?rect.bottom+gap+'px':'auto';
+  popover.style.bottom=placeBelow?'auto':window.innerHeight-rect.top+gap+'px';
+  popover.style.maxHeight=Math.max(0,placeBelow?below:above)+'px';
+ }
+ document.addEventListener?.('beforetoggle',event=>{
+  if(event.newState==='open'&&event.target.classList?.contains('process-delay-popover'))positionDelayPopover(event.target);
+ },true);
+ document.addEventListener?.('scroll',event=>{
+  const popover=document.querySelector('.process-delay-popover:popover-open');
+  if(popover&&event.target.contains?.(popover.previousElementSibling))positionDelayPopover(popover);
+ },true);
+ window.addEventListener?.('resize',()=>{
+  const popover=document.querySelector('.process-delay-popover:popover-open');
+  if(popover)positionDelayPopover(popover);
+ });
  function axisFor(rows,zoom='week'){
   const dates=rows.flatMap(row=>row.events.map(event=>event.day).concat(row.periods.flatMap(period=>[period.fromDay,period.toDay]))).filter(Number.isFinite);
   const first=dates.length?Math.min(...dates):day(A.today),last=dates.length?Math.max(...dates):first+83;
@@ -103,8 +146,8 @@
   const axis={...axisFor(list.flatMap(group=>group.rows),zoom),positionCSS,compactTracks:true},opened=state(p),all=list.every(g=>opened.includes(g.key));
   const delayedIds=new Map(summary(p,undefined,list).groups.map(group=>[group.key,new Set(group.delayed.map(row=>row.id))]));
   const selection=A.ui.processSummaryHighlight?.[p.id];
-  const selectedIds=selection?.kind==='delayed'?delayedIds.get(selection.group):new Set(selection?.ids);
-  const highlighted=selectedIds?.size?selection:null;
+  const selectedIds=new Set(selection?.ids?.filter(id=>selection.kind!=='delayed'||delayedIds.get(selection.group)?.has(id)));
+  const highlighted=selectedIds.size?selection:null;
   // Use each calendar boundary's absolute day offset to avoid accumulated cell rounding.
   const calendarBounds=unit=>`left:${positionCSS(unit.from-axis.startDay)};right:${positionCSS(axis.endDay-unit.to)}`;
   const upper=(monthly?axis.years:axis.months).map(unit=>
@@ -197,7 +240,8 @@
  }
  A.on('process-summary-show',b=>{
   const p=A.current(),g=summary(p).groups.find(g=>g.key===b.dataset.group),kind=b.dataset.kind;if(!g||!['complete','delayed','unknown','next'].includes(kind))return;
-  const rows=kind==='next'?(g.next?[g.next]:[]):g[kind];if(!rows.length)return;
+  const rows=kind==='next'?(g.next?[g.next]:[]):kind==='delayed'?g.delayed.filter(row=>row.id===b.dataset.id):g[kind];if(!rows.length)return;
+  b.closest('.process-delay-popover')?.hidePopover();
   A.ui.processSummaryHighlight={...A.ui.processSummaryHighlight,[p.id]:{group:g.key,kind,ids:rows.map(r=>r.id)}};
   A.ui.processMapGroups={...A.ui.processMapGroups,[p.id]:[...new Set([...state(p),g.key])]};A.render();
   queueMicrotask(()=>{

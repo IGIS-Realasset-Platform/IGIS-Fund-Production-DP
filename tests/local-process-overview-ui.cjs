@@ -30,6 +30,36 @@ assert.deepEqual(metricLayout.map(metric => metric.size), ['32px', '32px', '32px
 assert.match(await page.locator('.process-summary-heading').innerText(),/\d{4}\.\d{2}\.\d{2} 기준/);
 assert.equal(await page.locator('.process-summary h3').count(),0);
 assert.equal(await page.locator('.process-summary-next span').count()>0,true);
+const summaryLayout=await page.locator('.process-summary').evaluate(section=>{
+ const labels=[...section.querySelectorAll('thead th')].slice(0,3);
+ const date=section.querySelector('thead .process-summary-heading');
+ const first=section.querySelector('tbody tr');
+ return {
+  headingStartsAtTop:labels[0].getBoundingClientRect().top-section.getBoundingClientRect().top,
+  dateAligned:labels.every(label=>Math.abs(label.getBoundingClientRect().top-date.getBoundingClientRect().top)<2),
+  sizes:[...first.querySelectorAll('th,.complete,.delayed,.process-summary-next-name')].map(element=>getComputedStyle(element).fontSize)
+ };
+});
+assert.equal(summaryLayout.headingStartsAtTop,0);
+assert.ok(summaryLayout.dateAligned,'the as-of date shares the header row');
+assert.deepEqual(summaryLayout.sizes,['14px','14px','14px','14px']);
+const liveNext=await page.evaluate(()=>App.processMap.summary(App.current(),'2026-12-03').groups.map(g=>[g.next?.name,g.next?.date,g.next?.event]));
+assert.deepEqual(liveNext,[
+ ['건축허가','2027-01-31','승인 목표'],
+ ['로비·공용부 인테리어 설계','2026-12-31','시작 예정'],
+ ['기존 시설 철거·가설공사','2027-03-31','시작 예정']
+]);
+const wrap=await page.evaluate(()=>{
+ const p=App.current(),permit=p.permits.find(row=>row.name==='건축허가'),short=permit.name;
+ permit.name+=' 확정 일정 및 신청 과정과 주요 조건에 대한 검토가 필요한 세부 인허가 등록 항목입니다';
+ App.render();
+ const name=document.querySelector('.process-summary-next-name');
+ const range=document.createRange();range.selectNodeContents(name);
+ const geometry={lines:range.getClientRects().length,overflow:name.scrollWidth-name.clientWidth,truncated:getComputedStyle(name).textOverflow==='ellipsis'};
+ permit.name=short;App.render();return geometry;
+});
+assert.ok(wrap.lines>1&&!wrap.truncated&&wrap.overflow<=1,'long names wrap inside the schedule column');
+
 const layout=await page.locator('.construction-overview-grid').evaluate(el=>{const box=el.getBoundingClientRect(),left=el.firstElementChild.getBoundingClientRect(),right=el.lastElementChild.getBoundingClientRect(),panel=el.closest('.panel').getBoundingClientRect(),number=el.querySelector('.construction-progress-actual [data-construction-field]');return {left:left.x,right:right.x,topDelta:Math.abs(left.y-right.y),height:panel.height,font:getComputedStyle(number).fontSize,width:box.width}});
 console.log('layout',layout);assert.equal(layout.topDelta,0);assert.ok(layout.right>layout.left);assert.ok(layout.height<=280,'compact overview height');assert.equal(layout.font,'32px');
 const dateWeights = await page.locator('.construction-progress-date').evaluate(row =>
@@ -91,11 +121,29 @@ for(const unit of ['month','week']){
    document.querySelector('.process-timeline-scroll').scrollLeft=0;
    return row.id;
   },fixture);
-  const delayedButton=page.locator(`[data-action="process-summary-show"][data-kind="delayed"][data-group="${group}"]`);
+  const delayedButton=page.locator(`[popovertarget="process-delay-${group}"]`);
+  const popover=page.locator(`#process-delay-${group}:popover-open`);
   const toggle=page.locator(`[data-process-group="${group}"] .process-group-toggle`);
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   assert.equal(await delayedButton.innerText(),'지연 1');
   await delayedButton.click();
+  await popover.waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false','opening the list does not jump to the map');
+  const anchor=await delayedButton.boundingBox(),layer=await popover.boundingBox();
+  assert.ok(Math.abs(layer.y-anchor.y-anchor.height-6)<1,'delay list opens under its trigger');
+  const item=popover.getByRole('button',{name:new RegExp(name)});
+  assert.equal(await item.locator('time').getAttribute('datetime'),end);
+  const days=(Date.parse(fixture.asOf)-Date.parse(end))/86400000;
+  assert.match(await item.innerText(),new RegExp(days+'일 지연'));
+  await page.keyboard.press('Escape');
+  assert.equal(await popover.count(),0);
+  await delayedButton.focus();
+  await page.keyboard.press('Enter');
+  await popover.waitFor();
+  await page.keyboard.press('Tab');
+  assert.ok(await item.evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('Enter');
+  assert.equal(await popover.count(),0);
   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
   const marked=page.locator(`.process-summary-match[data-process-item-group="${group}"]`);
   assert.equal(await marked.count(),1);
@@ -124,6 +172,33 @@ for(const unit of ['month','week']){
  }
 }
 await page.locator('[data-action="process-map-zoom"][data-unit="month"]').click();
+const secondDelay=await page.evaluate(()=>{
+ const p=App.current(),row=p.processScheduleItems.find(item=>item.group==='design');
+ const original=App.businessDate,originalViewer=App.isSampleViewer;
+ App.businessDate=()=> '2026-12-03';
+ App.isSampleViewer=()=>true;
+ const extra={...row,id:'design-delay-2',name:'추가 검토 일정',plannedEnd:'2026-11-30'};
+ p.processScheduleItems.push(extra);
+ window.clearExtraDelay=()=>{
+  p.processScheduleItems.pop();
+  App.businessDate=original;
+  App.isSampleViewer=originalViewer;
+  delete App.ui.processSummaryHighlight?.[p.id];
+  App.render();
+ };
+ App.render();
+ return extra.id;
+});
+const multiDelay=page.locator('[popovertarget="process-delay-design"]');
+assert.equal(await multiDelay.innerText(),'지연 2');
+await multiDelay.click();
+assert.equal(await page.locator('#process-delay-design:popover-open li').count(),2);
+await page.locator('.process-summary-table thead th').first().click();
+assert.equal(await page.locator('#process-delay-design:popover-open').count(),0);
+await multiDelay.click();
+await page.getByRole('button',{name:/추가 검토 일정/}).click();
+assert.deepEqual(await page.locator('.process-summary-match').evaluateAll(rows=>rows.map(row=>row.dataset.processItem)),[secondDelay]);
+await page.evaluate(()=>{window.clearExtraDelay();delete window.clearExtraDelay;});
 console.log('PASS delay navigation: permit, design, construction and permit deadline marker');
 const target=page.locator('[data-action="process-summary-show"][data-kind="complete"]').first();const group=await target.getAttribute('data-group');const expected=Number((await target.innerText()).split('/')[0]);await target.focus();await page.keyboard.press('Enter');assert.equal(await page.locator('.process-summary-match').count(),expected);assert.equal(await page.locator('.process-summary-match').first().getAttribute('data-process-item-group'),group);
 await page.locator('[data-action="process-summary-clear"]').click();assert.equal(await page.locator('.process-summary-match').count(),0);
