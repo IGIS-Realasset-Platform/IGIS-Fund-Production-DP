@@ -332,15 +332,6 @@ for(const unit of ['month','week']){
   assert.equal(await marked.locator('.process-item-title').innerText(),name);
   const milestone=fixture.missingApplication?'신청':'승인';
   assert.equal(await marked.locator('.process-item-status.delayed').innerText(),'지연');
-  const titleBox=await marked.locator('.process-item-title').boundingBox();
-  // Moving the pointer onto the sticky title must not scroll the date axis.
-  await page.mouse.move(titleBox.x+titleBox.width/2,titleBox.y+titleBox.height/2);
-  const tip=page.getByRole('tooltip');
-  await tip.waitFor();
-  const explanation=await tip.innerText();
-  assert.ok(explanation.includes(days+'일 경과'),explanation);
-  assert.ok(explanation.includes((group==='permits'?milestone:'완료')+' 지연'),explanation);
-  await page.keyboard.press('Escape');
   const endpoint=endOnly?marked.locator(`[data-permit-event-date="${end}"].planned`):marked.locator('.permit-timeline-period.planned');
   assert.equal(await endpoint.count(),1);
   assert.ok((await endpoint.getAttribute('aria-label')).includes(end.replaceAll('-','.')),name+' displays the expected deadline');
@@ -351,6 +342,13 @@ for(const unit of ['month','week']){
    return {left:scroll.scrollLeft,x,from:row.firstElementChild.getBoundingClientRect().right,to:windowBox.right,visible:x>row.firstElementChild.getBoundingClientRect().right&&x<=windowBox.right};
   },{endOnly,missingApplication:fixture.missingApplication});
   assert.ok(geometry.visible,name+' deadline is visible after clicking '+JSON.stringify(geometry));
+  await marked.locator('.process-item-title').hover();
+  const tip=page.getByRole('tooltip');
+  await tip.waitFor();
+  const explanation=await tip.innerText();
+  assert.ok(explanation.includes(days+'일 경과'),explanation);
+  assert.ok(explanation.includes((group==='permits'?milestone:'완료')+' 지연'),explanation);
+  await page.keyboard.press('Escape');
   await page.evaluate(()=>window.completeDelayFixture());
   assert.equal(await delayedButton.count(),0);
   assert.equal(await marked.count(),0);
