@@ -208,6 +208,9 @@
 /* LOCAL-UI-282: manual progress and schedule attention share a compact overview. */
 .dp-app #content .construction-overview-grid{display:grid;grid-template-columns:minmax(min-content,40fr) minmax(0,60fr);gap:28px;align-items:stretch}
 .dp-app #content .construction-manual-progress{min-width:0;margin:0;padding:0 28px 0 0;border:0;border-right:1px solid #e3e6ed;display:flex;flex-direction:column;align-items:flex-start}
+.dp-app #content .construction-before-start{justify-content:center}
+.dp-app #content .construction-before-start>strong{font-size:24px;line-height:1.25}
+.dp-app #content .construction-progress-heading{margin:0;font-size:16px;line-height:1.4}
 .dp-app #content .construction-progress-values{display:flex;width:max-content;min-height:73px;align-items:center;justify-content:flex-start;gap:50px}
 .dp-app #content .construction-progress-values>div{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .dp-app #content .construction-progress-label{font-size:13px;line-height:17px;font-weight:500;color:#6b7380}
@@ -224,9 +227,8 @@
 .dp-app #content .construction-progress-values .construction-progress-missing{color:#8b9099}
 .dp-app #content .construction-progress-date{display:flex;align-items:baseline;gap:10px;margin-top:14px;font-size:16px;line-height:20px;font-weight:700;color:#6b7380}
 .dp-app #content .construction-progress-notice{margin:4px 0 0;font-size:12px;line-height:20px;color:#677181;word-break:keep-all}
-.progress-elapsed{max-width:100%;min-width:0;margin:4px 0 0;color:#4b566b;font-size:13px;line-height:1.5}
 .progress-planned-field{min-width:0}
-#app-form :is(.progress-planned-field input[name="planned"],.construction-input-fields input[name="construction__plannedProgress"],.progress-elapsed [data-elapsed-rate]){color:#677181;font-weight:700}
+#app-form :is(.progress-planned-field input[name="planned"],.construction-input-fields input[name="construction__plannedProgress"]){color:#677181;font-weight:700}
 #app-form .progress-actual-entry input{font-weight:700}
 .progress-actual-entry{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);align-items:start;column-gap:inherit}
 .progress-actual-entry>.field{grid-column:auto}
@@ -238,22 +240,6 @@
 .progress-history-disclosure>summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
 .progress-history-disclosure>.table-wrap{margin-top:8px}
 .progress-history-table .progress-reason-text{display:block;min-width:100px;max-width:360px;white-space:pre-wrap;overflow-wrap:anywhere}
-.construction-input-fields>.field:has(+.progress-elapsed){padding-bottom:0;border-bottom:0}
-.construction-input-fields>.progress-elapsed{margin:2px 0 0;padding:0 0 8px calc(max(180px,26%) + 16px);border-bottom:1px solid var(--line)}
-@media(max-width:600px){.construction-input-fields>.progress-elapsed{padding-inline-start:0}}
-.progress-elapsed summary{display:flex;align-items:center;gap:10px;width:fit-content;padding:2px 0;list-style:none;color:#293982;font-weight:600;cursor:pointer}
-.progress-elapsed summary::-webkit-details-marker{display:none}
-.progress-elapsed-chevron{display:grid;place-items:center;flex:0 0 10px;height:12px}
-.progress-elapsed-chevron::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
-.progress-elapsed[open] .progress-elapsed-chevron::before{transform:rotate(45deg)}
-.progress-elapsed summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
-.progress-elapsed summary strong{font-size:14px;font-variant-numeric:tabular-nums}
-.progress-elapsed-detail{margin-top:6px;padding:10px 12px;border:1px solid #dce0e8;border-radius:10px;background:#f3f5f8}
-.progress-elapsed-detail dl{display:grid;gap:4px;margin:0 0 8px}
-.progress-elapsed-detail dl>div{display:flex;flex-wrap:wrap;gap:2px 12px}
-.progress-elapsed-detail dd{margin:0;font-weight:600}
-.progress-elapsed-detail p{margin:0}
-.progress-elapsed-detail .progress-elapsed-formula{margin:0 0 4px;color:#293982;font-weight:700}
 .dp-app #content .process-summary{display:grid;align-content:center;min-width:0}
 .dp-app #content .process-summary-table{width:100%;table-layout:fixed;border-collapse:collapse;background:transparent;border:0;border-radius:0}
 .dp-app #content .process-summary-table :is(th,td){padding:5px 10px;background:transparent;border:0;border-bottom:1px solid #e7e9ef;text-align:left;vertical-align:middle;box-shadow:none;font-size:14px;line-height:19px}

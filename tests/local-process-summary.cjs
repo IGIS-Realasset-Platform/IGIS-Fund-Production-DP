@@ -42,41 +42,22 @@ assert.deepEqual(Array.from(agenda,row=>[row.next.id,row.next.date,row.next.even
 ]);
 console.log('PASS next schedule compares actual individual dates, including start/finish, excluding the construction parent');
 
-const elapsed = A.processMap.plannedElapsed;
-const timeline = {
- permits:[
-  {name:'건축 심의',plannedApplication:'2024-02-28',stage:'완료'},
-  {name:'후속 인허가',plannedApplication:'2024-03-01'},
-  {name:'제외',plannedApplication:'2024-01-01',handling:'해당 없음'},
-  {name:'비활성',plannedApplication:'2023-12-01',active:false},
-  {name:'삭제',plannedApplication:'2023-11-01',deletedAt:'2026-01-01'},
-  {name:'실제만 등록',application:'2023-10-01'},
-  {name:'잘못된 날짜',plannedApplication:'2024-02-30'}
- ],
- construction:{plannedCompletion:'2024-03-03',plannedProgress:30,actualProgress:15}
-};
-const saved = JSON.stringify(timeline);
-const half = elapsed(timeline,'2024-03-01');
-assert.equal(half.start,'2024-02-28');
-assert.equal(half.startName,'건축 심의');
-assert.equal(half.end,'2024-03-03');
-assert.equal(half.elapsedDays,2);
-assert.equal(half.totalDays,4);
-assert.equal(half.rate,50,'count the leap day');
-assert.equal(elapsed(timeline,'2024-02-27').rate,0);
-assert.equal(elapsed(timeline,'2024-02-28').rate,0);
-assert.equal(elapsed(timeline,'2024-03-03').rate,100);
-assert.equal(elapsed(timeline,'2024-03-04').elapsedDays,4);
-assert.equal(elapsed(timeline,'').rate,null);
-assert.equal(elapsed({...timeline,permits:[]},'2024-03-01').rate,null);
-assert.equal(elapsed({...timeline,construction:{}},'2024-03-01').rate,null);
-assert.equal(elapsed({...timeline,construction:{plannedCompletion:'2024-02-28'}},'2024-03-01').rate,null);
-assert.equal(elapsed({...timeline,construction:{plannedCompletion:'2024-02-27'}},'2024-03-01').rate,null);
-const revised = elapsed({...timeline,construction:{...timeline.construction,revisedCompletion:'2024-03-07'}},'2024-03-01');
-assert.equal(revised.rate,25);
-assert.equal(revised.endLabel,'변경 준공예정일');
-assert.equal(JSON.stringify(timeline),saved);
-console.log('PASS planned schedule elapsed: date range, leap day, excluded rows, revision, boundaries, immutable inputs');
+// LOCAL-UI-350: calendar elapsed time is no longer a progress-rate source.
+assert.equal(Object.hasOwn(A.processMap,'plannedElapsed'),false,'retired elapsed-rate API must not remain public');
+const completionProject={id:'completion-preserved',construction:{plannedStart:'2024-02-28',plannedCompletion:'2024-03-03',plannedProgress:30,actualProgress:0}};
+for(const revisedCompletion of [undefined,'2024-03-07']){
+ const project={...completionProject,construction:{...completionProject.construction,...(revisedCompletion?{revisedCompletion}:{})}};
+ const saved=JSON.stringify(project),end=revisedCompletion||'2024-03-03';
+ const construction=A.processMap.groups(project).find(group=>group.key==='construction').rows.find(row=>row.id==='project-construction');
+ assert.equal(construction.record.plannedEnd,end,'construction timeline must retain planned/revised completion');
+ assert.equal(construction.events.find(event=>event.kind==='planned'&&event.sourceIndex==='plannedEnd').date,end);
+ assert.equal(construction.periods.find(period=>period.kind==='planned').to,end);
+ A.processMap.summary(project,'2024-03-01');
+ assert.equal(JSON.stringify(project),saved,'schedule projections must preserve recorded progress and dates');
+ assert.equal(project.construction.plannedProgress,30);
+ assert.equal(project.construction.actualProgress,0,'explicit actual zero is retained');
+}
+console.log('PASS retired elapsed-rate API; planned/revised completion timeline and recorded progress preserved');
 
 const dates={plannedApplication:'2026-11-01',expected:'2026-11-20'};
 const milestones=[

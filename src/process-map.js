@@ -6,25 +6,6 @@
  const processLabelWidth=410;
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.'),range=(start,end)=>start||end?date(start)+' ~ '+date(end):'—';
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
- function plannedElapsed(p,asOf){
-  const permits=live(p.permits).filter(row=>![row.stage,row.handling].some(status=>/해당\s*없음/.test(status||''))&&day(row.plannedApplication)!==null);
-  permits.sort((a,b)=>a.plannedApplication.localeCompare(b.plannedApplication));
-  const first=permits[0],c=p.construction||{};
-  const start=first?.plannedApplication,end=plannedCompletion(c);
-  const startDay=day(start),endDay=day(end),recordDay=day(asOf);
-  const result={
-   start,startName:first?.name,end,endLabel:c.revisedCompletion?'변경 준공예정일':'계획 준공일',asOf,
-   rate:null,issues:[]
-  };
-  if(startDay===null)result.issues.push('인허가 계획 신청일');
-  if(endDay===null)result.issues.push(result.endLabel);
-  if(recordDay===null)result.issues.push('공정률 기록일');
-  if(result.issues.length)return result;
-  const totalDays=endDay-startDay;
-  if(totalDays<=0)return {...result,invalidRange:true};
-  const elapsedDays=Math.max(0,Math.min(recordDay-startDay,totalDays));
-  return {...result,totalDays,elapsedDays,rate:elapsedDays/totalDays*100};
- }
  const workDates=[
   ['planned','plannedStart','plannedEnd','계획 시작','계획 완료'],
   ['actual','actualStart','actualEnd','실제 시작','실제 완료']
@@ -509,5 +490,5 @@
  A.on('process-item-add',b=>openItem(A.current(),null,b.dataset.group));
  A.on('process-item-delete',b=>{const p=A.current(),row=live(p?.processScheduleItems).find(r=>r.id===b.dataset.id);if(!row||!A.permitViews.canEdit(p))return A.toast('삭제할 일정과 권한을 확인해 주세요.');const baseline=JSON.stringify(row);A.confirmDelete(row.name,()=>saveItem(p.id,row.id,baseline,{name:row.name,deletedAt:new Date().toISOString()}));});
  A.on('process-construction-open',()=>{const p=A.current();if(A.permitViews.canEdit(p))return A.permitViews.openConstructionEditor(p);const c=p.construction||{};A.modal('착공·준공 일정',A.table(['항목','계획','실제'],[['착공',E(date(c.plannedStart)),E(date(c.actualStart))],['준공',E(date(c.revisedCompletion||c.plannedCompletion)),E(date(c.actualCompletion))]]));});
- A.processMap={groups,summary,plannedElapsed,renderSummary,axisFor,render,scheduleTables,orderedRows,orderTable,validate,saveItem,saveNew};
+ A.processMap={groups,summary,renderSummary,axisFor,render,scheduleTables,orderedRows,orderTable,validate,saveItem,saveNew};
 })(App);
