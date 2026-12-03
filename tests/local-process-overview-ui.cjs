@@ -92,6 +92,7 @@ await page.locator('[data-action="construction-detail"]').first().click();await 
 await page.locator('[data-construction-field="construction.actualProgress"] button').click();await page.locator('#app-dialog[open]').waitFor();assert.ok(await page.locator('#app-dialog input').count()>0);await page.keyboard.press('Escape');
 const before=await page.evaluate(()=>JSON.stringify(App.current()));
 const delayCases=[
+ {group:'permits',name:'교통영향평가 보완',end:'2026-04-01',asOf:'2026-04-05',missingApplication:true},
  {group:'permits',name:'교통영향평가 보완',end:'2026-08-19',asOf:'2026-11-27'},
  {group:'design',name:'기본설계·업무시설 평면 검토',end:'2026-01-31',asOf:'2026-11-27'},
  {group:'construction',name:'기존 시설 철거·가설공사',end:'2027-06-27',asOf:'2027-06-28'},
@@ -102,7 +103,7 @@ for(const unit of ['month','week']){
  await page.locator(`[data-action="process-map-zoom"][data-unit="${unit}"]`).click();
  for(const fixture of delayCases){
   const {group,name,end,endOnly}=fixture;
-  const linkedId=await page.evaluate(({group,name,asOf,endOnly})=>{
+  const linkedId=await page.evaluate(({group,name,asOf,endOnly,missingApplication})=>{
    const p=App.current();
    const row=(group==='permits'?p.permits:p.processScheduleItems).find(item=>item.name===name);
    const snapshot=App.clone(row),businessDate=App.businessDate;
@@ -116,6 +117,7 @@ for(const unit of ['month','week']){
    };
    App.businessDate=()=>asOf;
    if(endOnly)row.plannedApplication='';
+   if(missingApplication){row.application='';row.stage='미신청';}
    App.ui.processMapGroups={...App.ui.processMapGroups,[p.id]:[]};
    App.render();
    document.querySelector('.process-timeline-scroll').scrollLeft=0;
@@ -149,16 +151,17 @@ for(const unit of ['month','week']){
   assert.equal(await marked.count(),1);
   assert.equal(await marked.getAttribute('data-process-item'),linkedId);
   assert.equal(await marked.locator('.process-item-title').innerText(),name);
-  assert.equal(await marked.locator('.process-item-status.delayed').innerText(),'지연');
+  const milestone=fixture.missingApplication?'신청':'승인';
+  assert.equal(await marked.locator('.process-item-status.delayed').innerText(),group==='permits'?milestone+' '+days+'일 지연':'지연');
   const endpoint=endOnly?marked.locator(`[data-permit-event-date="${end}"].planned`):marked.locator('.permit-timeline-period.planned');
   assert.equal(await endpoint.count(),1);
   assert.ok((await endpoint.getAttribute('aria-label')).includes(end.replaceAll('-','.')),name+' displays the expected deadline');
-  const geometry=await endpoint.evaluate((marker,endOnly)=>{
+  const geometry=await endpoint.evaluate((marker,{endOnly,missingApplication})=>{
    const scroll=marker.closest('.process-timeline-scroll');
    const row=marker.closest('tr'),markerBox=marker.getBoundingClientRect(),windowBox=scroll.getBoundingClientRect();
-   const x=endOnly?(markerBox.left+markerBox.right)/2:markerBox.right;
+   const x=endOnly?(markerBox.left+markerBox.right)/2:missingApplication?markerBox.left:markerBox.right;
    return {left:scroll.scrollLeft,visible:x>row.firstElementChild.getBoundingClientRect().right&&x<=windowBox.right};
-  },Boolean(endOnly));
+  },{endOnly,missingApplication:fixture.missingApplication});
   assert.ok(geometry.visible,name+' deadline is visible after clicking');
   await page.evaluate(()=>window.completeDelayFixture());
   assert.equal(await delayedButton.count(),0);

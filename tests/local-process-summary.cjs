@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const A={on(){},today:'2026-11-25',ui:{},permitMap:{mapProjection:p=>({rows:(p.permits||[]).map(r=>({id:r.id,name:r.name,stage:r.stage,record:r,events:[],periods:[]}))})}};
+const A={on(){},today:'2026-11-25',ui:{}};
 vm.runInNewContext(fs.readFileSync('src/process-map.js','utf8'),{App:A,document:{},window:{},Date,Intl,Set,Map,console});
 assert.equal(typeof A.processMap.summary,'function','automatic summary must exist');
 const p={id:'one',construction:{plannedStart:'2020-01-01',plannedCompletion:'2020-12-31',plannedProgress:25,actualProgress:12},permits:[
@@ -20,7 +20,7 @@ const p={id:'one',construction:{plannedStart:'2020-01-01',plannedCompletion:'202
 {id:'c1',group:'construction',status:'진행 중',actualEnd:'2026-11-24'},
 {id:'c2',group:'construction',status:'진행 중',plannedEnd:'2026-11-25'}]};
 const before=JSON.stringify(p),s=A.processMap.summary(p,'2026-11-25'),[permit,design,work]=s.groups;
-assert.equal(permit.total,6);assert.equal(permit.complete.length,1);assert.equal(permit.delayed.length,1);assert.equal(permit.delayed[0].delayDays,5);assert.equal(permit.unknown.length,3);assert.equal(permit.next.id,'p3');assert.equal(permit.next.date,'2026-11-25');
+assert.equal(permit.total,6);assert.equal(permit.complete.length,1);assert.equal(permit.delayed.length,0,'실제 승인 기록이 있으면 승인 지연이 아님');assert.equal(permit.unknown.length,3);assert.equal(permit.next.id,'p3');assert.equal(permit.next.date,'2026-11-25');
 assert.equal(design.total,4);assert.equal(design.complete.length,1);assert.equal(design.delayed.length,1);assert.equal(design.delayed[0].delayDays,1);assert.equal(design.unknown.length,1);assert.equal(design.next.id,'d3');
 assert.equal(work.total,2,'construction summary must not double count');assert.equal(work.complete.length,1);assert.equal(work.delayed.length,0);
 assert.equal(JSON.stringify(p),before);p.processScheduleItems[1].status='완료';assert.equal(A.processMap.summary(p,'2026-11-25').groups[1].delayed.length,0);assert.equal(p.construction.actualProgress,12);
@@ -77,3 +77,15 @@ assert.equal(revised.rate,25);
 assert.equal(revised.endLabel,'변경 준공예정일');
 assert.equal(JSON.stringify(timeline),saved);
 console.log('PASS planned schedule elapsed: date range, leap day, excluded rows, revision, boundaries, immutable inputs');
+
+const dates={plannedApplication:'2026-11-01',expected:'2026-11-20'};
+const milestones=[
+ {id:'unfiled',stage:'미신청',...dates},
+ {id:'awaiting',stage:'신청',...dates,expected:'2026-11-25',application:'2026-11-05'},
+ {id:'overdue',stage:'신청',...dates,application:'2026-11-01'},
+ {id:'approved',stage:'조건부 승인',...dates,application:'2026-11-04',approval:'2026-11-23'}
+];
+const overdue=A.processMap.summary({id:'delays',permits:milestones},'2026-11-25').groups[0].delayed;
+assert.deepEqual(Array.from(overdue,x=>[x.id,x.delayStage,x.date,x.delayDays]),[
+ ['unfiled','신청','2026-11-01',24],['overdue','승인','2026-11-20',5]
+]);

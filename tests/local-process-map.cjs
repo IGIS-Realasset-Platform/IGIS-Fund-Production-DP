@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const A={on(){},today:'2026-11-25',ui:{},legal:{isDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s},permitMap:{mapProjection:p=>({rows:(p.permits||[]).filter(x=>!x.deletedAt).map(r=>({id:r.id,name:r.name,record:r,events:[],periods:[]}))})}};
+const A={on(){},today:'2026-11-25',ui:{},legal:{isDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s}};
 vm.runInNewContext(fs.readFileSync('src/process-map.js','utf8'),{App:A,document:{},window:{},Date,Intl,Set,Map,console});
 const p={id:'P',permits:[{id:'permit',name:'허가'}],construction:{plannedStart:'2027-01-02',plannedCompletion:'2028-12-31',actualStart:''},processScheduleItems:[{id:'d',group:'design',name:'실시설계',plannedStart:'2026-12-28',plannedEnd:'2027-01-18',actualStart:'2026-12-30',actualEnd:''},{id:'c',group:'construction',name:'골조',plannedStart:'2027-04-01',plannedEnd:'2027-06-01'},{id:'deleted',group:'design',deletedAt:'x'}]};
 const before=JSON.stringify(p),groups=A.processMap.groups(p),axis=A.processMap.axisFor(groups.flatMap(x=>x.rows));
@@ -18,6 +18,19 @@ assert.equal(axis.months[0].label,'2026년 12월');assert.equal(axis.months[0].d
 assert.equal(groups[2].rows[0].periods.filter(x=>x.kind==='actual').length,0);assert.equal(groups[1].rows[0].events.filter(x=>x.kind==='actual').length,1);assert.equal(JSON.stringify(p),before);
 assert.throws(()=>A.processMap.validate({name:'테스트',plannedStart:'2027-02-02',plannedEnd:'2027-01-01'}));assert.throws(()=>A.processMap.validate({name:'테스트',actualEnd:'2027-01-01'}));
 assert.equal(A.processMap.validate({name:'테스트',plannedStart:'',plannedEnd:'',actualStart:'',actualEnd:''}).name,'테스트');
+const dated={id:'four-dates',name:'인허가',plannedApplication:'2026-05-01',expected:'2026-08-31',
+ application:'2026-05-03',approval:'2026-08-31',supplement:'2024-01-01',rounds:[{kind:'review',date:'2034-01-01'}],
+ actionItems:[{date:'2040-12-31',title:'협의 의견'}]};
+const permitSchedule=fields=>A.processMap.groups({permits:[{...dated,...fields}]})[0].rows[0];
+const projected=permitSchedule({});
+assert.deepEqual(Array.from(projected.events,e=>e.date),['2026-05-01','2026-08-31','2026-05-03','2026-08-31']);
+const projectedAxis=A.processMap.axisFor([projected],'month');
+assert.equal(projectedAxis.months[0].key,'2026-05');
+assert.equal(projectedAxis.months.at(-1).key,'2026-08');
+assert.deepEqual(Array.from(permitSchedule({application:'',approval:''}).events,e=>e.kind),['planned','planned']);
+assert.deepEqual(Array.from(permitSchedule({plannedApplication:'',expected:'',application:'',approval:'2026-09-10'}).events,e=>e.label),['실제 승인일']);
+assert.equal(permitSchedule({application:'2026-08-31'}).periods.filter(span=>span.kind==='actual').length,1);
+assert.equal(permitSchedule({plannedApplication:'',expected:'',application:'',approval:''}).events.length,0);
 console.log('PASS process map groups / cumulative week / year boundary / planned-actual / no fabricated actual / immutable projection / invalid date order / empty dates');
 A.current=()=>p;A.permitViews={canEdit:()=>true};A.transaction=fn=>fn();A.audit=()=>{};A.clone=x=>JSON.parse(JSON.stringify(x));A.uid=()=> 'new-schedule';
 const record=p.processScheduleItems[0];A.processMap.saveItem('P','d',JSON.stringify(record),{name:'설계 변경',plannedStart:'2026-12-28',plannedEnd:'2027-02-01'});

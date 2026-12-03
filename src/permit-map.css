@@ -156,6 +156,7 @@
 .process-map-panel :is(.permit-timeline-period,.permit-timeline-event,.permit-timeline-legend > span).planned{--process-track-color:var(--process-planned)}
 .process-map-panel :is(.permit-timeline-period,.permit-timeline-event,.permit-timeline-legend > span).actual{--process-track-color:var(--process-actual)}
 .process-map-panel .permit-timeline-period>span{background:var(--process-track-color)}
+.process-map-panel .process-due-overrun>span:first-child{outline:1px solid #b52235;outline-offset:-1px}
 .process-map-panel .permit-timeline-event .permit-timeline-symbol{color:var(--process-track-color)}
 .process-map-panel .permit-timeline-legend>span i{background:var(--process-track-color);border-color:var(--process-track-color)}
 .process-map-table .permit-timeline-today{display:none}

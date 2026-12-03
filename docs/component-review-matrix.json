@@ -816533,5 +816533,6 @@
 "LOCAL-UI-339":{"component":"공정맵 월간 월·연도 경계, 주간 눈금","implementation":"월 14%·0.5px, 연도 21%·1px, 주간 눈금 복원","browser":"local-process-map-style.cjs 머리글·본문·보기 전환","preserved":"일정 자료·가로선·블릿 위치"},
 "LOCAL-UI-340":{"component":"주간 공정맵 주·월 경계선","implementation":"주선 14%·0.5px, 월선 21%·1px, 같은 날은 월선 한 개","browser":"local-process-map-style.cjs 날짜축·머리글·본문·보기 전환 검사","preserved":"월간 농도·표시 범위·자료·상세 연결"},
 "LOCAL-UI-341":{"component":"인허가 목록·상세·전체 편집의 관리 분야","implementation":"첫 선택지 인허가 추가","browser":"관리 분야 목록과 기존 선택값 대조","preserved":"기존 자료·추천 유형 ID·보고 분류"},
-"LOCAL-UI-342":{"component":"인허가·심의 공통 제목","implementation":"검토본 제목 덮어쓰기 삭제","browser":"local-permit-filter-clipping.cjs 공통 제목 확인","preserved":"날짜·인허가 기록·전체 공정맵 표시"}
+"LOCAL-UI-342":{"component":"인허가·심의 공통 제목","implementation":"검토본 제목 덮어쓰기 삭제","browser":"local-permit-filter-clipping.cjs 공통 제목 확인","preserved":"날짜·인허가 기록·전체 공정맵 표시"},
+"LOCAL-UI-343":{"component":"전체 공정맵 인허가 날짜·점·막대·지연","implementation":"계획 및 실제 신청·승인만 표시, 미신청·미승인 기한 초과","browser":"local-process-map-style, local-process-overview-ui, local-permit-iota-timeline","preserved":"전용 인허가 일정 맵·상세 의견 및 저장자료"}
 }
