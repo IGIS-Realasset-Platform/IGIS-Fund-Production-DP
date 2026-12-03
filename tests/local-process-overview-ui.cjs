@@ -271,11 +271,11 @@ async function checkActualGuide(input){
  const reason=form.getByRole('textbox',{name:'판단 근거'});
  const reasonGuide=form.locator('#progress-reason-guide');
  assert.equal(await reasonGuide.count(),1);
- assert.equal(await reasonGuide.innerText(),'공정률 판단 근거를 간략하게 입력해주세요');
+ assert.equal(await reasonGuide.innerText(),'공정률 판단 근거를 간략하게 입력해주세요.');
  assert.equal(await reason.getAttribute('aria-describedby'),await reasonGuide.getAttribute('id'));
  const typography=el=>{const style=getComputedStyle(el);return [style.fontSize,style.lineHeight,style.fontWeight,style.color];};
  assert.deepEqual(await guide.evaluate(typography),await reasonGuide.evaluate(typography),'both guides use the same computed typography');
- assert.equal(await guide.innerText(),'사업의 실제 진행 상황을 종합해 책임자가 판단한 공정률을 입력해주세요');
+ assert.equal(await guide.innerText(),'사업의 실제 진행 상황을 종합해 책임자가 판단한 공정률을 입력해주세요.');
  const fieldBox=await input.boundingBox(),guideBox=await guide.boundingBox(),reasonBox=await reason.boundingBox();
  assert.equal(await reason.getAttribute('rows'),'1');
  assert.equal(await reason.evaluate(el=>getComputedStyle(el).resize),'vertical');
