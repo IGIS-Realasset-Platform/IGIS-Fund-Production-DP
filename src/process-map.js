@@ -77,6 +77,7 @@
    if(!table)continue;
    const rows=new Map([...table.querySelectorAll('[data-order-row]')].map(row=>[row.dataset.orderRow,row]));
    const controls=[...rail.children].map(buttons=>[buttons,rows.get(buttons.dataset.orderFor)]).filter(([,row])=>row);
+   const halfButtonHeight=parseFloat(getComputedStyle(rail).getPropertyValue('--process-order-button-size'))/2;
    const border=table.tHead;
    const sync=()=>{
     if(!rail.isConnected){observer.disconnect();return;}
@@ -85,7 +86,7 @@
     const bottom=viewport.top+scroll.clientTop+scroll.clientHeight;
     for(const [buttons,row] of controls){
      const bounds=row.getBoundingClientRect(),center=(bounds.top+bounds.bottom)/2;
-     buttons.hidden=center-12<headerBottom||center+12>bottom;
+     buttons.hidden=center-halfButtonHeight<headerBottom||center+halfButtonHeight>bottom;
      buttons.style.top=center-origin.top+'px';
     }
    };

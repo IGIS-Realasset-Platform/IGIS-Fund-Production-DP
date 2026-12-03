@@ -43,11 +43,13 @@ try{
    const scroll=surface.querySelector('.process-timeline-scroll,.table-wrap');
    const key=button.closest('[data-order-for]').dataset.orderFor;
    const row=[...scroll.querySelectorAll('[data-order-row]')].find(item=>item.dataset.orderRow===key);
-   const b=button.getBoundingClientRect(),r=row.getBoundingClientRect();
+   const boxes=[...button.parentElement.children].map(control=>control.getBoundingClientRect());
+   const [b]=boxes,r=row.getBoundingClientRect();
    const frame=surface.matches('[data-process-map]')?surface:scroll;
-   return {outside:b.left-frame.getBoundingClientRect().right,offset:Math.abs((b.top+b.bottom-r.top-r.bottom)/2)};
+   return {outside:b.left-frame.getBoundingClientRect().right,offset:Math.abs((b.top+b.bottom-r.top-r.bottom)/2),sizes:boxes.map(({width,height})=>[width,height])};
   });
-  assert.ok(geometry.outside>=7 && geometry.offset<1,JSON.stringify(geometry));
+  assert.ok(Math.abs(geometry.outside-12)<1 && geometry.offset<1,JSON.stringify(geometry));
+  assert.deepEqual(geometry.sizes,[[22,22],[22,22]]);
  }
  await page.goto(origin+'/process/?project='+project);
  await expand('design');
@@ -90,6 +92,8 @@ try{
  await expand('construction');
  const work=await ids('construction','construction');
  assert.equal(await button('map','construction','project-construction',1).count(),0);
+ await railOutside(button('map','construction',work[0],1));
+ await railOutside(button('construction','construction',work[0],1));
  await button('construction','construction',work[0],1).click();
  await moved('map','construction',['project-construction',work[1],work[0],...work.slice(2)]);
  await page.locator('[data-tab="permits"]').click();
