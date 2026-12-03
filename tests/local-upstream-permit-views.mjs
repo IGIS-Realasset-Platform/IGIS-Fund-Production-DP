@@ -49,6 +49,15 @@ test('인허가 상세 개요는 값 편집·관계 편집으로 통일하고 �
  assert.doesNotMatch(readonly,/cell-value-trigger|permit-detail-value-trigger|인허가 정보 수정/);
  assert.equal(JSON.stringify(A.state),before);
 });
+test('관리 분야 첫 선택지 인허가를 저장하고 기존 보고 분류를 보존',()=>{
+ const {A,p}=fixture();
+ assert.deepEqual([...A.legal.permitGroups],['인허가','사업·도시계획','토지·기반시설','건축·심의','영향평가','공사·안전','준공·공급']);
+ const record=p.permits[0],reportCategory=record.reportCategory;
+ assert.notEqual(record.group,'인허가');
+ A.commitInline({entity:'legalRecord',id:record.id,projectId:p.id,field:'permit.group',value:'인허가'});
+ assert.equal(A.current().permits[0].group,'인허가');
+ assert.equal(A.current().permits[0].reportCategory,reportCategory);
+});
 test('인허가 날짜 값 편집 저장·잘못된 날짜 차단·다른 자료 보존',()=>{
  const {A,p}=fixture();
  Object.assign(p.permits[0],{group:'건축·심의',reportCategory:'공사시행',agency:'검사기관',stage:'미신청',plannedApplication:'2026-09-01',expected:'2026-12-31',reportTrigger:'아님',handling:'별도 진행',requestType:'최초',sourcePath:'qa/permit.pdf'});
