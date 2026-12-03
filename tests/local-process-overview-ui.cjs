@@ -7,7 +7,7 @@ assert.equal(await page.locator('.process-summary-table tbody tr').count(),3);
 assert.equal(await page.locator('.construction-overview-grid').count(),1);
 assert.equal(await page.locator('.construction-manual-progress h3').count(),0);
 assert.deepEqual(await page.locator('.construction-progress-values .construction-progress-label').allInnerTexts(), ['실제\n공정률','계획\n공정률','계획\n대비']);
-assert.equal(await page.locator('.process-summary-table thead th').count(),4);
+assert.deepEqual(await page.locator('.process-summary-table thead th').allTextContents(),['공정','완료','주의사항','다음 일정','날짜·내용']);
 assert.equal(await page.locator('.process-summary-table').innerText().then(t=>t.includes('0건')),false);
 assert.equal(await page.locator('.construction-progress-values > *').count(),3);
 const gaps = await page.locator('.construction-progress-values').evaluate(row => {
@@ -27,21 +27,21 @@ const metricLayout = await page.locator('.construction-progress-values > div').e
 }));
 assert.ok(metricLayout.every(metric => metric.rightOfLabel && metric.centerDifference < 2), 'numbers sit to the right of their labels');
 assert.deepEqual(metricLayout.map(metric => metric.size), ['32px', '32px', '32px']);
-assert.match(await page.locator('.process-summary-heading').innerText(),/\d{4}\.\d{2}\.\d{2} 기준/);
+assert.equal(await page.locator('.process-summary thead time').count(),0);
 assert.equal(await page.locator('.process-summary h3').count(),0);
 assert.equal(await page.locator('.process-summary-next span').count()>0,true);
 const summaryLayout=await page.locator('.process-summary').evaluate(section=>{
  const labels=[...section.querySelectorAll('thead th')].slice(0,3);
- const date=section.querySelector('thead .process-summary-heading');
+ const rows=[...section.querySelectorAll('tbody tr')];
  const first=section.querySelector('tbody tr');
  return {
   headingStartsAtTop:labels[0].getBoundingClientRect().top-section.getBoundingClientRect().top,
-  dateAligned:labels.every(label=>Math.abs(label.getBoundingClientRect().top-date.getBoundingClientRect().top)<2),
+  separateColumns:rows.every(row=>row.cells.length===5 && row.cells[3].querySelector('.process-summary-next-name') && row.cells[4].querySelector('time') && row.cells[4].getBoundingClientRect().left>=row.cells[3].getBoundingClientRect().right-1),
   sizes:[...first.querySelectorAll('th,.complete,.delayed,.process-summary-next-name')].map(element=>getComputedStyle(element).fontSize)
  };
 });
 assert.equal(summaryLayout.headingStartsAtTop,0);
-assert.ok(summaryLayout.dateAligned,'the as-of date shares the header row');
+assert.ok(summaryLayout.separateColumns,'다음 일정의 제목과 날짜는 서로 인접한 열에 표시');
 assert.deepEqual(summaryLayout.sizes,['14px','14px','14px','14px']);
 const liveNext=await page.evaluate(()=>App.processMap.summary(App.current(),'2026-12-03').groups.map(g=>[g.next?.name,g.next?.date,g.next?.event]));
 assert.deepEqual(liveNext,[
