@@ -47,8 +47,12 @@ const close=(actual,expected,label,tolerance=1)=>assert(Math.abs(actual-expected
    await sameDate.hover();
    const tip=page.getByRole('tooltip');
    await tip.waitFor();
-   assert.match(await tip.innerText(),/보완 요청/);
-   assert.match(await tip.innerText(),/당일 검토 결과 원문/);
+   const entries=tip.locator('.studio-chart-tip-records li');
+   assert.equal(await entries.count(),3);
+   assert.deepEqual(await entries.locator('strong').allTextContents(),['목표 완료','보완 요청','검토 결과']);
+   assert.match(await entries.nth(1).innerText(),/당일 보완 요청 원문/);
+   assert.match(await entries.nth(2).innerText(),/당일 검토 결과 원문/);
+   assert.doesNotMatch(await tip.innerText(),/실제/);
    await sameDate.focus();await page.keyboard.press('Enter');
    const detail=page.locator('#app-dialog[open] .permit-timeline-date-records');
    await detail.waitFor();

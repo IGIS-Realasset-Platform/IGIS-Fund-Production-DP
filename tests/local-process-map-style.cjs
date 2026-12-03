@@ -34,7 +34,7 @@ async function checkGroupControls(){
   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
  }
 }
-async function checkMapTip(mark,title,fields,notes='',keyboard=false){
+async function checkMapTip(mark,title,fields,notes='',keyboard=false,records){
  if(keyboard)await mark.focus();else{
   await mark.scrollIntoViewIfNeeded();
   await p.mouse.move(0,0);
@@ -45,6 +45,12 @@ async function checkMapTip(mark,title,fields,notes='',keyboard=false){
  assert.equal(await tooltip.locator('.studio-tooltip-title').textContent(),title);
  assert.deepEqual(await tooltip.locator('dt').allTextContents(),fields.map(([label])=>label));
  assert.deepEqual(await tooltip.locator('dd').allTextContents(),fields.map(([,value])=>value));
+ if(records){
+  const entries=tooltip.locator('.studio-chart-tip-records li');
+  assert.deepEqual(await entries.locator('strong').allTextContents(),records.map(([label])=>label));
+  assert.deepEqual(await entries.locator('span').allTextContents(),records.map(([,value])=>value).filter(Boolean));
+  assert.doesNotMatch(await tooltip.innerText(),/실제/);
+ }
  if(notes)assert.equal(await tooltip.locator('.studio-chart-tip-note').textContent(),notes);
  const style=await tooltip.evaluate(el=>{
   const css=getComputedStyle(el);
@@ -249,9 +255,7 @@ const traffic=await p.evaluate(()=>{
 const trafficDate=panel.locator(`[data-process-item="${traffic.id}"] .permit-timeline-event[data-permit-event-date="${traffic.date}"]`);
 assert.equal(await trafficDate.count(),1);
 assert.equal(await trafficDate.locator('.permit-timeline-event-count').textContent(),'2');
-await checkMapTip(trafficDate,'교통영향평가 보완',[
- ['날짜','2026.08.19'],['실제','보완 요청'],['검토 결과',traffic.title]
-]);
+await checkMapTip(trafficDate,'교통영향평가 보완',[['날짜','2026.08.19']],'',false,[['보완 요청'],['검토 결과',traffic.title]]);
 await trafficDate.click();
 const trafficDetails=p.locator('#app-dialog[open] .permit-timeline-date-records');
 await trafficDetails.waitFor();

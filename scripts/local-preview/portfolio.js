@@ -234,9 +234,18 @@ function decorateActiveTooltip(target, pointerX) {
     tip.replaceChildren(node('div', 'studio-tooltip-title', formatDisplayDates(data.title)));
     if (data.amounts.length) {
       const details = node('dl', 'studio-chart-tip-details');
-      if (owner.dataset.action === 'permit-timeline-date') details.classList.add('studio-chart-tip-records');
       for (const [label, value] of data.amounts) details.append(node('dt', '', label), node('dd', '', formatDisplayDates(value)));
       tip.append(details);
+    }
+    if (data.records?.length) {
+      const records = node('ul', 'studio-chart-tip-records');
+      for (const [title, detail] of data.records) {
+        const entry = node('li', '');
+        entry.append(node('strong', '', title));
+        if (detail) entry.append(node('span', '', formatDisplayDates(detail)));
+        records.append(entry);
+      }
+      tip.append(records);
     }
     if (data.note) {
       const note = node('div', 'studio-chart-tip-note');
