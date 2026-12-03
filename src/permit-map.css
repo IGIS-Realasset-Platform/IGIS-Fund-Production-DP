@@ -241,10 +241,11 @@
 .progress-elapsed-detail dd{margin:0;font-weight:600}
 .progress-elapsed-detail p{margin:0}
 .progress-elapsed-detail .progress-elapsed-formula{margin:0 0 4px;color:#293982;font-weight:700}
-.dp-app #content .process-summary{min-width:0}
+.dp-app #content .process-summary{display:grid;align-content:center;min-width:0}
 .dp-app #content .process-summary-table{width:100%;table-layout:fixed;border-collapse:collapse;background:transparent;border:0;border-radius:0}
 .dp-app #content .process-summary-table :is(th,td){padding:5px 10px;background:transparent;border:0;border-bottom:1px solid #e7e9ef;text-align:left;vertical-align:middle;box-shadow:none;font-size:14px;line-height:19px}
 .dp-app #content .process-summary-table thead th{padding-top:0!important;padding-bottom:6px;font-size:12px;font-weight:500;color:#77808e}
+.dp-app #content .process-summary-table tbody :is(th,td){padding-block:9px}
 .dp-app #content .process-summary-table tbody th{font-weight:700;color:#1d1d1f}
 .dp-app #content .process-summary-table :is(th,td):first-child{padding-left:0}
 .dp-app #content .process-summary-table :is(th,td):last-child{padding-right:0}

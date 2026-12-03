@@ -4,6 +4,28 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
 await page.route('**/*',r=>{if(!['GET','HEAD'].includes(r.request().method())){writes.push(r.request().url());return r.abort()}return r.continue()});page.on('pageerror',e=>errors.push(e.message));
 await page.goto(process.env.PROCESS_MAP_TEST_URL||'http://127.0.0.1:4178/?screen=permits');await page.waitForFunction(()=>typeof App!=='undefined'&&App.processMap);await page.evaluate(()=>App.go('permit'));
 assert.equal(await page.locator('.process-summary-table tbody tr').count(),3);
+const summarySection=page.locator('.process-summary');
+const summarySpacing=await summarySection.evaluate(section=>{
+ const table=section.querySelector('table');
+ const padding=[...table.tBodies[0].querySelectorAll('th,td')].map(cell=>{
+  const style=getComputedStyle(cell);
+  return [style.paddingTop,style.paddingBottom];
+ });
+ const centerOffset=()=>{
+  const box=section.getBoundingClientRect(),bounds=table.getBoundingClientRect();
+  return Math.abs((bounds.top-box.top)-(box.bottom-bounds.bottom));
+ };
+ const normal=centerOffset();
+ // A taller progress column leaves spare height in the adjacent schedule column.
+ const progress=section.previousElementSibling;
+ progress.style.minHeight=section.offsetHeight+64+'px';
+ const taller=centerOffset();
+ progress.style.removeProperty('min-height');
+ return {padding,normal,taller};
+});
+assert.equal(summarySpacing.padding.length,15);
+for(const sides of summarySpacing.padding)assert.deepEqual(sides,['9px','9px']);
+assert.ok(summarySpacing.normal<=1&&summarySpacing.taller<=1,JSON.stringify(summarySpacing));
 assert.equal(await page.locator('.construction-overview-grid').count(),1);
 assert.equal(await page.locator('.construction-manual-progress h3').count(),0);
 assert.deepEqual(await page.locator('.construction-progress-values .construction-progress-label').allInnerTexts(), ['실제\n공정률','계획\n공정률','계획\n대비']);
@@ -35,12 +57,12 @@ const summaryLayout=await page.locator('.process-summary').evaluate(section=>{
  const rows=[...section.querySelectorAll('tbody tr')];
  const first=section.querySelector('tbody tr');
  return {
-  headingStartsAtTop:labels[0].getBoundingClientRect().top-section.getBoundingClientRect().top,
+  headingInset:labels[0].getBoundingClientRect().top-section.querySelector('table').getBoundingClientRect().top,
   separateColumns:rows.every(row=>row.cells.length===5 && row.cells[3].querySelector('.process-summary-next-name') && row.cells[4].querySelector('time') && row.cells[4].getBoundingClientRect().left>=row.cells[3].getBoundingClientRect().right-1),
   sizes:[...first.querySelectorAll('th,.complete,.delayed,.process-summary-next-name')].map(element=>getComputedStyle(element).fontSize)
  };
 });
-assert.equal(summaryLayout.headingStartsAtTop,0);
+assert.equal(summaryLayout.headingInset,0);
 assert.ok(summaryLayout.separateColumns,'다음 일정의 제목과 날짜는 서로 인접한 열에 표시');
 assert.deepEqual(summaryLayout.sizes,['14px','14px','14px','14px']);
 const liveNext=await page.evaluate(()=>App.processMap.summary(App.current(),'2026-12-03').groups.map(g=>[g.next?.name,g.next?.date,g.next?.event]));
