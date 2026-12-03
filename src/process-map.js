@@ -254,7 +254,7 @@
    ).join('');
    return `<div class="permit-timeline-unit permit-timeline-week" style="width:${positionCSS(week.days)}" title="${date(iso(week.from))} ~ ${date(iso(week.to))}"><span class="permit-timeline-header-label" data-permit-header-label="week">${week.label}</span>${weekLine(week,week.from)}${monthLines}</div>`;
   }).join('');
-  const heads='<thead><tr><th class="permit-timeline-corner" rowspan="2">공정 / 일정</th><th class="process-axis-cell"><div class="process-axis-strip">'+upper+'</div></th></tr><tr><th class="process-axis-cell"><div class="process-axis-strip">'+lower+'</div></th></tr></thead>';
+  const heads='<thead><tr><th class="permit-timeline-corner" rowspan="2">공정단계 / 주제</th><th class="process-axis-cell"><div class="process-axis-strip">'+upper+'</div></th></tr><tr><th class="process-axis-cell"><div class="process-axis-strip">'+lower+'</div></th></tr></thead>';
   const weeklyLines=monthly?'':axis.weeks.map(week=>weekLine(week,axis.startDay)).join('');
   const monthLines=monthBoundaries.map(month=>'<i class="process-month-rule" data-process-month-line="'+month.key+'" style="left:'+positionCSS(month.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
   const gridLines=weeklyLines+monthLines;
@@ -277,14 +277,14 @@
   const today=day(A.today),todayX=`calc(var(--process-label-width) + ${positionCSS(today-axis.startDay+.5)})`;
   const todayOverlay=today!==null&&today>=axis.startDay&&today<=axis.endDay?`<div class="process-today-head" aria-hidden="true"><span style="left:${todayX}">${date(A.today)}</span><i style="left:${todayX}"></i></div><i class="process-today-line" style="left:${todayX}" aria-label="오늘 ${date(A.today)}"></i>`:'';
   const zoomControls=['month','week'].map(unit=>A.btn(unit==='month'?'월간':'주간','process-map-zoom',{unit},'small').replace('type="button"',`type="button" aria-pressed="${zoom===unit}"`)).join('');
-  const controls=`<div class="process-map-zoom" role="group" aria-label="공정맵 보기 단위">${zoomControls}</div>`
+  const controls=`<div class="process-map-zoom" role="group" aria-label="공정 MAP 보기 단위">${zoomControls}</div>`
    +A.btn('오늘','process-map-jump',{position:'today'},'small')+A.btn(all?'줄여보기':'펼쳐보기','process-map-all',{},'small')
    +(highlighted?A.btn('강조 해제','process-summary-clear',{},'small'):'');
   queueMicrotask(mount);
   const rail=integrated?'':orderRail(p,list.filter(group=>opened.includes(group.key)).map(group=>({
    key:group.key,rows:group.rows.filter(row=>row.id!=='project-construction')
   })));
-  return `<section class="panel process-map-panel" data-order-surface="map" data-process-map="${E(p.id)}" data-process-scope="${E(scope)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정맵</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="${integrated?'전체 공정':scope==='permits'?'인허가':'설계·시공'} 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(mapKey(p,scope))}" style="--process-label-width:${processLabelWidth}px;--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div>${rail}</section>`;
+  return `<section class="panel process-map-panel" data-order-surface="map" data-process-map="${E(p.id)}" data-process-scope="${E(scope)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정 MAP</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="${integrated?'전체 공정':scope==='permits'?'인허가':'설계·시공'} 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(mapKey(p,scope))}" style="--process-label-width:${processLabelWidth}px;--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div>${rail}</section>`;
  }
  let observer=null;
  const detailReturnPositions=new Map();

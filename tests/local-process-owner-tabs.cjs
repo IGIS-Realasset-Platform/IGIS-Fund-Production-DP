@@ -39,6 +39,10 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   ]) {
    await tab(key).click();
    assert.deepEqual(await groups(), scopedGroups);
+   assert.equal(await map.getByRole('heading',{name:'공정 MAP',exact:true}).count(),1);
+   const corner=map.locator('.permit-timeline-corner');
+   assert.equal(await corner.innerText(),'공정단계 / 주제');
+   assert.equal(await corner.evaluate(el=>getComputedStyle(el).color),'rgb(98, 107, 122)');
    assert.equal(await map.locator('.process-group-toggle[aria-expanded="true"]').count(),scopedGroups.length);
    assert.equal(await map.getByRole('button',{name:'줄여보기'}).count(),1);
   }
