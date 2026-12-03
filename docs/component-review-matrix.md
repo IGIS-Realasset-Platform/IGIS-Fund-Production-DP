@@ -6629,3 +6629,7 @@ LOCAL-UI-349는 위 신청점의 14px 높이 전체 채움, 오른쪽 그라데�
 ## LOCAL-UI-364 인허가 목록 위·아래 버튼
 
 카드 바깥 12px, 행 중앙, 좁은 창의 클릭 영역과 필터 적용 후 이동을 `tests/local-process-order-browser.mjs`로 검사한다. Chrome 1800px·760px 검사를 통과했다.
+
+## LOCAL-UI-365 설계·시공 일정표 위·아래 버튼
+
+두 카드의 외곽선 기준 거리, 행 중앙 정렬과 버튼 클릭 영역을 `tests/local-process-order-browser.mjs`로 검사한다. Chrome 1800px·760px에서 확인했다.

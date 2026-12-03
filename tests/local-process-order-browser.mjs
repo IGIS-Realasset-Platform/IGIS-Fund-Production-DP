@@ -45,13 +45,12 @@ try{
    const row=[...scroll.querySelectorAll('[data-order-row]')].find(item=>item.dataset.orderRow===key);
    const boxes=[...button.parentElement.children].map(control=>control.getBoundingClientRect());
    const [b]=boxes,r=row.getBoundingClientRect();
-   const card=surface.closest('[data-permit-workspace]');
-   const frame=card||(surface.matches('[data-process-map]')?surface:scroll);
+   const frame=surface.closest('[data-permit-workspace]')||surface.closest('.panel');
    return {outside:b.left-frame.getBoundingClientRect().right,offset:Math.abs((b.top+b.bottom-r.top-r.bottom)/2),sizes:boxes.map(({width,height})=>[width,height])};
   });
   assert.ok(Math.abs(geometry.outside-12)<1 && geometry.offset<1,JSON.stringify(geometry));
   assert.deepEqual(geometry.sizes,[[22,22],[22,22]]);
-  if(await control.evaluate(button=>Boolean(button.closest('[data-permit-workspace]')))){
+  if(await control.evaluate(button=>Boolean(button.closest('.process-order-table')))){
    await control.scrollIntoViewIfNeeded();
    await control.click({trial:true,position:{x:20,y:11}});
   }
@@ -145,6 +144,8 @@ try{
  const narrowMapButton=button('map','design',design[0],1);
  await narrowMapButton.click({trial:true});
  await railOutside(narrowMapButton);
+ await railOutside(button('design','design',design[0],1));
+ await railOutside(button('construction','construction',work[0],-1));
  await page.evaluate(()=>{App.isSampleViewer=()=>true;App.render();});
  assert.equal(await page.locator('.process-order-rail').count(),0);
  assert.deepEqual(errors,[]);

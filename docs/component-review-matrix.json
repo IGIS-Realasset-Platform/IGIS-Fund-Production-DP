@@ -816555,5 +816555,6 @@
 "LOCAL-UI-361":{"component":"공정 MAP 제목과 공정단계 / 주제 머리글","browser":"local-process-owner-tabs.cjs"},
 "LOCAL-UI-362":{"component":"인허가 진행중 건수","browser":"local-process-owner-tabs.cjs"},
 "LOCAL-UI-363":{"component":"인허가 하단 탭","browser":"local-process-owner-tabs.cjs, local-page-routes-browser.mjs"},
-"LOCAL-UI-364":{"component":"인허가 목록 외곽 행 이동 버튼","browser":"local-process-order-browser.mjs"}
+"LOCAL-UI-364":{"component":"인허가 목록 외곽 행 이동 버튼","browser":"local-process-order-browser.mjs"},
+"LOCAL-UI-365":{"component":"설계·시공 일정표 외곽 행 이동 버튼","browser":"local-process-order-browser.mjs"}
 }
