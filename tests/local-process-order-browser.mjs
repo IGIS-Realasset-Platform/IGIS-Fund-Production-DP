@@ -45,14 +45,26 @@ try{
    const row=[...scroll.querySelectorAll('[data-order-row]')].find(item=>item.dataset.orderRow===key);
    const boxes=[...button.parentElement.children].map(control=>control.getBoundingClientRect());
    const [b]=boxes,r=row.getBoundingClientRect();
-   const frame=surface.matches('[data-process-map]')?surface:scroll;
+   const card=surface.closest('[data-permit-workspace]');
+   const frame=card||(surface.matches('[data-process-map]')?surface:scroll);
    return {outside:b.left-frame.getBoundingClientRect().right,offset:Math.abs((b.top+b.bottom-r.top-r.bottom)/2),sizes:boxes.map(({width,height})=>[width,height])};
   });
   assert.ok(Math.abs(geometry.outside-12)<1 && geometry.offset<1,JSON.stringify(geometry));
   assert.deepEqual(geometry.sizes,[[22,22],[22,22]]);
+  if(await control.evaluate(button=>Boolean(button.closest('[data-permit-workspace]')))){
+   await control.scrollIntoViewIfNeeded();
+   await control.click({trial:true,position:{x:20,y:11}});
+  }
  }
  await page.goto(origin+'/process/?project='+project);
  await page.locator('[data-tab="design-construction"]').click();
+ // Loading older records fills missing optional fields before the first move.
+ const loadedPermits=await page.evaluate(()=>App.current().permits);
+ const originalPermits=savedProject(initial.state).permits;
+ assert.deepEqual(loadedPermits.map(record=>record.id),originalPermits.map(record=>record.id));
+ for(const [index,original] of originalPermits.entries()){
+  for(const [key,value] of Object.entries(original))assert.deepEqual(loadedPermits[index][key],value);
+ }
  await expand('design');
  const design=await ids('map','design');
  assert.deepEqual(await ids('design','design'),design);
@@ -123,11 +135,11 @@ try{
  const after=await read();
  assert.equal(after.revision,initial.revision+4);
  assert.deepEqual(savedProject(after.state).processScheduleItems,savedProject(initial.state).processScheduleItems);
- assert.deepEqual(savedProject(after.state).permits,savedProject(initial.state).permits);
+ assert.deepEqual(savedProject(after.state).permits,loadedPermits);
  assert.deepEqual(after.state.projects.filter(row=>row.id!==project),initial.state.projects.filter(row=>row.id!==project));
  await page.locator('[data-action="sidebar-toggle"]').first().click();
  await page.setViewportSize({width:760,height:950});
- await button('permits','permits',changedPermits[0],1).click({trial:true});
+ await railOutside(button('permits','permits',changedPermits[0],1));
  await page.locator('[data-tab="design-construction"]').click();
  await expand('design');
  const narrowMapButton=button('map','design',design[0],1);

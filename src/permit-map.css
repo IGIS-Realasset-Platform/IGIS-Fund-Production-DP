@@ -146,6 +146,17 @@
 .process-order-table{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:stretch;gap:8px;min-width:0}
 .process-order-rail{--process-order-button-size:22px;--process-order-outset:4px;position:relative;inset-inline-start:var(--process-order-outset);width:48px}
 .process-map-panel>.process-order-rail{position:absolute;inset-block:0;inset-inline-start:calc(100% + 9px + var(--process-order-outset))}
+/* Anchor permit list controls to the outside of the workspace card. */
+.dp-app #content [data-permit-workspace]:has([data-order-surface="permits"]){
+ position:relative;
+ overflow:visible;
+}
+[data-permit-workspace] [data-order-surface="permits"]{display:block}
+[data-permit-workspace] [data-order-surface="permits"]>.process-order-rail{
+ position:absolute;
+ inset-block:0;
+ inset-inline-start:calc(100% + 13px);
+}
 .process-order-buttons{position:absolute;inset-inline:0;display:flex;justify-content:space-between;transform:translateY(-50%)}
 .process-order-buttons[hidden]{display:none}
 .process-order-button{display:grid;place-items:center;width:var(--process-order-button-size);height:var(--process-order-button-size);padding:0;border:1px solid #cbd3e0;border-radius:6px;background:#fff;color:#42506a;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
