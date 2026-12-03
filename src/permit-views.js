@@ -349,19 +349,19 @@
   const today=progressToday();
   const permits=live(p.permits).filter(row=>row.active!==false&&permitBucket(row)!=='excluded');
   const reached=date=>A.legal.isDate(date)&&date<=today;
-  const actual=permits.filter(row=>reached(row.approval)).length;
-  const planned=permits.filter(row=>reached(row.expected)).length;
-  const gap=actual-planned;
-  let comparison=planned?'계획대로':'—',tone='';
-  if(gap<0){comparison=A.num(-gap)+'건 미달';tone='behind';}
-  if(gap>0){comparison=A.num(gap)+'건 초과';tone='ahead';}
+  let approved=0,awaitingApproval=0;
+  for(const permit of permits){
+   if(reached(permit.approval))approved++;
+   else if(reached(permit.application))awaitingApproval++;
+  }
+  const notApplied=permits.length-approved-awaitingApproval;
   const start=p.construction?.plannedStart;
   return `<section class="construction-manual-progress" aria-label="인허가 승인 현황">
     <h3 class="construction-progress-heading">인허가 승인 현황</h3>
-    <div class="construction-progress-values">
-      <div class="construction-progress-actual"><span class="construction-progress-label">실제<br>승인</span><span class="construction-metric-value">${A.num(actual)}건</span></div>
-      <div class="construction-progress-planned"><span class="construction-progress-label">계획<br>승인</span><span class="construction-metric-value">${A.num(planned)}건</span></div>
-      <div><span class="construction-progress-label">계획<br>대비</span><span class="construction-metric-value construction-progress-gap ${tone}">${comparison}</span></div>
+    <div class="construction-progress-values permit-approval-counts">
+      <div><span class="construction-progress-label">승인<br>완료</span><span class="construction-metric-value">${A.num(approved)}<small aria-label="전체 ${A.num(permits.length)}건"> / ${A.num(permits.length)}건</small></span></div>
+      <div><span class="construction-progress-label">신청 후<br>미승인</span><span class="construction-metric-value">${A.num(awaitingApproval)}건</span></div>
+      <div><span class="construction-progress-label">미신청</span><span class="construction-metric-value">${A.num(notApplied)}건</span></div>
     </div>
     <div class="construction-progress-date">착공 전 · 착공예정일 ${A.legal.isDate(start)?E(start.replace(/-/g,'.')):'—'}</div>
   </section>`;

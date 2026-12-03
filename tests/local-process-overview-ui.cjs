@@ -19,9 +19,9 @@ const metrics=approvalBox.locator('.construction-progress-values .construction-m
 assert.equal(await approvalBox.getByRole('heading',{name:'인허가 승인 현황',exact:true}).count(),1);
 assert.match(await approvalBox.innerText(),/착공 전\s*·\s*착공예정일\s*2027\.03\.31/);
 assert.equal(await progressPanel.locator('[data-action="progress-record-add"],[data-action="progress-current-edit"]').count(),0);
-assert.deepEqual(await metrics.allTextContents(),['2건','3건','1건 미달']);
+assert.deepEqual(await metrics.allTextContents(),['2 / 6건','2건','2건']);
 const metricNames=await approvalBox.locator('.construction-progress-label').allInnerTexts();
-assert.deepEqual(metricNames.map(text=>text.replace(/\s/g,'')),['실제승인','계획승인','계획대비']);
+assert.deepEqual(metricNames.map(text=>text.replace(/\s/g,'')),['승인완료','신청후미승인','미신청']);
 await page.evaluate(()=>{
  const project=App.current();
  const base=project.permits[0],original=project.permits,clock=App.businessDate;
@@ -29,9 +29,11 @@ await page.evaluate(()=>{
  App.businessDate=()=> '2026-12-03';
  const fields=[
   {expected:'2026-12-03',approval:'2026-12-03'},
-  {expected:'2026-12-02',approval:'2026-12-02'},
+  {expected:'2026-12-02',application:'2026-12-01',approval:'2026-12-02'},
   {expected:'2026-12-01',stage:'완료'},
-  {expected:'2026-12-04',application:'2026-12-02',approval:'2026-12-04'},
+  {expected:'2026-12-04',application:'2026-12-03',approval:'2026-12-04'},
+  {expected:'2026-12-03',application:'2026-12-02'},
+  {expected:'2026-12-01',application:'2026-12-04'},
   ...[{active:false},{deletedAt:'2026-11-01'},{handling:'해당 없음'},{stage:'해당 없음'}]
    .map(skip=>({...skip,expected:'2026-12-02',approval:'2026-12-02'}))
  ];
@@ -40,21 +42,32 @@ await page.evaluate(()=>{
  App.render();
 });
 try{
- assert.deepEqual(await metrics.allTextContents(),['2건','3건','1건 미달']);
+ assert.deepEqual(await metrics.allTextContents(),['2 / 6건','2건','2건']);
  await page.setViewportSize({width:500,height:900});
  const fits=await metrics.evaluateAll(nodes=>{
   const boxes=nodes.map(node=>node.getBoundingClientRect()),column=nodes[0].closest('section').getBoundingClientRect();
-  return boxes[0].left>=column.left && boxes.at(-1).right<=column.right && boxes.every((box,i)=>
-   Math.abs((box.top+box.bottom-boxes[0].top-boxes[0].bottom)/2)<=1 && (!i||box.left>boxes[i-1].right));
+  const labels=nodes.map(node=>node.previousElementSibling.getBoundingClientRect());
+  return labels[0].left>=column.left && boxes.at(-1).right<=column.right && boxes.every((box,i)=>
+   Math.abs((box.top+box.bottom-boxes[0].top-boxes[0].bottom)/2)<=1 &&
+   labels[i].right<=box.left && (!i||labels[i].left>boxes[i-1].right));
  });
  assert.ok(fits,'최소폭에서 승인 건수 세 값이 서로 겹치지 않고 한 줄에 표시');
  await page.setViewportSize({width:1440,height:1000});
- await page.evaluate(()=>{App.current().permits[2].approval='2026-12-03';App.render()});
- assert.deepEqual(await metrics.allTextContents(),['3건','3건','계획대로']);
+ await page.evaluate(()=>{
+  for(const record of App.current().permits)record.expected='2040-01-01';
+  App.render();
+ });
+ assert.deepEqual(await metrics.allTextContents(),['2 / 6건','2건','2건']);
+ await page.evaluate(()=>{App.current().permits[5].application='2026-12-03';App.render()});
+ assert.deepEqual(await metrics.allTextContents(),['2 / 6건','3건','1건']);
  await page.evaluate(()=>{App.current().permits[3].approval='2026-12-03';App.render()});
- assert.deepEqual(await metrics.allTextContents(),['4건','3건','1건 초과']);
+ assert.deepEqual(await metrics.allTextContents(),['3 / 6건','2건','1건']);
+ await page.evaluate(()=>{App.current().permits[2].approval='2026-12-03';App.render()});
+ assert.deepEqual(await metrics.allTextContents(),['4 / 6건','2건','0건']);
  await page.evaluate(()=>{App.businessDate=()=> '2025-01-01';App.render()});
- assert.deepEqual(await metrics.allTextContents(),['0건','0건','—']);
+ assert.deepEqual(await metrics.allTextContents(),['0 / 6건','0건','6건']);
+ await page.evaluate(()=>{App.current().permits=[];App.render()});
+ assert.deepEqual(await metrics.allTextContents(),['0 / 0건','0건','0건']);
 }finally{
  await page.evaluate(()=>{window.restoreApprovalFixture();delete window.restoreApprovalFixture});
 }
