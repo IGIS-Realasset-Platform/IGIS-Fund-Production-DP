@@ -212,19 +212,22 @@
   // Use each calendar boundary's absolute day offset to avoid accumulated cell rounding.
   const calendarBounds=unit=>`left:${positionCSS(unit.from-axis.startDay)};right:${positionCSS(axis.endDay-unit.to)}`;
   const upper=(monthly?axis.years:axis.months).map(unit=>
-   `<div class="permit-timeline-unit ${monthly?'process-year-unit':'process-month-unit'}" ${monthly?'data-process-year':'data-process-month'}="${unit.key}" style="${monthly?calendarBounds(unit):'width:'+positionCSS(unit.days)}"><span class="permit-timeline-header-label" data-permit-header-label="${monthly?'year':'month'}">${unit.label}</span></div>`
+   `<div class="permit-timeline-unit ${monthly?'process-year-unit':'process-month-unit'}" ${monthly?'data-process-year':'data-process-month'}="${unit.key}" style="${calendarBounds(unit)}"><span class="permit-timeline-header-label" data-permit-header-label="${monthly?'year':'month'}">${unit.label}</span></div>`
   ).join('');
+  const monthBoundaries=axis.months.slice(1);
+  const monthStarts=new Set(axis.months.map(month=>month.from));
+  const weekLine=(week,origin)=>monthStarts.has(week.from)?'':'<i class="permit-timeline-line" style="left:'+positionCSS(week.from-origin)+'" aria-hidden="true"></i>';
   const lower=monthly?axis.months.map(month=>
    `<div class="permit-timeline-unit process-month-tick" data-process-month="${month.key}" style="${calendarBounds(month)}" title="${month.label}"><span class="permit-timeline-header-label" data-permit-header-label="month">${month.shortLabel}</span></div>`
   ).join(''):axis.weeks.map(week=>{
-   const monthLines=axis.months.filter(month=>month.from>=week.from&&month.from<=week.to).map(month=>
+   const monthLines=monthBoundaries.filter(month=>month.from>=week.from&&month.from<=week.to).map(month=>
     `<i class="process-month-rule" style="left:${positionCSS(month.from-week.from)}" aria-hidden="true"></i>`
    ).join('');
-   return `<div class="permit-timeline-unit permit-timeline-week" style="width:${positionCSS(week.days)}" title="${date(iso(week.from))} ~ ${date(iso(week.to))}"><span class="permit-timeline-header-label" data-permit-header-label="week">${week.label}</span>${monthLines}</div>`;
+   return `<div class="permit-timeline-unit permit-timeline-week" style="width:${positionCSS(week.days)}" title="${date(iso(week.from))} ~ ${date(iso(week.to))}"><span class="permit-timeline-header-label" data-permit-header-label="week">${week.label}</span>${weekLine(week,week.from)}${monthLines}</div>`;
   }).join('');
   const heads='<thead><tr><th class="permit-timeline-corner" rowspan="2">공정 / 일정</th><th class="process-axis-cell"><div class="process-axis-strip">'+upper+'</div></th></tr><tr><th class="process-axis-cell"><div class="process-axis-strip">'+lower+'</div></th></tr></thead>';
-  const weeklyLines=monthly?'':axis.weeks.map(week=>'<i class="permit-timeline-line" style="left:'+positionCSS(week.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
-  const monthLines=axis.months.slice(1).map(month=>'<i class="process-month-rule" data-process-month-line="'+month.key+'" style="left:'+positionCSS(month.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
+  const weeklyLines=monthly?'':axis.weeks.map(week=>weekLine(week,axis.startDay)).join('');
+  const monthLines=monthBoundaries.map(month=>'<i class="process-month-rule" data-process-month-line="'+month.key+'" style="left:'+positionCSS(month.from-axis.startDay)+'" aria-hidden="true"></i>').join('');
   const gridLines=weeklyLines+monthLines;
 
   const track=row=>{

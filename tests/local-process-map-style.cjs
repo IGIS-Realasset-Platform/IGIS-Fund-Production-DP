@@ -310,8 +310,28 @@ await week.click();assert.equal(await week.getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('[data-process-item]').count(),19);
 await checkTrackStyles();
 await checkVerticalLines('.permit-timeline-line,[data-process-month-line]');
-assert.equal(await panel.locator('.permit-timeline-week').first().evaluate(el=>getComputedStyle(el).borderRightColor),'rgb(223, 230, 238)');
-assert.equal(await panel.locator('tbody .permit-timeline-line').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(228, 231, 237)');
+const weekGrid=await panel.evaluate(map=>{
+ const cell=map.querySelector('.permit-timeline-canvas');
+ const lines=(root,selector)=>[...root.querySelectorAll(selector)].map(el=>{
+  const {left,width}=el.getBoundingClientRect();
+  return {left,width,color:getComputedStyle(el).backgroundColor};
+ });
+ return ['.permit-timeline-line','.process-month-rule'].map(selector=>({
+  header:lines(map.querySelector('thead tr:nth-child(2)'),selector),body:lines(cell,selector)
+ }));
+});
+for(const [index,{header,body}] of weekGrid.entries()){
+ assert.ok(body.length>0);
+ assert.equal(header.length,body.length);
+ body.forEach((line,i)=>{
+  for(const drawn of [line,header[i]]){
+   assert.equal(drawn.color,index?'rgba(0, 0, 0, 0.21)':'rgba(0, 0, 0, 0.14)');
+   assert.equal(drawn.width,index?1:0.5);
+  }
+  assert.ok(Math.abs(line.left-header[i].left)<0.1);
+ });
+}
+assert.ok(weekGrid[0].body.every(week=>weekGrid[1].body.every(month=>Math.abs(month.left-week.left)>0.1)));
 await checkMapTip(permitRow.locator('.permit-timeline-period.planned'),'지구단위계획 결정',[
  ['구분','계획'],['계획 신청일',plannedStart],['승인 목표일',plannedEnd]
 ]);

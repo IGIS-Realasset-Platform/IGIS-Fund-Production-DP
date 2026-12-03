@@ -175,15 +175,15 @@
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .process-group-row:hover :is(.permit-timeline-name,.permit-timeline-canvas){background:#e1e7f1}
 
 /* LOCAL-UI-276: actual calendar month boundaries, cumulative weeks retained. */
-.dp-app #content .process-map-table thead .process-month-unit{border-left:1px solid #b8c3d4}
-.process-map-table .process-month-rule{position:absolute;top:0;bottom:0;border-left:1px solid #b8c3d4;pointer-events:none;z-index:1}
+.dp-app #content .process-map-table thead .process-month-unit:not(:first-child){border-left:1px solid var(--process-major-line)}
+.process-map-table .process-month-rule{position:absolute;top:0;bottom:0;width:1px;background:var(--process-major-line);pointer-events:none;z-index:1}
 
 /* Two physical columns avoid HTML's 1000-column span limit on multi-year schedules. */
 .dp-app #content .process-map-table thead .process-axis-cell{position:sticky;left:auto;top:0;width:var(--permit-time-width);min-width:0;padding:0;height:30px;border:0;background:#eaf0f6;z-index:3}
 .dp-app #content .process-map-table thead tr:nth-child(2) .process-axis-cell{top:30px;height:28px}
 .process-axis-strip{display:flex;width:var(--permit-time-width);height:100%}
 .dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-unit{position:relative;top:0;left:auto;flex-shrink:0;box-sizing:border-box;height:30px;padding:6px 2px;border-bottom:1px solid #dce1e9;overflow:hidden}
-.dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-week{height:28px;padding:4px 1px;border-right:1px solid #dfe6ee;text-align:center}
+.dp-app #content .process-map-table thead .process-axis-strip .permit-timeline-week{height:28px;padding:4px 1px;text-align:center}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead tr:nth-child(2) .process-axis-strip .permit-timeline-unit{top:0}
 
 /* LOCAL-UI-277: existing wide cards enclosed like the financing stage group. */
@@ -279,20 +279,21 @@
 /* LOCAL-UI-281: center both calendar header rows independently of table padding. */
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .permit-timeline-unit{display:flex;align-items:center;justify-content:center;padding:0 1px}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-unit{justify-content:flex-start;padding:0}
-.process-map-panel[data-process-zoom="month"]{--process-grid-line:rgb(0 0 0 / 12%);--process-month-line:rgb(0 0 0 / 14%);--process-year-line:rgb(0 0 0 / 21%)}
-.process-map-panel[data-process-zoom="month"] .process-axis-strip{position:relative}
+.process-map-panel{--process-grid-line:rgb(0 0 0 / 12%);--process-minor-line:rgb(0 0 0 / 14%);--process-major-line:rgb(0 0 0 / 21%)}
+.process-map-panel .process-axis-strip{position:relative}
+.process-map-panel[data-process-zoom="week"] .permit-timeline-line{width:.5px;background:var(--process-minor-line)}
+.dp-app #content .process-map-table thead .process-axis-strip .process-month-unit{position:absolute}
 .dp-app #content .process-map-panel[data-process-zoom="month"] .process-map-table thead .process-axis-strip .permit-timeline-unit{position:absolute;border-bottom-color:var(--process-grid-line)}
-.dp-app #content .process-map-table thead .process-year-unit:not(:first-child){border-left:1px solid var(--process-year-line)}
+.dp-app #content .process-map-table thead .process-year-unit:not(:first-child){border-left:1px solid var(--process-major-line)}
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table thead .process-axis-strip .process-month-tick{height:28px;padding:0}
 .process-map-table .process-month-tick:not(:first-child)::before{content:"";position:absolute;inset:0 auto 0 0;pointer-events:none}
 .process-map-panel[data-process-zoom="month"] .process-month-tick:not(:first-child)::before,
-.process-map-panel[data-process-zoom="month"] .process-month-rule{width:.5px;background:var(--process-month-line)}
+.process-map-panel[data-process-zoom="month"] .process-month-rule{width:.5px;background:var(--process-minor-line)}
 .dp-app #content .process-map-table .process-month-tick .permit-timeline-header-label{font-size:clamp(7px,calc(var(--process-day-width) * 21),9px);line-height:14px;letter-spacing:-.02em}
 .dp-app #content .process-map-panel[data-process-zoom="month"] .process-timeline-scroll{overflow-x:hidden}
 .dp-app #content .process-map-panel[data-process-zoom="month"] .process-map-table :is(tbody th,tbody td,.permit-timeline-corner){border-bottom:1px solid var(--process-grid-line)}
-.process-map-panel[data-process-zoom="month"] .process-month-rule{border:0}
 .process-map-panel[data-process-zoom="month"] .process-month-tick[data-process-month$="-01"]:not(:first-child)::before,
-.process-map-panel[data-process-zoom="month"] .process-month-rule[data-process-month-line$="-01"]{width:1px;background:var(--process-year-line)}
+.process-map-panel[data-process-zoom="month"] .process-month-rule[data-process-month-line$="-01"]{width:1px;background:var(--process-major-line)}
 .dp-app #content .process-map-panel[data-process-zoom="month"] .process-map-table tbody .permit-timeline-canvas{border-right:0}
 .dp-app #content .process-map-panel.process-map-compact>.panel-header{height:auto;flex-wrap:wrap}
 .process-map-panel.process-map-compact .process-map-controls{flex-wrap:wrap;justify-content:flex-end}
