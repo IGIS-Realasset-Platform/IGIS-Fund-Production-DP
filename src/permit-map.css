@@ -197,10 +197,10 @@
 .progress-planned-field{min-width:0}
 #app-form :is(.progress-planned-field input[name="planned"],.construction-input-fields input[name="construction__plannedProgress"],.progress-elapsed [data-elapsed-rate]){color:#677181;font-weight:700}
 #app-form .progress-actual-entry input{font-weight:700}
-.progress-actual-entry{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);align-items:start;row-gap:6px;column-gap:inherit}
-.progress-actual-entry>.field:nth-child(2){grid-column:2;grid-row:1/span 2}
+.progress-actual-entry{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);align-items:start;column-gap:inherit}
+.progress-actual-entry>.field{grid-column:auto}
 .progress-actual-entry textarea{min-height:36px;padding:6px 12px}
-.progress-actual-guide{color:#677181;font-size:12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.progress-actual-entry .progress-entry-guide{color:#677181;font-size:12px;font-weight:400;line-height:18px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .construction-input-fields>.progress-actual-entry{padding-top:8px;column-gap:16px}
 .progress-history-disclosure{min-width:0;margin-inline:calc(-1 * var(--studio-dialog-inset,18px));padding:8px var(--studio-dialog-inset,18px) 0;border-top:1px solid var(--line)}
 .progress-history-disclosure>summary{width:fit-content;padding:2px 0;color:#293982;font-weight:600;cursor:pointer}

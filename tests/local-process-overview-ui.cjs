@@ -267,19 +267,31 @@ await checkPlanAppearance(batchPlan);
 async function checkActualGuide(input){
  const guide=form.locator('#progress-actual-guide');
  assert.equal(await guide.count(),1);
- assert.equal(await guide.innerText(),'기록일 기준 사업의 실제 진행 상황을 종합해 책임자가 판단한 공정률을 입력해 주세요.');
  assert.equal(await input.getAttribute('aria-describedby'),await guide.getAttribute('id'));
  const reason=form.getByRole('textbox',{name:'판단 근거'});
  const reasonGuide=form.locator('#progress-reason-guide');
  assert.equal(await reasonGuide.count(),1);
  assert.equal(await reasonGuide.innerText(),'공정률 판단 근거를 간략하게 입력해주세요');
  assert.equal(await reason.getAttribute('aria-describedby'),await reasonGuide.getAttribute('id'));
+ const typography=el=>{const style=getComputedStyle(el);return [style.fontSize,style.lineHeight,style.fontWeight,style.color];};
+ assert.deepEqual(await guide.evaluate(typography),await reasonGuide.evaluate(typography),'both guides use the same computed typography');
+ assert.equal(await guide.innerText(),'실제 진행 상황을 반영해 입력하세요.');
  const fieldBox=await input.boundingBox(),guideBox=await guide.boundingBox(),reasonBox=await reason.boundingBox();
  assert.equal(await reason.getAttribute('rows'),'1');
  assert.equal(await reason.evaluate(el=>getComputedStyle(el).resize),'vertical');
  assert.ok(reasonBox.width>fieldBox.width,'judgment entry is wider than the rate');
  assert.ok(Math.abs(reasonBox.height-fieldBox.height)<2,'the two inputs begin with a one-line height');
- assert.ok((await reasonGuide.boundingBox()).y>=reasonBox.y+reasonBox.height,'the description sits below the reason field');
+ const reasonGuideBox=await reasonGuide.boundingBox();
+ const leftGap=guideBox.y-fieldBox.y-fieldBox.height,rightGap=reasonGuideBox.y-reasonBox.y-reasonBox.height;
+ assert.ok(leftGap>=0&&Math.abs(leftGap-rightGap)<1,'both guides use the same gap below the input');
+ if(page.viewportSize().width>=1000)assert.ok(Math.abs(guideBox.y-reasonGuideBox.y)<1&&guideBox.height<=19.5,
+  'desktop guides begin on one aligned line '+JSON.stringify({fieldBox,reasonBox,guideBox,reasonGuideBox}));
+ const lineWidths=await guide.evaluate(el=>{
+  const range=document.createRange();
+  range.selectNodeContents(el);
+  return [...range.getClientRects()].map(rect=>rect.width);
+ });
+ if(lineWidths.length>1)assert.ok(lineWidths.at(-1)>=Math.max(...lineWidths)*0.45,'the last line is not an orphaned fragment');
  assert.ok(reasonBox.x>fieldBox.x+fieldBox.width,'judgment entry sits to the right of the rate');
  assert.ok(reasonBox.x+reasonBox.width<=page.viewportSize().width,'reason stays inside the viewport');
  assert.ok(guideBox.y>=fieldBox.y+fieldBox.height,'the guidance sits below the rate');
