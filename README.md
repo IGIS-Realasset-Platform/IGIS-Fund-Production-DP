@@ -10,7 +10,9 @@
 
 REVIEW-PREVIEW-04: 작업 저장소는 `IGIS-Realasset-Platform/IGIS-Fund-Production-DP`, 브랜치는 `codex/idm-ui-review`입니다. 에이전트는 최신 로컬 자료 포함·검증·커밋까지만 합니다. 사용자가 GitHub Desktop에서 작업 브랜치를 푸시하면 공유 검토본이 자동 빌드·배포됩니다. [배포 연결 및 검증](docs/review-publication.md).
 
-전체 공정에서는 실제 착공일부터 기준일별 계획·실제 공사 공정률을 직접 기록합니다. [착공 전후 표시와 검수](docs/local-ui-350.md)
+[전체공정 탭의 상단 너비와 검수](docs/local-ui-351.md)
+
+전체공정에서는 실제 착공일부터 기준일별 계획·실제 공사 공정률을 직접 기록합니다. [착공 전후 표시와 검수](docs/local-ui-350.md)
 
 LOCAL-UI-323 공정맵은 일정 건수와 입력된 진행내용을 보여주며 설계·시공 팝업에서 계획과 실제 날짜를 나란히 비교합니다. [명세와 검수](docs/local-ui-300.md#local-ui-323-공정맵-소제목과-개별-일정-팝업)
 

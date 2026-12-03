@@ -295,7 +295,9 @@
    const wideStart=ownerLeft+wideInset;
    const useMinimum=frame.offsetWidth>wideWidth;
    // Align with the schedule cards when the minimum width takes effect.
-   frame.style.marginLeft=useMinimum?'':(wideStart-contentStart)+'px';
+   const margin=useMinimum?'0px':(wideStart-contentStart)+'px';
+   content.closest('.workspace')?.style.setProperty('--process-frame-margin',margin);
+   frame.style.marginLeft=margin;
    if(monthly){
     const available=useMinimum?owner.clientWidth-(contentStart-ownerLeft)-parseFloat(contentStyle.paddingRight):wideWidth;
     panel.style.maxWidth=Math.max(0,available)+'px';
