@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "cecbffe3d84a85e72b1e53b482d39922d5e61a47",
+  "sourceCommit": "e883a8afe303a2c6fb5507595b2035c4d6b10188",
   "seedHash": "3ebef27a0734133196cf8991ac3b019022c46ec4708163f98e7fee53bb00ff9b",
   "workspaceRevision": 57,
   "workspaceSha256": "649eb870d79dfa97e069b56a44765bdf1414a462dcc678d652949fa59afc3523",
@@ -114,8 +114,8 @@
       "bytes": 820
     },
     "index.html": {
-      "sha256": "650aa6bb857768a2e4181059ab06abbf3bde3bb8a200aaac28e458436f5633e5",
-      "bytes": 7159213
+      "sha256": "1dcbb5a6bd1231fe4f92c8e7902fa66c5454cdf418b4f2bb85e044b75514e251",
+      "bytes": 7159509
     },
     "issues.js": {
       "sha256": "e5bdc40c7e2195a07f8f905fb2a4e2612e8488f842fff2d483229e44e712e288",

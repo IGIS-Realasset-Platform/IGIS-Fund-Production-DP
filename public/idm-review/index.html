@@ -1130,9 +1130,20 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .dp-app #content .process-map-table .process-item-status.hold{background:#fbf2df;border-color:#e5d3a6;color:#8b691d}
 .dp-app #content .process-map-table .process-item-status.delayed{background:#fff0f2;border-color:#efbbc2;color:#b42e43}
 .dp-app #content .permit-map-table.process-map-table thead .permit-timeline-corner{padding-inline-start:var(--process-heading-inset);font-size:13px;color:var(--muted,#626b7a)}
-.process-order-table{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:stretch;gap:8px;min-width:0}
+.process-order-table{min-width:0}
 .process-order-rail{--process-order-button-size:22px;--process-order-outset:4px;position:relative;inset-inline-start:var(--process-order-outset);width:48px}
 .process-map-panel>.process-order-rail{position:absolute;inset-block:0;inset-inline-start:calc(100% + 9px + var(--process-order-outset))}
+/* Each schedule list positions its controls against its own outer card. */
+.dp-app #content .panel:has(>.panel-body>.process-order-table),
+.dp-app #content [data-permit-workspace]:has([data-order-surface="permits"]){
+ position:relative;
+ overflow:visible;
+}
+.process-order-table>.process-order-rail{
+ position:absolute;
+ inset-block:0;
+ inset-inline-start:calc(100% + 13px);
+}
 .process-order-buttons{position:absolute;inset-inline:0;display:flex;justify-content:space-between;transform:translateY(-50%)}
 .process-order-buttons[hidden]{display:none}
 .process-order-button{display:grid;place-items:center;width:var(--process-order-button-size);height:var(--process-order-button-size);padding:0;border:1px solid #cbd3e0;border-radius:6px;background:#fff;color:#42506a;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
