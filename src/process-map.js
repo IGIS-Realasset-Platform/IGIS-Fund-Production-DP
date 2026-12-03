@@ -38,7 +38,9 @@
   for(const [kind,start,end,fromLabel,toLabel] of permit?permitDates:workDates){
    const fromDay=day(item[start]),toDay=day(item[end]);
    for(const [key,label,value] of [[start,fromLabel,fromDay],[end,toLabel,toDay]]){
-    if(value!==null)events.push({kind,date:item[key],day:value,precision:'day',label,source:permit?'schedule':'work',sourceIndex:key,short:label});
+    if(value===null)continue;
+    const awaitingApproval=permit&&key==='application'&&toDay===null;
+    events.push({kind,date:item[key],day:value,precision:'day',label,source:permit?'schedule':'work',sourceIndex:key,short:label,awaitingApproval});
    }
    if(fromDay!==null&&toDay!==null&&fromDay<=toDay){
     periods.push({kind,from:item[start],to:item[end],fromDay,toDay,...(permit?{fromLabel,toLabel}:{})});
