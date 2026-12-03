@@ -297,13 +297,13 @@ async function checkDateSymbols(startDay,records){
   const track=point.closest('.permit-timeline-track').getBoundingClientRect(),circle=symbol.getBoundingClientRect();
   const count=Number(point.closest('.process-timeline-scroll').dataset.processDays);
   const day=Date.parse(point.dataset.permitEventDate+'T00:00:00Z')/86400000;
-  const tail=getComputedStyle(symbol,'::after'),hit=point.getBoundingClientRect();
+  const tail=getComputedStyle(point,'::before'),hit=point.getBoundingClientRect();
   return {
    id:point.dataset.id,group:point.closest('tr').dataset.processItemGroup,actual:point.classList.contains('actual'),
    awaiting:point.classList.contains('process-awaiting-approval'),name:point.getAttribute('aria-label'),
    shape:[css.borderRadius,circle.width,circle.height],fill:css.backgroundColor,border:css.borderTopStyle,
    hit:[hit.width,hit.height],centerError:Math.abs(circle.left+circle.width/2-track.left-(day-firstDay+0.5)*track.width/count),
-   overflow:[css.overflowX,getComputedStyle(point).overflowX],tail:[tail.content,tail.width,tail.backgroundImage,tail.pointerEvents,parseFloat(tail.left)+parseFloat(css.borderLeftWidth)]
+   overflow:[css.overflowX,getComputedStyle(point).overflowX],tail:[tail.content,tail.width,tail.backgroundImage,tail.pointerEvents,hit.left+parseFloat(tail.left)-circle.left,tail.height,hit.top+parseFloat(tail.top)-circle.top,tail.borderTopLeftRadius]
   };
  }),startDay);
  assert.ok(samples.length);
@@ -318,11 +318,11 @@ async function checkDateSymbols(startDay,records){
   if(awaiting){
    assert.equal(sample.border,'dashed');
    assert.deepEqual(sample.overflow,['visible','visible'],'승인 대기 꼬리가 원이나 버튼 경계에서 잘리면 안 됩니다.');
-   assert.equal(sample.fill,'rgba(0, 0, 0, 0)');
-   assert.equal(sample.tail[1],'16px');
-   assert.match(sample.tail[2],/linear-gradient\(to right,.+, rgba\(0, 0, 0, 0\)\)/);
+   assert.equal(sample.tail[1],'30px');
+   assert.match(sample.tail[2],/linear-gradient\(to right, rgba\(41, 57, 130, 0.18\) 14px, rgba\(0, 0, 0, 0\)\)/);
    assert.equal(sample.tail[3],'none');
-   assert.equal(sample.tail[4],14);
+   assert.ok(Math.abs(sample.tail[4])<0.02);
+   assert.deepEqual(sample.tail.slice(5),['14px',0,'7px']);
   }else{
    assert.equal(sample.fill,sample.actual?'rgb(41, 57, 130)':'rgb(104, 169, 203)');
    assert.equal(sample.tail[0],'none');

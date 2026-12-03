@@ -816539,5 +816539,6 @@
 "LOCAL-UI-345":{"component":"전체 공정맵 그룹·일정 행, 제목·지연 네임택·날짜 비교 말풍선","implementation":"행 단위 계획·실제 대조, 제목 줄바꿈, 지연 단일 표기","browser":"local-process-map-style.cjs, local-process-overview-ui.cjs","preserved":"그룹 열기·상세 이동·인허가 전용 맵"},
 "LOCAL-UI-346":{"component":"전체 공정맵 행 말풍선 실제일 오른쪽 계획 대비 열","implementation":"인허가 표의 일수·화살표·동일·결측 규칙 공유","browser":"local-process-map-style.cjs, local-permit-date-delta.cjs","preserved":"현재 지연, 계획과 실제 날짜, 상세 열기"},
 "LOCAL-UI-347":{"component":"공정 현황 요약표 본문·컨테이너","implementation":"본문 상하 9px, 머리글 포함 세로 중앙","browser":"local-process-overview-ui.cjs","preserved":"공정률·지연 팝업·일정 이동"},
-"LOCAL-UI-348":{"component":"전체 공정맵 범례·단일 날짜·미승인 신청점","implementation":"원형 범례와 날짜점, 미승인 신청은 점선 원과 우측 그라데이션","browser":"local-process-map-style.cjs, local-permit-iota-timeline.cjs","preserved":"신청·승인일, 승인 막대, 상세와 전용 맵"}
+"LOCAL-UI-348":{"component":"전체 공정맵 범례·단일 날짜·미승인 신청점","implementation":"원형 범례와 날짜점, 미승인 신청은 점선 원과 우측 그라데이션","browser":"local-process-map-style.cjs, local-permit-iota-timeline.cjs","preserved":"신청·승인일, 승인 막대, 상세와 전용 맵"},
+"LOCAL-UI-349":{"component":"승인 대기 신청점 채움·그라데이션","implementation":"14px 높이의 단일 배경·남색 18%·우측 16px 페이드","browser":"local-process-map-style.cjs","preserved":"점선·날짜 좌표·24px 클릭 영역·승인 전환"}
 }

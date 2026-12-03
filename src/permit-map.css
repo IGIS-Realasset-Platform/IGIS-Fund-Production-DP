@@ -164,9 +164,11 @@
 .process-map-panel .process-awaiting-approval .permit-timeline-symbol{
  border:2px dashed currentColor;background:transparent;
 }
-.process-map-panel .process-awaiting-approval .permit-timeline-symbol::after{
- content:"";position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);
- width:16px;height:6px;background:linear-gradient(to right,color-mix(in srgb,currentColor 40%,transparent),transparent);
+/* One fill under the dashed ring keeps the transition free of seams and overlapping tints. */
+.process-map-panel .process-awaiting-approval::before{
+ content:"";position:absolute;left:calc(var(--permit-point-position,12px) - 7px);top:5px;
+ width:30px;height:14px;border-radius:7px 0 0 7px;
+ background:linear-gradient(to right,rgb(41 57 130 / 18%) 14px,transparent);
  pointer-events:none;
 }
 .process-map-panel .permit-timeline-legend>span i{border-radius:50%;transform:none;background:var(--process-track-color);border-color:var(--process-track-color)}
