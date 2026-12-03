@@ -331,8 +331,7 @@
  }
  function fittedMonthScale(scroll,days){
   const labelWidth=parseFloat(scroll.style.getPropertyValue('--process-label-width'))||processLabelWidth;
-  // Leave one pixel for rounding at the table edge.
-  return Math.max(1,scroll.clientWidth-labelWidth-1)/days;
+  return Math.max(1,scroll.clientWidth-labelWidth)/days;
  }
  function setTimelineScale(scroll,axis,scale,anchor){
   scroll.style.setProperty('--process-day-width',scale+'px');
