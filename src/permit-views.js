@@ -345,6 +345,27 @@
  A.on('construction-input-open',()=>openConstructionEditor());
  A.on('construction-section-edit',button=>{const section=button.dataset.section;if(!['start','pf','work','completion','progress','agreements'].includes(section))return A.toast('수정할 공사 항목을 확인해 주세요.');const p=A.current();if(!canEdit(p))return A.toast('이 사업의 기재사항을 수정할 권한이 없습니다.');openConstructionEditor(p);queueMicrotask(()=>{const target=document.querySelector?.('[data-construction-section="'+section+'"]');target?.scrollIntoView?.({block:'start',inline:'nearest'});target?.querySelector?.('input,select,textarea')?.focus?.({preventScroll:true});});});
  document.addEventListener('change',event=>{const target=event.target;if(target?.matches?.('[data-construction-reason-choice]')){const group=target.closest('[data-construction-reasons]'),hidden=group?.querySelector('input[type="hidden"]');if(hidden){hidden.value=JSON.stringify([...group.querySelectorAll('[data-construction-reason-choice]:checked')].map(input=>input.value));hidden.dispatchEvent(new Event('input',{bubbles:true}));}}if(target?.closest?.('[data-construction-batch]'))syncConstructionForm();});document.addEventListener('input',event=>{if(event.target?.closest?.('[data-construction-batch]'))syncConstructionForm();});
+ function permitApprovalOverview(p){
+  const today=progressToday();
+  const permits=live(p.permits).filter(row=>row.active!==false&&permitBucket(row)!=='excluded');
+  const reached=date=>A.legal.isDate(date)&&date<=today;
+  const actual=permits.filter(row=>reached(row.approval)).length;
+  const planned=permits.filter(row=>reached(row.expected)).length;
+  const gap=actual-planned;
+  let comparison=planned?'계획대로':'—',tone='';
+  if(gap<0){comparison=A.num(-gap)+'건 미달';tone='behind';}
+  if(gap>0){comparison=A.num(gap)+'건 초과';tone='ahead';}
+  const start=p.construction?.plannedStart;
+  return `<section class="construction-manual-progress" aria-label="인허가 승인 현황">
+    <h3 class="construction-progress-heading">인허가 승인 현황</h3>
+    <div class="construction-progress-values">
+      <div class="construction-progress-actual"><span class="construction-progress-label">실제<br>승인</span><span class="construction-metric-value">${A.num(actual)}건</span></div>
+      <div class="construction-progress-planned"><span class="construction-progress-label">계획<br>승인</span><span class="construction-metric-value">${A.num(planned)}건</span></div>
+      <div><span class="construction-progress-label">계획<br>대비</span><span class="construction-metric-value construction-progress-gap ${tone}">${comparison}</span></div>
+    </div>
+    <div class="construction-progress-date">착공 전 · 착공예정일 ${A.legal.isDate(start)?E(start.replace(/-/g,'.')):'—'}</div>
+  </section>`;
+ }
  function construction(p){
   const c=p.construction||{},d=p.projectDates||{},current=currentProgress(p),editable=canEdit(p);
   const shown=value=>E(value===null||value===undefined||value===''?'—':value);
@@ -378,10 +399,7 @@
     </div>
     <div class="construction-progress-date"><span>기록일</span>${progressValue('project.progressAsOf','공정률 기준일',recordDate||'미입력')}</div>
     <p class="construction-progress-notice">실무책임자의 판단에 따라 직접 기록한 값이며, 하단 공정맵의 개별 일정과 자동 연동되지 않습니다.</p>
-  </section>`:`<section class="construction-manual-progress construction-before-start" aria-label="착공 전">
-    <strong>착공 전</strong>
-    <div class="construction-progress-date"><span>착공예정일</span><span>${E(A.legal.isDate(c.plannedStart)?c.plannedStart.replace(/-/g,'.'):'—')}</span></div>
-  </section>`;
+  </section>`:permitApprovalOverview(p);
   const progress=A.panel('공정 현황','<div class="construction-overview-grid">'+manual+(A.processMap?.renderSummary(p)||'')+'</div>',(editable?modify(started?'progress':'start'):'')+A.btn('공정 이력','construction-detail')+(editable&&started?A.btn('공정률 기록','progress-record-add',{entry:'main'}):''));
 
   const headers=['단계','예정일','실제일','지연 여부','지연사유',...(editable?['수정']:[])],scheduleRows=[['start','착공',field('plannedStart','date'),field('actualStart','date'),field('startDelayed'),field('startDelayReason'),...(editable?[modify('start')]:[])],['completion','준공',field('plannedCompletion','date'),field('actualCompletion','date'),field('completionDelayed'),field('completionDelayReason'),...(editable?[modify('completion')]:[])]],comparison='<div class="table-wrap"><table class="dense-table construction-read-table construction-schedule-table"><thead><tr>'+headers.map(label=>'<th scope="col">'+E(label)+'</th>').join('')+'</tr></thead><tbody>'+scheduleRows.map(([phase,label,...cells])=>'<tr data-construction-phase="'+phase+'"><td data-label="단계">'+E(label)+'</td>'+cells.map((content,i)=>'<td data-label="'+E(headers[i+1])+'">'+content+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>',scheduleDetails=facts([['착공신고일',field('noticeDate','date')],['착공연기신고일',field('startDelayReportDate','date')],['착공 재개예정일',field('restartDate','date')],['착공 지연 세부내용',field('startDelayDetail')],['변경 준공예정일',field('revisedCompletion','date')],['준공 지연 세부내용',field('completionDelayDetail')]]),schedule=A.panel('착공·준공 일정','<div data-construction-schedule>'+comparison+'<details class="construction-supporting-details" '+A.disclosureAttributes('construction-notice-details',true,p.id)+'><summary>신고·지연 세부내용</summary>'+scheduleDetails+'</details></div>',editable?A.btn('전체 입력·수정','construction-input-open',{},'primary'):'');
