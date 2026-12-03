@@ -154,9 +154,9 @@
 :is([data-local-screen="permits"], [data-overview-permits]) .permit-core-table :is(th,td):nth-child(7) {width:120px;min-width:120px;padding-inline:10px;white-space:nowrap}
 :is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dd {display:flex;align-items:baseline;gap:8px}
 :is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dd>.cell-editable {flex:0 0 auto}
-:is([data-local-screen="permits"], [data-overview-permits]) .lp-date-delta {font-size:12px;font-weight:650;line-height:20px;white-space:nowrap;color:#626c7d}
-:is([data-local-screen="permits"], [data-overview-permits]) .lp-date-delta.is-late {color:#e12436}
-:is([data-local-screen="permits"], [data-overview-permits]) .lp-date-delta.is-early {color:#0672e5}
+:is([data-local-screen="permits"], [data-overview-permits], .process-tip-comparison) .lp-date-delta {font-size:12px;font-weight:650;line-height:20px;white-space:nowrap;color:#626c7d}
+:is([data-local-screen="permits"], [data-overview-permits], .process-tip-comparison) .lp-date-delta.is-late {color:#e12436}
+:is([data-local-screen="permits"], [data-overview-permits], .process-tip-comparison) .lp-date-delta.is-early {color:#0672e5}
 :is([data-local-screen="permits"], [data-overview-permits]) .lp-dates dd:has(input) {flex-wrap:wrap}
 /* Keep names readable while borrowing unused field/status space at laptop width. */
 :is([data-local-screen="permits"], [data-overview-permits]) .permit-workspace-list .permit-core-table {min-width:1144px}

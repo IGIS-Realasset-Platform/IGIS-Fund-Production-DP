@@ -1,3 +1,5 @@
+import {scheduleDateDelta} from './permits.js';
+
 // Decorate the real portfolio rows. The application's search handler replaces only
 // tbody's children; observing that boundary keeps the filters and their focus intact.
 const observed = new WeakMap();
@@ -211,16 +213,38 @@ function decorateChart(A, chart) {
   }
 }
 
-function processTooltipAnchor(owner, pointerX) {
-  const mark = owner.firstElementChild.getBoundingClientRect();
-  if (!owner.classList.contains('permit-timeline-period')) return mark;
-  const scroll = owner.closest('.process-timeline-scroll');
-  const viewport = scroll.getBoundingClientRect();
-  const labelWidth = scroll.querySelector('.permit-timeline-corner').offsetWidth;
-  const left = Math.max(mark.left, viewport.left + labelWidth);
-  const right = Math.max(left, Math.min(mark.right, viewport.left + scroll.clientWidth));
-  const x = pointerX == null ? (left + right) / 2 : Math.max(left, Math.min(pointerX, right));
-  return {left:x, width:0, top:mark.top, bottom:mark.bottom};
+function processTooltipAnchor(owner, target, pointerX) {
+  if (!owner.matches('tr')) return owner.firstElementChild.getBoundingClientRect();
+  const rect = owner.getBoundingClientRect();
+  const viewport = owner.closest('.process-timeline-scroll').getBoundingClientRect();
+  const focused = target.getBoundingClientRect();
+  const x = pointerX ?? (focused.left + focused.width / 2);
+  return {
+    left: Math.max(viewport.left, 0, Math.min(x, viewport.right, window.innerWidth)),
+    width: 0, top: rect.top, bottom: rect.bottom
+  };
+}
+
+function processComparisonTable(comparison) {
+  const table = node('table', 'process-tip-comparison');
+  const header = table.createTHead().insertRow();
+  header.append(node('td', ''));
+  for (const label of ['계획', '실제', '계획 대비']) {
+    const heading = node('th', '', label);
+    heading.scope = 'col';
+    header.append(heading);
+  }
+  const body = table.createTBody();
+  for (const [name, planned, actual] of comparison) {
+    const row = body.insertRow();
+    const heading = node('th', '', name);
+    heading.scope = 'row';
+    const difference = node('td', '');
+    const delta = scheduleDateDelta(planned, actual);
+    if (delta) difference.append(delta);
+    row.append(heading, node('td', '', formatDisplayDates(planned) || '—'), node('td', '', formatDisplayDates(actual) || '—'), difference);
+  }
+  return table;
 }
 
 function decorateActiveTooltip(target, pointerX) {
@@ -232,10 +256,21 @@ function decorateActiveTooltip(target, pointerX) {
   const data = chartTips.get(owner) || (processTip ? JSON.parse(processTip) : null);
   if (data && !tip.querySelector('.studio-tooltip-title')) {
     tip.replaceChildren(node('div', 'studio-tooltip-title', formatDisplayDates(data.title)));
+    if (data.comparison) tip.append(processComparisonTable(data.comparison));
     if (data.amounts.length) {
       const details = node('dl', 'studio-chart-tip-details');
       for (const [label, value] of data.amounts) details.append(node('dt', '', label), node('dd', '', formatDisplayDates(value)));
       tip.append(details);
+    }
+    if (data.records?.length) {
+      const records = node('ul', 'studio-chart-tip-records');
+      for (const [title, detail] of data.records) {
+        const entry = node('li', '');
+        entry.append(node('strong', '', title));
+        if (detail) entry.append(node('span', '', formatDisplayDates(detail)));
+        records.append(entry);
+      }
+      tip.append(records);
     }
     if (data.note) {
       const note = node('div', 'studio-chart-tip-note');
@@ -252,7 +287,7 @@ function decorateActiveTooltip(target, pointerX) {
   }
   const pointerRect = data?.pointerTarget?.getBoundingClientRect();
   const pointsToBar = pointerRect?.bottom > 0 && pointerRect.top < window.innerHeight;
-  const rect = processTip ? processTooltipAnchor(owner,pointerX) : pointsToBar ? pointerRect : (data?.anchor || owner).getBoundingClientRect();
+  const rect = processTip ? processTooltipAnchor(owner,target,pointerX) : pointsToBar ? pointerRect : (data?.anchor || owner).getBoundingClientRect();
   positionLocalTooltip(tip, rect, {alignStart: Boolean(data?.anchor)});
 }
 
