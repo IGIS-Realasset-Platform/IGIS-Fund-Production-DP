@@ -8,13 +8,14 @@ const geometry=await page.locator('[data-process-map]').evaluate(e=>({left:e.get
 await page.locator('[data-action="process-map-all"]').click();assert.equal(await page.locator('[data-process-item]').count(),19);
 assert.deepEqual(await page.locator('[data-process-group] .process-label-secondary').allTextContents(),['일정 6건','일정 5건','일정 8건']);
 const workRows=await page.evaluate(()=>App.current().processScheduleItems.filter(row=>!row.deletedAt&&row.active!==false));
-for(const row of workRows){
- const preview=page.locator(`[data-process-item="${row.id}"] .process-label-secondary`);
- const detail=row.detail?.trim()||'';
- assert.equal(await preview.count(),detail?1:0);
- if(detail){assert.equal(await preview.textContent(),detail);assert.equal(await preview.evaluate(el=>getComputedStyle(el).whiteSpace),'nowrap');}
+for(const toggle of await page.locator('.process-group-toggle').all()){
+ const gap=await toggle.evaluate(el=>el.lastElementChild.getBoundingClientRect().left-el.firstElementChild.getBoundingClientRect().right);
+ assert.equal(gap,6);
 }
-assert.equal(await page.locator('[data-process-item="project-construction"] .process-label-secondary').count(),0);
+assert.equal(await page.locator('[data-process-item] .process-label-secondary').count(),0);
+const delayedDesign=page.locator('[data-process-item-group="design"]').filter({has:page.locator('.process-item-status.delayed')});
+assert.ok(await delayedDesign.count()>0);
+assert.equal(await delayedDesign.locator('.process-item-status').filter({hasText:/^예정$/}).count(),0);
 const dialog=page.locator('#app-dialog');
 const checkComparison=async row=>{
  await dialog.locator('.process-item-dates').waitFor();
@@ -59,7 +60,7 @@ const id=await page.locator('[data-process-schedule="design"] [data-process-reco
 // Isolated browser-only writes: same form/save handlers, persistence replaced; never write workspace.
 await page.evaluate(()=>{App.transaction=fn=>fn();App.audit=()=>{};});
 await page.locator('[data-process-record="'+id+'"] [data-action="process-item-open"]').click();await page.locator('#app-dialog input[name="name"]').fill('QA 설계 일정 변경');await page.locator('#app-dialog input[name="plannedEnd"]').fill('2027-12-01');await dialog.locator('[name="detail"]').fill('도서 검토 중\n협력사 회신 대기');await page.locator('#app-dialog button[type="submit"]').click();await page.locator('#app-dialog').waitFor({state:'hidden'});
-assert.equal(await page.locator(`[data-process-item="${id}"] .process-item-preview`).textContent(),'도서 검토 중\n협력사 회신 대기');
+assert.equal(await page.locator(`[data-process-item="${id}"] .process-item-preview`).count(),0);
 assert((await page.locator('[data-process-record="'+id+'"]').innerText()).includes('QA 설계 일정 변경'));assert((await page.locator('[data-process-item="'+id+'"]').innerText()).includes('QA 설계 일정 변경'));assert((await page.locator('[data-process-item="'+id+'"] .permit-timeline-period.planned').getAttribute('aria-label')).includes('2027.12.01'));
 await page.locator('[data-action="process-item-add"][data-group="design"]').click();await page.locator('#app-dialog input[name="name"]').fill('QA 추가 일정');await page.locator('#app-dialog input[name="plannedStart"]').fill('2027-12-02');await page.locator('#app-dialog input[name="plannedEnd"]').fill('2027-12-10');await page.locator('#app-dialog button[type="submit"]').click();await page.locator('#app-dialog').waitFor({state:'hidden'});assert.equal(await page.locator('[data-process-schedule="design"] [data-process-record]').count(),6);assert.equal(await page.locator('[data-process-item]').count(),20);
 assert.equal(await page.locator('[data-process-item]').filter({has:page.getByRole('button',{name:'QA 추가 일정',exact:true})}).locator('.process-item-preview').count(),0);
