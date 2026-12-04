@@ -259,6 +259,7 @@
    }
    const label=e.label+' '+timelineDate(e.date)+(e.awaitingApproval?' · 승인 대기':'');
    const tip=tooltipAttrs(label);
+   if(!action)return '<span role="img" tabindex="0" class="permit-timeline-event '+e.kind+'" style="'+style+'" aria-label="'+E(row.name+' · '+label)+'"><span class="permit-timeline-symbol" aria-hidden="true"></span></span>';
    return '<button type="button" class="permit-timeline-event '+e.kind+(e.awaitingApproval?' process-awaiting-approval':'')+(delay&&e.kind==='planned'&&delay.date===e.date?' process-due-overrun':'')+(e.labelBefore?' label-before':'')+'" data-action="'+E(action)+'" data-id="'+E(row.id)+'" data-tab="'+(e.source==='round'?'rounds':e.source==='result'?'results':'overview')+'" data-permit-event-source="'+E(e.source)+'" data-permit-event-index="'+E(e.sourceIndex)+'"'+(e.sourceId?' data-permit-event-id="'+E(e.sourceId)+'"':'')+' data-permit-event-date="'+E(e.date)+'" style="'+style+'" aria-label="'+E(row.name+' · '+label)+'"'+tip+'><span class="permit-timeline-symbol" aria-hidden="true">'+(axis.compactTracks?'':'◆')+'</span><span class="permit-timeline-event-label" aria-hidden="true">'+E(e.short)+'</span></button>';
   }).join('');
   const today=permitDay(timelineToday()),now=today!==null&&today>=axis.startDay&&today<=axis.endDay?'<i class="permit-timeline-today" style="left:'+horizontal(today-axis.startDay+.5)+'" aria-label="오늘"></i>':'';

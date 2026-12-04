@@ -48,7 +48,7 @@ const completionProject={id:'completion-preserved',construction:{plannedStart:'2
 for(const revisedCompletion of [undefined,'2024-03-07']){
  const project={...completionProject,construction:{...completionProject.construction,...(revisedCompletion?{revisedCompletion}:{})}};
  const saved=JSON.stringify(project),end=revisedCompletion||'2024-03-03';
- const construction=A.processMap.groups(project).find(group=>group.key==='construction').rows.find(row=>row.id==='project-construction');
+ const construction=A.processMap.groups(project).find(group=>group.key==='construction').schedule;
  assert.equal(construction.record.plannedEnd,end,'construction timeline must retain planned/revised completion');
  assert.equal(construction.events.find(event=>event.kind==='planned'&&event.sourceIndex==='plannedEnd').date,end);
  assert.equal(construction.periods.find(period=>period.kind==='planned').to,end);

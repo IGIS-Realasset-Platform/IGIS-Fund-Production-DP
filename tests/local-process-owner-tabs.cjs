@@ -141,7 +141,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   for (const [group, owner] of [['permits','permits'],['design','design-construction'],['construction','design-construction']]) {
    await tab('construction').click();
    await openGroup(group);
-   const row = map.locator('[data-process-item-group="'+group+'"]:not([data-process-item="project-construction"])').first();
+   const row = map.locator('[data-process-item-group="'+group+'"]').first();
    const title = await row.locator('.process-item-title').innerText();
    await row.locator('.permit-timeline-period').first().click();
    await dialog.waitFor();
@@ -185,6 +185,37 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await page.reload();
   await map.waitFor();
   assert.equal(await map.getByRole('button',{name:'검수용 설계 일정 수정',exact:true}).getAttribute('data-id'),rowId);
+  // Save the official dates in the box; the overdue fixture starts before these dates.
+  await tab('design-construction').click();
+  const editOfficial=page.locator('.panel:has(> .panel-body > [data-construction-schedule]) [data-action="construction-input-open"]');
+  await editOfficial.click();
+  for(const [key,value] of Object.entries({plannedStart:'2026-01-10',plannedCompletion:'2029-02-01',revisedCompletion:'2031-05-16',actualStart:'2026-01-12',actualCompletion:''})){
+   await dialog.locator('[name="construction__'+key+'"]').fill(value);
+  }
+  await dialog.locator('button[type="submit"]').click();
+  await dialog.waitFor({state:'hidden'});
+  const parent=map.locator('[data-process-group="construction"]');
+  const childCount=project.processScheduleItems.filter(row=>row.group==='construction'&&!row.deletedAt&&row.active!==false).length;
+  for(const owner of ['construction','design-construction']){
+   await tab(owner).click();
+   await openGroup('construction');
+   assert.equal(await map.locator('[data-process-item-group="construction"]').count(),childCount);
+   assert.equal(await map.locator('[data-process-item="project-construction"]').count(),0);
+   assert.equal(await parent.locator('.process-label-secondary').innerText(),'일정 '+childCount+'건');
+   const comparison=JSON.parse(await parent.getAttribute('data-process-tip')).comparison;
+   assert.deepEqual(comparison,[['착공','2026-01-10','2026-01-12'],['준공','2031-05-16','']]);
+   assert.match(await parent.locator('.permit-timeline-period.planned').getAttribute('aria-label'),/2026[.]01[.]10.*2031[.]05[.]16/);
+   assert.equal(await parent.locator('.permit-timeline-period.actual').count(),0);
+   assert.equal(await parent.locator('.permit-timeline-event.actual[role="img"]:not([data-action])').count(),1);
+   assert.equal(await map.locator('.process-month-tick').last().getAttribute('data-process-month'),'2031-05');
+  }
+  await editOfficial.click();
+  await dialog.locator('[name="construction__actualCompletion"]').fill('2026-12-01');
+  await dialog.locator('button[type="submit"]').click();
+  await dialog.waitFor({state:'hidden'});
+  await page.reload();
+  await parent.waitFor();
+  assert.match(await parent.locator('.permit-timeline-period.actual').getAttribute('aria-label'),/2026[.]01[.]12.*2026[.]12[.]01/);
   assert.deepEqual(errors, []);
   console.log('PASS 전체공정과 담당 탭, 세 그룹 상세 연결, 직접 주소 복원, 일정 등록과 수정 동기화');
  } finally {

@@ -92,7 +92,6 @@ const expectedRows=await p.evaluate(()=>{
  const current=App.current();
  return [
   ...current.permits.filter(row=>!row.deletedAt).map(row=>'permits:'+row.id),
-  'construction:project-construction',
   ...current.processScheduleItems.filter(row=>!row.deletedAt&&row.active!==false&&['design','construction'].includes(row.group)).map(row=>row.group+':'+row.id)
  ].sort();
 });
@@ -345,7 +344,7 @@ async function checkDateSymbols(startDay,records){
 async function checkPermitDates(unit){
  const startDay=await panel.locator('.process-timeline-scroll').evaluate(scroll=>{
   const project=App.current(),groups=App.processMap.groups(project);
-  return App.processMap.axisFor(groups.flatMap(group=>group.rows),scroll.dataset.permitTimeAxis).startDay;
+  return App.processMap.axisForGroups(groups,scroll.dataset.permitTimeAxis).startDay;
  });
  const label=value=>{
   if(unit==='month')return value.slice(2,7).replace('-','.');

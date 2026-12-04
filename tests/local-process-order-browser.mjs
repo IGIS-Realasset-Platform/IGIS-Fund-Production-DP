@@ -96,7 +96,7 @@ try{
  await page.waitForFunction(()=>{
   const timeline=document.querySelector('.process-timeline-scroll');
   const scale=parseFloat(timeline.style.getPropertyValue('--process-day-width'));
-  return Math.abs(scale-App.processMap.axisFor(App.processMap.groups(App.current()).filter(g=>g.key!=='permits').flatMap(group=>group.rows),'week').dayWidth)<1e-8;
+  return Math.abs(scale-App.processMap.axisForGroups(App.processMap.groups(App.current(),'design-construction'),'week').dayWidth)<1e-8;
  });
  await scroll.evaluate(el=>{el.scrollLeft=440;});
  assert.equal(await scroll.evaluate(el=>el.scrollLeft),440);
@@ -111,7 +111,7 @@ try{
  await railOutside(button('map','construction',work[0],1));
  await railOutside(button('construction','construction',work[0],1));
  await button('construction','construction',work[0],1).click();
- await moved('map','construction',['project-construction',work[1],work[0],...work.slice(2)]);
+ await moved('map','construction',[work[1],work[0],...work.slice(2)]);
  await page.locator('[data-tab="permits"]').click();
  const permits=await ids('permits','permits');
  const completeFilter=page.locator('[data-action="permit-status-filter"][data-key="complete"]');
