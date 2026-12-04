@@ -16,7 +16,8 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
    plannedStart:'2026-09-01',plannedEnd:'2026-12-31',actualStart:'2026-09-05',actualEnd:'',
    detail:'기존 외부 공간 계획 검토\n보행 동선 확인'};
   const sibling = {...legacy,id:'record-check-site',group:'construction',name:'조경 식재공사',actualStart:'2026-08-30',actualEnd:'2026-12-31',detail:'기존 시공 내용'};
-  project.processScheduleItems.push(legacy,sibling);
+  const unrecorded={id:'record-check-no-legacy',group:'construction',name:'전기 결선',status:'예정'};
+  project.processScheduleItems.push(legacy,sibling,unrecorded);
   await writeFile(join(directory,'original-workspace.json'),JSON.stringify(seed));
   server = await startPreview({port:0,directory});
   const origin = 'http://127.0.0.1:'+server.address().port;
@@ -55,11 +56,18 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
    await control.waitFor();
    return control;
   }
-  async function commitField(control){
+  async function commitField(control,key='Enter'){
    const response=page.waitForResponse(r=>r.url()===origin+'/api/workspace'&&r.request().method()==='PUT');
-   await control.press('Enter');
+   await control.press(key);
    assert.equal((await response).ok(),true);
    await page.evaluate(()=>App.cloudPersistence.wait());
+  }
+  async function checkBodyBox(element){
+   const style=await element.evaluate(el=>{
+    const computed=getComputedStyle(el);
+    return {font:computed.fontSize,borders:['Top','Right','Bottom','Left'].map(edge=>computed['border'+edge+'Width'])};
+   });
+   assert.deepEqual(style,{font:'16px',borders:['1px','1px','1px','1px']});
   }
   async function addRecord(date,content){
    await dialog.locator('[data-action="process-record-add"]').click();
@@ -83,7 +91,20 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await open();
   await detail.waitFor();
   assert.ok((await dialog.innerText()).includes(legacy.detail));
-  assert.deepEqual(await readRow(legacy.id),legacy,'조회만으로 기존 진행내용을 변환하지 않아야 합니다.');
+  const legacyBox=detail.locator('.process-record-legacy');
+  assert.equal(await inlineField(legacyBox,'detail').count(),1,'기존 진행내용 상자의 본문을 직접 편집');
+  const legacyBody=legacyBox.locator('.process-legacy-body');
+  const legacyTrigger=legacyBody.locator('[data-inline-command="edit"]');
+  await checkBodyBox(legacyTrigger);
+  assert.equal(await legacyTrigger.innerText(),legacy.detail);
+  const canceledBody=await beginEdit(legacyBox,'detail');
+  assert.equal(await canceledBody.evaluate(el=>el.tagName),'TEXTAREA');
+  await checkBodyBox(canceledBody);
+  assert.equal(await canceledBody.inputValue(),legacy.detail);
+  await canceledBody.fill('저장하지 않을 변경');
+  await canceledBody.press('Escape');
+  assert.equal(await legacyTrigger.innerText(),legacy.detail);
+  assert.deepEqual(await readRow(legacy.id),legacy,'조회·취소 뒤 기존 진행내용과 원장이 동일');
   const older = '조경 식재 수량 협의', latest = '배수 상세도 제출\n검토 후 추가 도면 요청';
   await addRecord('2026-12-03',latest);
   await addRecord('2026-12-01',older);
@@ -180,6 +201,49 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   assert.equal(await inlineField(row,'status').innerText(),'보류');
   assert.deepEqual(await readRow(sibling.id),sibling);
 
+  // A legacy body edit affects the stored body only. New dated entries keep precedence in the table.
+  const beforeBody=await readRow(legacy.id),newBody='외부 공간 경계 확정\n보행 동선 수정';
+  await button(row,updatedName).click();
+  let bodyEditor=await beginEdit(legacyBox,'detail');
+  await bodyEditor.fill(newBody);
+  await commitField(bodyEditor,'Control+Enter');
+  assert.equal(await legacyTrigger.innerText(),newBody);
+  assert.deepEqual(await readRow(legacy.id),{...beforeBody,detail:newBody});
+  await closeDetail();
+  assert.equal(await row.locator('.process-note-latest').textContent(),latest);
+  await page.reload();
+  await button(row,updatedName).click();
+  assert.equal(await legacyTrigger.innerText(),newBody);
+  assert.equal(await recordCards.count(),2);
+  assert.ok((await recent.innerText()).includes(result));
+  await closeDetail();
+
+  // A construction schedule without dated records uses the existing body as its table preview.
+  const siteTitle=button(siteRow,sibling.name);
+  await siteTitle.click();
+  bodyEditor=await beginEdit(legacyBox,'detail');
+  assert.equal(await bodyEditor.inputValue(),sibling.detail);
+  await bodyEditor.fill('');
+  await commitField(bodyEditor,'Control+Enter');
+  assert.deepEqual(await readRow(sibling.id),{...sibling,detail:''});
+  await closeDetail();
+  assert.equal(await siteRow.locator('.process-note-latest').textContent(),'—');
+  await page.reload();
+  await siteTitle.click();
+  bodyEditor=await beginEdit(legacyBox,'detail');
+  assert.equal(await bodyEditor.inputValue(),'');
+  await bodyEditor.fill('변경된 시공 내용');
+  await commitField(bodyEditor,'Control+Enter');
+  await closeDetail();
+  assert.equal(await siteRow.locator('.process-note-latest').textContent(),'변경된 시공 내용');
+  assert.deepEqual(await readRow(sibling.id),{...sibling,detail:'변경된 시공 내용'});
+  const unrecordedRow=page.locator('[data-process-record="'+unrecorded.id+'"]');
+  await button(unrecordedRow,unrecorded.name).click();
+  await detail.waitFor();
+  assert.equal(await legacyBox.count(),0);
+  await closeDetail();
+  assert.deepEqual(await readRow(unrecorded.id),unrecorded);
+
   // The server issues read-only capabilities for this browser context.
   await page.route(origin+'/api/workspace',async route=>{
    assert.equal(route.request().method(),'GET');
@@ -196,6 +260,10 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await detail.waitFor();
   assert.equal(await recordCards.count(),2);
   assert.ok((await recent.innerText()).includes(result));
+  const readonlyBody=legacyBody.locator('.readonly-value');
+  await checkBodyBox(readonlyBody);
+  assert.equal(await readonlyBody.innerText(),newBody);
+  assert.equal(await legacyBody.locator('button,textarea').count(),0);
   assert.equal(await dialog.locator('[data-inline-command="edit"]').count(),0);
   assert.equal(await dialog.getByRole('button',{name:/추가|수정|삭제/}).count(),0);
   await closeDetail();

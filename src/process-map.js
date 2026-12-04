@@ -7,7 +7,7 @@
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.');
  const shortDate=value=>date(value).replace(/^\d{2}(?=\d{2}\.\d{2}\.\d{2}$)/,'');
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
- const scheduleLabels={name:'일정명',status:'상태',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
+ const scheduleLabels={name:'일정명',status:'상태',detail:'기존 진행내용',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
  const scheduleStatuses=['','예정','미착수','진행 중','완료','보류'];
  const workDates=[
   ['planned','plannedStart','plannedEnd','계획 시작','계획 완료'],
@@ -501,15 +501,15 @@
   const clean=validate(values);
   return A.transaction(()=>updateSchedule(p,row,clean));
  }
- const isScheduleDate=key=>key!=='name'&&key!=='status';
+ const scheduleTextTypes={name:'text',status:'select',detail:'textarea'};
  function scheduleField(p,row,key,display,instance='detail'){
-  const isDate=isScheduleDate(key),type=isDate?'date':key==='status'?'select':'text';
+  const type=scheduleTextTypes[key]??'date';
   const options=key==='status'?[...new Set([...scheduleStatuses,row.status||''])]:[];
   const editable=p.active!==false&&!p.deletedAt&&A.permitViews.canEdit(p)&&row.id
    &&live(p.processScheduleItems).filter(record=>record.id===row.id).length===1;
   return A.editable({
    entity:'processScheduleField',id:row.id,projectId:p.id,field:key,value:row[key],type,options,
-   label:scheduleLabels[key],display:display??E(isDate?date(row[key]):row[key]||'—'),
+   label:scheduleLabels[key],display:display??E(type==='date'?date(row[key]):row[key]||'—'),
    activation:'value',instance,editScope:editable?'field':'record',
    capabilityBasis:editable?{group:row.group,value:row[key]??''}:null
   });
@@ -520,8 +520,9 @@
   if(!capabilityBasis||row.group!==capabilityBasis.group||(row[field]??'')!==capabilityBasis.value)throw Error('항목이 변경되었습니다. 다시 열어 주세요.');
   if(!['design','construction'].includes(row.group))throw Error('수정할 일정을 확인해 주세요.');
   if(field==='status'&&value!==row.status&&!scheduleStatuses.includes(value))throw Error('목록에서 상태를 선택해 주세요.');
-  const clean=validate({...row,[field]:value});
-  updateSchedule(p,row,{[field]:clean[field]});
+  if(field==='detail'&&!Object.hasOwn(row,field))throw Error('기존 진행내용을 다시 확인해 주세요.');
+  const nextValue=field==='detail'?value:validate({...row,[field]:value})[field];
+  updateSchedule(p,row,{[field]:nextValue});
  });
  function scheduleDateDelta(planned,actual){
   const from=day(planned),to=day(actual);

@@ -169,9 +169,10 @@
     </tbody>
    </table>
   </div>`;
-  const legacy=text(row.detail)?`
+  const legacy=Object.hasOwn(row,'detail')?`
    <section class="process-record-legacy">
-    <h3>기존 진행내용</h3><p class="process-record-content">${E(row.detail)}</p>
+    <h3>기존 진행내용</h3>
+    <div class="process-legacy-body">${field('detail')}</div>
    </section>`:'';
   const addRecord=editable?A.btn('진행 기록 추가','process-record-add',{projectId:p.id,id:row.id},'primary'):'';
   const recordList=rows.length

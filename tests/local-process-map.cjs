@@ -117,3 +117,18 @@ A.permitViews.canEdit=()=>false;
 assert.throws(()=>readOnly('변경'));
 assert.equal(row.name,'설계 변경');
 console.log('PASS LOCAL-UI-377 direct edit, progress preservation, conflict, deletion and permission guards');
+
+// Existing notes, including multiline content, have their own edit boundary.
+A.permitViews.canEdit=()=>true;
+row.detail='검토 전';
+const note=edit('detail');
+row.progressRecords.push({id:'two',content:'후속 조치',actions:[{id:'action'}]});
+const beforeNote=A.clone(row);
+const updated='도면 확인\n두 번째 의견';
+note(updated);
+assert.deepEqual(row,{...beforeNote,detail:updated});
+assert.throws(()=>note('이전 창에서 입력한 값'));
+edit('detail')('');
+const cleared=edit('detail');
+delete row.detail;
+assert.throws(()=>cleared('대상이 사라진 메모'));
