@@ -1,0 +1,166 @@
+const assert = require('node:assert/strict');
+const {mkdtemp, readFile, writeFile, rm} = require('node:fs/promises');
+const {join} = require('node:path');
+const {tmpdir} = require('node:os');
+const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+
+(async () => {
+ const {startPreview} = await import('../scripts/local-preview/server.mjs');
+ const directory = await mkdtemp(join(tmpdir(),'idm-process-records-'));
+ let server, browser;
+ try {
+  const seed = JSON.parse(await readFile('deployment/review-data/workspace.json','utf8'));
+  const projectId = 'TEST-20261016-A';
+  const project = seed.projects.find(project => project.id === projectId);
+  const legacy = {id:'record-check-design',group:'design',name:'조경 실시설계',status:'진행 중',
+   plannedStart:'2026-09-01',plannedEnd:'2026-12-31',actualStart:'2026-09-05',actualEnd:'',
+   detail:'기존 외부 공간 계획 검토\n보행 동선 확인'};
+  const sibling = {...legacy,id:'record-check-site',group:'construction',name:'조경 식재공사',actualStart:'2026-08-30',actualEnd:'2026-12-31',detail:'기존 시공 내용'};
+  project.processScheduleItems.push(legacy,sibling);
+  await writeFile(join(directory,'original-workspace.json'),JSON.stringify(seed));
+  server = await startPreview({port:0,directory});
+  const origin = 'http://127.0.0.1:'+server.address().port;
+  const workspace = async () => (await (await fetch(origin+'/api/workspace')).json()).state;
+  const readRow = async id => (await workspace()).projects.find(p=>p.id===projectId).processScheduleItems.find(row=>row.id===id);
+  browser = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+  const page = await browser.newPage({viewport:{width:1600,height:960},reducedMotion:'reduce'});
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+  await page.goto(origin+'/process/design-construction/?project='+projectId);
+  const row = page.locator('[data-process-record="'+legacy.id+'"]');
+  const dialog = page.locator('#app-dialog[open]');
+  const open = () => row.getByRole('button',{name:legacy.name,exact:true}).click();
+  await row.waitFor();
+  assert.equal(await row.getByRole('button',{name:legacy.name,exact:true}).count(),1,'일정명을 누르면 상세를 열 수 있어야 합니다.');
+  const detail = dialog.locator('[data-process-record-detail]');
+  const recordCards = dialog.locator('[data-process-progress-record]');
+  const button = (root,name) => root.getByRole('button',{name,exact:true});
+  const mapBar = page.locator('[data-process-item="'+legacy.id+'"] .permit-timeline-period.planned');
+  const initialBar = await mapBar.getAttribute('aria-label');
+  async function save(){
+   const response = page.waitForResponse(r=>r.url()===origin+'/api/workspace' && r.request().method()==='PUT');
+   await dialog.locator('button[type=submit]').click();
+   assert.equal((await response).ok(),true);
+   await page.evaluate(()=>App.cloudPersistence.wait());
+  }
+  async function addRecord(date,content){
+   await dialog.locator('[data-action="process-record-add"]').click();
+   await dialog.locator('[name=date]').fill(date);
+   await dialog.locator('[name=content]').fill(content);
+   await save();
+   await detail.waitFor();
+  }
+  async function closeDetail(){
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+  }
+  const siteRow=page.locator('[data-process-record="'+sibling.id+'"]');
+  const pairs=row.locator('.process-schedule-dates'),siteDates=siteRow.locator('.process-schedule-dates');
+  assert.deepEqual(await pairs.first().locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime)),[legacy.plannedStart,legacy.actualStart]);
+  assert.match(await pairs.first().locator('.lp-date-delta.is-late').innerText(),/4일/);
+  assert.equal(await pairs.last().locator('.lp-date-delta').count(),0);
+  assert.match(await siteDates.first().locator('.lp-date-delta.is-early').innerText(),/2일/);
+  assert.equal(await siteDates.last().locator('.lp-date-delta.is-same').innerText(),'계획대로');
+  await open();
+  await detail.waitFor();
+  assert.ok((await dialog.innerText()).includes(legacy.detail));
+  assert.deepEqual(await readRow(legacy.id),legacy,'조회만으로 기존 진행내용을 변환하지 않아야 합니다.');
+  const older = '조경 식재 수량 협의', latest = '배수 상세도 제출\n검토 후 추가 도면 요청';
+  await addRecord('2026-12-03',latest);
+  await addRecord('2026-12-01',older);
+  assert.equal(await recordCards.count(),2,'기록일이 과거인 추가 기록도 보존되어야 합니다.');
+  const rowsAfterRecords = await readRow(legacy.id);
+  assert.equal(rowsAfterRecords.detail,legacy.detail);
+  assert.deepEqual(rowsAfterRecords.progressRecords.map(record=>record.content).sort(),[older,latest].sort());
+  assert.ok(rowsAfterRecords.progressRecords.every(record=>!record.actions?.length),'조치 없는 기록 저장');
+  await closeDetail();
+  assert.equal(await row.locator('.process-note-latest').textContent(),latest);
+  assert.equal(await row.locator('.process-note-latest').evaluate(el=>getComputedStyle(el).whiteSpace),'nowrap');
+  assert.ok(!(await row.innerText()).includes(older),'본표는 입력 순서와 관계없이 최신 기록일 내용을 표시해야 합니다.');
+  assert.doesNotMatch(await row.innerText(),/미완료 조치/);
+  await row.locator('.process-note-open').click();
+  const recent = recordCards.filter({hasText:latest.split('\n')[0]});
+  const task = '배수 레벨 재확인', owner = '검수 담당자', due = '2026-12-15', result = '변경 상세도 확인 완료';
+  await recent.locator('[data-action="process-action-add"]').click();
+  await dialog.locator('[name=content]').fill(task);
+  await dialog.locator('[name=owner]').fill(owner);
+  await dialog.locator('[name=dueDate]').fill(due);
+  await save();
+  await detail.waitFor();
+  assert.match(await recent.innerText(),/검수 담당자/);
+  assert.ok((await recent.innerText()).replaceAll('-','.').includes('2026.12.15'));
+  await closeDetail();
+  assert.match(await row.innerText(),/미완료 조치\s*1건/);
+  await page.reload();
+  await open();
+  assert.equal(await recordCards.count(),2);
+  assert.ok((await recent.innerText()).includes(task));
+  const storedWithTask = await readRow(legacy.id);
+  const pendingAction = storedWithTask.progressRecords.find(record=>record.content===latest).actions[0];
+  assert.deepEqual([pendingAction.content,pendingAction.owner,pendingAction.dueDate],[task,owner,due]);
+  await button(recent,'조치 수정').click();
+  await dialog.locator('[name=result]').fill('저장하지 않을 내용');
+  await page.keyboard.press('Escape');
+  await dialog.locator('[data-action="draft-close"]').click();
+  await detail.waitFor();
+  assert.deepEqual(await readRow(legacy.id),storedWithTask);
+  await button(recent,'조치 수정').click();
+  await dialog.locator('[name=result]').fill(result);
+  await dialog.locator('[name=completed]').selectOption('yes');
+  await save();
+  await detail.waitFor();
+  assert.ok((await recent.innerText()).includes(result));
+  await closeDetail();
+  assert.doesNotMatch(await row.innerText(),/미완료 조치/);
+  assert.equal(await mapBar.getAttribute('aria-label'),initialBar,'기록·조치는 일정 날짜와 독립적입니다.');
+  const stored = await readRow(legacy.id);
+  const finished = stored.progressRecords.find(record=>record.content===latest).actions[0];
+  assert.equal(finished.result,result);
+  assert.equal(finished.completed,true);
+  for(const key of ['detail','status','plannedStart','plannedEnd','actualStart','actualEnd'])assert.equal(stored[key],legacy[key]);
+  await button(row,'수정').click();
+  assert.equal(await dialog.locator('[name=name]').inputValue(),legacy.name);
+  await dialog.locator('[name=name]').fill('취소할 일정명');
+  await page.keyboard.press('Escape');
+  await dialog.locator('[data-action="draft-close"]').click();
+  await dialog.waitFor({state:'hidden'});
+  assert.deepEqual(await readRow(legacy.id),stored);
+  await mapBar.click();
+  await button(dialog,'일정 수정').click();
+  const updatedName='조경 실시설계 검토';
+  await dialog.locator('[name=name]').fill(updatedName);
+  await save();
+  await detail.waitFor();
+  assert.ok((await dialog.innerText()).includes(updatedName));
+  await closeDetail();
+  assert.deepEqual(await readRow(legacy.id),{...stored,name:updatedName});
+  assert.deepEqual(await readRow(sibling.id),sibling);
+
+  // The server issues read-only capabilities for this browser context.
+  await page.route(origin+'/api/workspace',async route=>{
+   assert.equal(route.request().method(),'GET');
+   const response=await route.fetch(), envelope=await response.json();
+   envelope.capabilities={...envelope.capabilities,manageAccess:false};
+   envelope.projectRoles={...envelope.projectRoles,[projectId]:'viewer'};
+   await route.fulfill({response,json:envelope});
+  });
+  await page.reload();
+  await row.waitFor();
+  assert.equal(await page.evaluate(()=>App.canEditProject(App.current().id)),false);
+  assert.equal(await button(row,'수정').count(),0);
+  await button(row,updatedName).click();
+  await detail.waitFor();
+  assert.equal(await recordCards.count(),2);
+  assert.ok((await recent.innerText()).includes(result));
+  assert.equal(await dialog.getByRole('button',{name:/추가|수정|삭제/}).count(),0);
+  await closeDetail();
+  console.log('PASS 기록 단독·누적 저장, 최신 본문, 조치 기한·담당·완료, 새로고침, 수정·취소, 읽기 전용');
+  assert.deepEqual(errors,[]);
+ } finally {
+  await browser?.close();
+  if(server)await new Promise(resolve=>server.close(resolve));
+  await rm(directory,{recursive:true,force:true});
+ }
+})().catch(error=>{console.error(error);process.exitCode=1;});

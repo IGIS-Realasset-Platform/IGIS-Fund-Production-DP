@@ -14,7 +14,11 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   const project=seed.projects.find(p=>p.id==='TEST-20261016-A');
   for(const group of ['design','construction']){
    project.processScheduleItems.push({id:'overdue-'+group,name:'검수용 지연 일정',group,status:'진행 중',
-    plannedStart:'2025-09-01',plannedEnd:'2025-09-30',actualStart:'2025-09-02',actualEnd:''});
+    plannedStart:'2025-09-01',plannedEnd:'2025-09-30',actualStart:'2025-09-02',actualEnd:'',detail:'기존 진행 내용',
+    progressRecords:[
+     {id:'old-info',date:'2025-10-05',content:'이전 진행 기록',actions:[{id:'done',content:'완료한 조치',completed:true}]},
+     {id:'latest-info',date:'2025-10-10',content:'최신 검토 결과 '.repeat(12).trim(),actions:group==='design'?[{id:'todo',content:'검토 필요',completed:false}]:[]}
+    ]});
   }
   await writeFile(join(directory,'original-workspace.json'),JSON.stringify(seed));
   server = await startPreview({port:0,directory});
@@ -67,14 +71,30 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
    const row=table.locator('[data-process-record="overdue-'+group+'"]');
    const cells=row.locator('td');
    const actions=row.locator('.process-row-actions');
-   const layout=await row.evaluate(tr=>{
+   await row.waitFor({state:'visible'});
+   const layout=await page.evaluate(group=>{
+    const tr=document.querySelector('[data-process-record="overdue-'+group+'"]');
     const tableWidth=tr.closest('table').getBoundingClientRect().width;
     return {
      fractions:[...tr.cells].map(td=>td.getBoundingClientRect().width/tableWidth),
      buttons:[...tr.querySelectorAll('.process-row-actions button')].map(el=>[getComputedStyle(el).fontSize,el.offsetHeight])
     };
-   });
-   assert.deepEqual(await cells.allTextContents().then(values=>values.slice(2,4)),['25.09.01 ~ 25.09.30','25.09.02 ~ —'],JSON.stringify(layout));
+   },group);
+   assert.deepEqual(await table.locator('thead th').allTextContents(),['일정명','상태','시작 일정','완료 일정','진행내용','']);
+   const dates=await row.locator('.process-schedule-dates > div').evaluateAll(lines=>lines.map(line=>[line.querySelector('dt').textContent,line.querySelector('dd').textContent.trim()]));
+   assert.deepEqual(dates,[['계획','25.09.01'],['실제','25.09.02▲ 1일'],['계획','25.09.30'],['실제','—']]);
+   assert.equal(await row.locator('.lp-date-delta.is-late').getAttribute('aria-label'),'계획보다 1일 늦음');
+   assert.equal(await cells.nth(0).getByRole('button').getAttribute('data-action'),'process-item-open');
+   assert.equal(await cells.nth(4).getByRole('button').getAttribute('data-action'),'process-item-open');
+   assert.equal(await actions.getByRole('button',{name:'수정'}).getAttribute('data-action'),'process-item-edit');
+   const latest=row.locator('.process-note-latest');
+   assert.equal(await latest.innerText(),'최신 검토 결과 '.repeat(12).trim());
+   assert.ok(await latest.evaluate(el=>el.scrollWidth>el.clientWidth&&getComputedStyle(el).textOverflow==='ellipsis'));
+   assert.deepEqual(await row.locator('.process-note-count').allInnerTexts(),group==='design'?['미완료 조치 1건']:[]);
+   await row.locator('.process-note-open').click();
+   await dialog.locator('[data-process-record-detail="overdue-'+group+'"]').waitFor();
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
    assert.ok(layout.fractions[2]<0.18 && layout.fractions[3]<0.18 && layout.fractions[4]>0.25,JSON.stringify(layout));
    assert.deepEqual(layout.buttons,[['12px',26],['12px',26]]);
    await actions.getByRole('button',{name:'수정',exact:true}).click();
@@ -181,7 +201,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
    assert.equal(await page.evaluate(() => App.ui.tabs.permit), owner);
    assert.equal(await page.evaluate(() => App.current().id), projectId);
    if (group === 'permits') assert.ok((await dialog.innerText()).includes(title));
-   else assert.equal(await dialog.locator('[name="name"]').inputValue(), title);
+   else assert.ok((await dialog.innerText()).includes(title));
    await page.keyboard.press('Escape');
    await dialog.waitFor({state:'hidden'});
    assert.deepEqual(await groups(), group === 'permits' ? ['permits'] : ['design','construction']);
@@ -208,6 +228,11 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await openGroup('design');
   assert.equal(await added.getAttribute('data-id'),rowId);
   await added.click();
+  assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'design-construction');
+  assert.ok((await dialog.innerText()).includes('검수용 설계 일정'));
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await tables.first().locator('[data-process-record="'+rowId+'"] [data-action="process-item-edit"]').click();
   await dialog.locator('[name="name"]').fill('검수용 설계 일정 수정');
   await dialog.locator('button[type="submit"]').click();
   await dialog.waitFor({state:'hidden'});

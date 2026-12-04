@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const A={on(){},today:'2026-11-25',ui:{},legal:{isDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s}};
+const handlers=new Map();
+const A={on(name,handler){handlers.set(name,handler);},today:'2026-11-25',ui:{},legal:{isDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s}};
 vm.runInNewContext(fs.readFileSync('src/process-map.js','utf8'),{App:A,document:{},window:{},Date,Intl,Set,Map,console});
 const p={id:'P',permits:[{id:'permit',name:'허가'}],construction:{plannedStart:'2027-01-02',plannedCompletion:'2028-12-31',actualStart:''},processScheduleItems:[{id:'d',group:'design',name:'실시설계',plannedStart:'2026-12-28',plannedEnd:'2027-01-18',actualStart:'2026-12-30',actualEnd:''},{id:'c',group:'construction',name:'골조',plannedStart:'2027-04-01',plannedEnd:'2027-06-01'},{id:'deleted',group:'design',deletedAt:'x'}]};
 const before=JSON.stringify(p),groups=A.processMap.groups(p),axis=A.processMap.axisForGroups(groups);
@@ -65,3 +66,12 @@ const mapOrder=()=>Array.from(A.processMap.groups(orderProject)[2].rows,row=>row
 assert.deepEqual(mapOrder(),['estimate','project-construction','shell']);
 orderProject.processScheduleOrder.construction=['shell','estimate','project-construction'];
 assert.deepEqual(mapOrder(),['shell','estimate','project-construction']);
+
+// Schedule details remain readable without edit permission.
+const opened=[];
+A.current=()=>orderProject;
+A.esc=String;A.table=()=>'';A.modal=()=>{};
+A.processRecords={open:(project,row)=>opened.push(row.id)};
+A.permitViews.canEdit=()=>false;
+handlers.get('process-item-open')({dataset:{id:'estimate'}});
+assert.deepEqual(opened,['estimate']);
