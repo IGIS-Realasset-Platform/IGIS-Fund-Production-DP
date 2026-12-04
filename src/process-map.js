@@ -7,6 +7,8 @@
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.');
  const shortDate=value=>date(value).replace(/^\d{2}(?=\d{2}\.\d{2}\.\d{2}$)/,'');
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
+ const scheduleLabels={name:'일정명',status:'상태',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
+ const scheduleStatuses=['','예정','미착수','진행 중','완료','보류'];
  const workDates=[
   ['planned','plannedStart','plannedEnd','계획 시작','계획 완료'],
   ['actual','actualStart','actualEnd','실제 시작','실제 완료']
@@ -481,7 +483,46 @@
   A.permitMap.syncTimelineHeaders(scroll);
  });
  function validate(values){const value={...values,name:String(values.name||'').trim()};if(!value.name)throw Error('일정명을 입력해 주세요.');for(const k of ['plannedStart','plannedEnd','actualStart','actualEnd'])if(value[k]&&day(value[k])===null)throw Error('유효한 날짜를 입력해 주세요.');for(const[start,end]of [['plannedStart','plannedEnd'],['actualStart','actualEnd']])if(value[start]&&value[end]&&day(value[end])<day(value[start]))throw Error('완료일은 시작일보다 빠를 수 없습니다.');if(value.actualEnd&&!value.actualStart)throw Error('실제 시작일을 먼저 입력해 주세요.');return value;}
- function saveItem(projectId,id,baseline,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p))throw Error('수정할 프로젝트와 권한을 다시 확인해 주세요.');const row=live(p.processScheduleItems).find(r=>r.id===id);if(!row||JSON.stringify(row)!==baseline)throw Error('일정이 변경되거나 삭제되었습니다. 다시 열어 주세요.');const clean=validate(values);return A.transaction(()=>{const before=A.clone(row);Object.assign(row,clean);A.audit('UPDATE','processSchedule',id,before,A.clone(row),'공정 일정 수정',{view:'permit',tab:'design-construction',projectId:p.id});});}
+ function scheduleTarget(projectId,id){
+  const p=A.current();
+  if(!p||p.id!==projectId||p.active===false||p.deletedAt||!A.permitViews.canEdit(p))throw Error('수정할 프로젝트와 권한을 다시 확인해 주세요.');
+  const matches=live(p.processScheduleItems).filter(row=>row.id===id);
+  if(!id||matches.length!==1)throw Error('일정이 변경되거나 삭제되었습니다. 다시 열어 주세요.');
+  return {p,row:matches[0]};
+ }
+ function updateSchedule(p,row,values){
+  const before=A.clone(row);
+  Object.assign(row,values);
+  A.audit('UPDATE','processSchedule',row.id,before,A.clone(row),'공정 일정 수정',{view:'permit',tab:'design-construction',projectId:p.id});
+ }
+ function saveItem(projectId,id,baseline,values){
+  const {p,row}=scheduleTarget(projectId,id);
+  if(JSON.stringify(row)!==baseline)throw Error('일정이 변경되거나 삭제되었습니다. 다시 열어 주세요.');
+  const clean=validate(values);
+  return A.transaction(()=>updateSchedule(p,row,clean));
+ }
+ const isScheduleDate=key=>key!=='name'&&key!=='status';
+ function scheduleField(p,row,key,display,instance='detail'){
+  const isDate=isScheduleDate(key),type=isDate?'date':key==='status'?'select':'text';
+  const options=key==='status'?[...new Set([...scheduleStatuses,row.status||''])]:[];
+  const editable=p.active!==false&&!p.deletedAt&&A.permitViews.canEdit(p)&&row.id
+   &&live(p.processScheduleItems).filter(record=>record.id===row.id).length===1;
+  return A.editable({
+   entity:'processScheduleField',id:row.id,projectId:p.id,field:key,value:row[key],type,options,
+   label:scheduleLabels[key],display:display??E(isDate?date(row[key]):row[key]||'—'),
+   activation:'value',instance,editScope:editable?'field':'record',
+   capabilityBasis:editable?{group:row.group,value:row[key]??''}:null
+  });
+ }
+ A.onInline('processScheduleField',({project,id,field,value,capabilityBasis})=>{
+  if(A.ui.projectId!==project.id||!Object.hasOwn(scheduleLabels,field)||typeof value!=='string')throw Error('수정할 항목을 다시 확인해 주세요.');
+  const {p,row}=scheduleTarget(project.id,id);
+  if(!capabilityBasis||row.group!==capabilityBasis.group||(row[field]??'')!==capabilityBasis.value)throw Error('항목이 변경되었습니다. 다시 열어 주세요.');
+  if(!['design','construction'].includes(row.group))throw Error('수정할 일정을 확인해 주세요.');
+  if(field==='status'&&value!==row.status&&!scheduleStatuses.includes(value))throw Error('목록에서 상태를 선택해 주세요.');
+  const clean=validate({...row,[field]:value});
+  updateSchedule(p,row,{[field]:clean[field]});
+ });
  function scheduleDateDelta(planned,actual){
   const from=day(planned),to=day(actual);
   if(from===null||to===null)return null;
@@ -490,11 +531,14 @@
   const late=days>0,count=Math.abs(days);
   return {direction:late?'late':'early',text:(late?'▲ ':'▼ ')+count+'일',label:'계획보다 '+count+'일 '+(late?'늦음':'빠름')};
  }
- function scheduleDates(planned,actual){
-  const stamp=value=>value?'<time datetime="'+E(value)+'">'+E(shortDate(value))+'</time>':'—';
-  const delta=scheduleDateDelta(planned,actual);
+ function scheduleDates(p,row,plannedKey,actualKey){
+  const line=(key,extra='')=>{
+   const value=row[key],stamp=value?'<time datetime="'+E(value)+'">'+E(shortDate(value))+'</time>':'—';
+   return '<div><dt>'+E(scheduleLabels[key])+'</dt><dd>'+scheduleField(p,row,key,stamp,'table')+extra+'</dd></div>';
+  };
+  const delta=scheduleDateDelta(row[plannedKey],row[actualKey]);
   const change=delta?'<span class="lp-date-delta is-'+delta.direction+'" aria-label="'+delta.label+'">'+delta.text+'</span>':'';
-  return '<dl class="process-schedule-dates"><div><dt>계획</dt><dd>'+stamp(planned)+'</dd></div><div><dt>실제</dt><dd>'+stamp(actual)+change+'</dd></div></dl>';
+  return '<dl class="process-schedule-dates">'+line(plannedKey)+line(actualKey,change)+'</dl>';
  }
  function scheduleTables(p){
   const editable=A.permitViews.canEdit(p);
@@ -502,14 +546,14 @@
    const name=group==='design'?'설계':'시공',rows=scheduleRows(p,group);
    const head=['일정명','상태','시작 일정','완료 일정','진행내용',''].map(label=>'<th>'+E(label)+'</th>').join('');
    const body=rows.map(row=>{
-    const actions=editable?A.btn('수정','process-item-edit',{id:row.id},'small')+A.btn('삭제','process-item-delete',{id:row.id},'small'):'';
+    const actions=editable?A.btn('삭제','process-item-delete',{id:row.id},'small'):'';
     const {latest,openCount}=A.processRecords.overview(row);
     const title=A.btn(row.name,'process-item-open',{id:row.id},'text process-schedule-title');
     const pending=openCount?'<span class="process-note-count">미완료 조치 '+E(openCount)+'건</span>':'';
     const note='<button type="button" class="btn text process-note-open" data-action="process-item-open" data-id="'+E(row.id)+'" aria-label="'+E(row.name+' 진행내용 보기')+'"><span class="process-note-latest">'+E(latest||'—')+'</span>'+pending+'</button>';
-    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td>${title}</td><td>${E(row.status||'—')}</td><td>${scheduleDates(row.plannedStart,row.actualStart)}</td><td>${scheduleDates(row.plannedEnd,row.actualEnd)}</td><td>${note}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
+    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td>${title}</td><td>${scheduleField(p,row,'status',undefined,'table')}</td><td>${scheduleDates(p,row,'plannedStart','actualStart')}</td><td>${scheduleDates(p,row,'plannedEnd','actualEnd')}</td><td>${note}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
    }).join('')||'<tr><td colspan="6">등록된 일정이 없습니다.</td></tr>';
-   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:24%"><col style="width:9%"><col style="width:16%"><col style="width:16%"><col><col style="width:100px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:23%"><col style="width:8%"><col style="width:17.5%"><col style="width:17.5%"><col><col style="width:62px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
    return A.panel(name+' 일정',orderTable(p,group,rows,table),editable?A.btn('+ 일정 추가','process-item-add',{group},'primary'):'');
   }).join('');
  }
@@ -551,20 +595,14 @@
   return refresh();
  });
  function saveNew(projectId,group,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p)||!['design','construction'].includes(group))throw Error('등록할 프로젝트와 권한을 다시 확인해 주세요.');const clean=validate(values);return A.transaction(()=>{const row={...clean,id:A.uid('process'),group};(p.processScheduleItems??=[]).push(row);A.audit('CREATE','processSchedule',row.id,null,A.clone(row),'공정 일정 등록',{view:'permit',tab:'design-construction',projectId:p.id});return row;});}
- function editItem(p,row,group){
-  if(!p||!A.permitViews.canEdit(p))return A.toast('일정을 수정할 권한을 확인해 주세요.');
-  const field=(key,label,type='text',options=[])=>A.field(key,label,row?.[key]||'',type,options);
-  const identity=field('name','일정명')+field('status','상태','select',['','예정','미착수','진행 중','완료','보류']);
-  const dates=A.table(['구분','계획','실제'],[
-   ['시작일',field('plannedStart','계획 시작일','date'),field('actualStart','실제 시작일','date')],
-   ['완료일',field('plannedEnd','계획 완료일','date'),field('actualEnd','실제 완료일','date')]
-  ],'process-item-dates',{resizable:false});
-  const fields=`<div class="process-item-fields"><div class="process-item-identity">${identity}</div>${dates}</div>`;
-  const baseline=row?JSON.stringify(row):null;
-  A.form(row?'공정 일정 수정':'공정 일정 등록',fields,values=>row?saveItem(p.id,row.id,baseline,values):saveNew(p.id,group,values),'저장',{
-   ...(row?A.processRecords.parentOptions(p.id,row.id):{}),
-   draftContext:row?'process-item:'+row.id:'process-item-new:'+group
-  });
+ function addItem(p,group){
+  if(!p||!A.permitViews.canEdit(p))return A.toast('일정을 등록할 권한을 확인해 주세요.');
+  const identity=A.field('name',scheduleLabels.name)+A.field('status',scheduleLabels.status,'','select',scheduleStatuses);
+  const dates=['plannedStart','actualStart','plannedEnd','actualEnd']
+   .map(key=>A.field(key,scheduleLabels[key],'','date')).join('');
+  const fields=`<div class="process-item-fields"><div class="process-item-identity">${identity}</div>
+   <div class="process-new-dates">${dates}</div></div>`;
+  A.form('공정 일정 등록',fields,values=>saveNew(p.id,group,values),'저장',{draftContext:'process-item-new:'+group});
  }
  A.on('process-map-detail',button=>{
   const item=button.closest('[data-process-item]'),panel=item?.closest('[data-process-map]');
@@ -589,16 +627,14 @@
    return A.processRecords.open(p,row.record);
   });
  });
- function withSchedule(button,callback){
+ A.on('process-item-open',button=>{
   const p=A.current(),row=live(p?.processScheduleItems).find(record=>record.id===button.dataset.id);
   if(!row)return A.toast('일정을 찾을 수 없습니다.');
-  return callback(p,row);
- }
- A.on('process-item-open',button=>withSchedule(button,A.processRecords.open));
- A.on('process-item-edit',button=>withSchedule(button,editItem));
- A.on('process-item-add',b=>editItem(A.current(),null,b.dataset.group));
+  return A.processRecords.open(p,row);
+ });
+ A.on('process-item-add',button=>addItem(A.current(),button.dataset.group));
  A.on('process-item-delete',b=>{const p=A.current(),row=live(p?.processScheduleItems).find(r=>r.id===b.dataset.id);if(!row||!A.permitViews.canEdit(p))return A.toast('삭제할 일정과 권한을 확인해 주세요.');const baseline=JSON.stringify(row);A.confirmDelete(row.name,()=>saveItem(p.id,row.id,baseline,{name:row.name,deletedAt:new Date().toISOString()}));});
  function openConstruction(p){if(A.permitViews.canEdit(p))return A.permitViews.openConstructionEditor(p);const c=p.construction||{};A.modal('착공·준공 일정',A.table(['항목','계획','실제'],[['착공',E(date(c.plannedStart)),E(date(c.actualStart))],['준공',E(date(c.revisedCompletion||c.plannedCompletion)),E(date(c.actualCompletion))]]));}
  A.on('process-construction-open',()=>openConstruction(A.current()));
- A.processMap={groups,summary,renderSummary,axisFor,axisForGroups,render,scheduleTables,scheduleDateDelta,orderedRows,orderTable,validate,saveItem,saveNew};
+ A.processMap={groups,summary,renderSummary,axisFor,axisForGroups,render,scheduleTables,scheduleField,scheduleDateDelta,orderedRows,orderTable,validate,saveItem,saveNew};
 })(App);

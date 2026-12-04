@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const handlers=new Map();
-const A={on(name,handler){handlers.set(name,handler);},today:'2026-11-25',ui:{},legal:{isDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s}};
+const handlers=new Map(),inlineHandlers=new Map();
+const A={onInline(name,handler){inlineHandlers.set(name,handler);},on(name,handler){handlers.set(name,handler);},today:'2026-11-25',ui:{},legal:{isDate:s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s}};
 vm.runInNewContext(fs.readFileSync('src/process-map.js','utf8'),{App:A,document:{},window:{},Date,Intl,Set,Map,console});
 const p={id:'P',permits:[{id:'permit',name:'허가'}],construction:{plannedStart:'2027-01-02',plannedCompletion:'2028-12-31',actualStart:''},processScheduleItems:[{id:'d',group:'design',name:'실시설계',plannedStart:'2026-12-28',plannedEnd:'2027-01-18',actualStart:'2026-12-30',actualEnd:''},{id:'c',group:'construction',name:'골조',plannedStart:'2027-04-01',plannedEnd:'2027-06-01'},{id:'deleted',group:'design',deletedAt:'x'}]};
 const before=JSON.stringify(p),groups=A.processMap.groups(p),axis=A.processMap.axisForGroups(groups);
@@ -75,3 +75,45 @@ A.processRecords={open:(project,row)=>opened.push(row.id)};
 A.permitViews.canEdit=()=>false;
 handlers.get('process-item-open')({dataset:{id:'estimate'}});
 assert.deepEqual(opened,['estimate']);
+
+// Both list and map enter the same detail; only new schedules need a separate form.
+assert.equal(handlers.has('process-item-edit'),false);
+let registered;
+A.current=()=>p;
+A.permitViews.canEdit=()=>true;
+A.table=(head,rows)=>rows.flat().join(' ');
+A.field=(key,label)=>label;
+A.form=(title,html)=>{registered={title,html};};
+handlers.get('process-item-add')({dataset:{group:'design'}});
+assert.equal(registered.title,'공정 일정 등록');
+for(const label of ['계획시작일','실제시작일','계획완료일','실제완료일'])assert.ok(registered.html.includes(label));
+
+
+// A cell saves only its own value even if the user has added a progress record.
+A.ui.projectId=p.id;
+A.editable=field=>field;
+const row=p.processScheduleItems.find(item=>item.id==='d');
+const inline=inlineHandlers.get('processScheduleField');
+assert.equal(typeof inline,'function');
+const edit=field=>{
+ const descriptor=A.processMap.scheduleField(p,row,field);
+ return value=>inline({project:p,id:row.id,field,value,capabilityBasis:descriptor.capabilityBasis});
+};
+const setDate=edit('plannedStart');
+row.progressRecords=[{id:'one',content:'공정 회의 내용'}];
+setDate('2026-12-27');
+assert.equal(row.plannedStart,'2026-12-27');
+assert.deepEqual(row.progressRecords,[{id:'one',content:'공정 회의 내용'}]);
+const changed=edit('plannedStart');
+row.plannedStart='2026-12-26';
+assert.throws(()=>changed('2026-12-25'));
+assert.equal(row.plannedStart,'2026-12-26');
+const removed=edit('status');
+row.deletedAt='2026-12-01';
+assert.throws(()=>removed('완료'));
+delete row.deletedAt;
+const readOnly=edit('name');
+A.permitViews.canEdit=()=>false;
+assert.throws(()=>readOnly('변경'));
+assert.equal(row.name,'설계 변경');
+console.log('PASS LOCAL-UI-377 direct edit, progress preservation, conflict, deletion and permission guards');

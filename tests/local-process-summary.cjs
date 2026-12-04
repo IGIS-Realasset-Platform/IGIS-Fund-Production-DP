@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const A={on(){},today:'2026-11-25',ui:{}};
+const A={onInline(){},on(){},today:'2026-11-25',ui:{}};
 vm.runInNewContext(fs.readFileSync('src/process-map.js','utf8'),{App:A,document:{},window:{},Date,Intl,Set,Map,console});
 assert.equal(typeof A.processMap.summary,'function','automatic summary must exist');
 const p={id:'one',construction:{plannedStart:'2020-01-01',plannedCompletion:'2020-12-31',plannedProgress:25,actualProgress:12},permits:[

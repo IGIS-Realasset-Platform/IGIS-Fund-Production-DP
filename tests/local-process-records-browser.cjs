@@ -34,6 +34,9 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   const open = () => row.getByRole('button',{name:legacy.name,exact:true}).click();
   await row.waitFor();
   assert.equal(await row.getByRole('button',{name:legacy.name,exact:true}).count(),1,'일정명을 누르면 상세를 열 수 있어야 합니다.');
+  const inlineField=(surface,key)=>surface.locator('[data-inline-entity="processScheduleField"][data-inline-field="'+key+'"]');
+  const tableFields=['status','plannedStart','actualStart','plannedEnd','actualEnd'];
+  for(const key of tableFields)assert.equal(await inlineField(row,key).count(),1,'본표 값 직접 편집 '+key);
   const detail = dialog.locator('[data-process-record-detail]');
   const recordCards = dialog.locator('[data-process-progress-record]');
   const button = (root,name) => root.getByRole('button',{name,exact:true});
@@ -42,6 +45,19 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   async function save(){
    const response = page.waitForResponse(r=>r.url()===origin+'/api/workspace' && r.request().method()==='PUT');
    await dialog.locator('button[type=submit]').click();
+   assert.equal((await response).ok(),true);
+   await page.evaluate(()=>App.cloudPersistence.wait());
+  }
+  async function beginEdit(surface,key){
+   const field=inlineField(surface,key);
+   await field.locator('[data-inline-command="edit"]').click();
+   const control=field.locator('[data-inline-control]');
+   await control.waitFor();
+   return control;
+  }
+  async function commitField(control){
+   const response=page.waitForResponse(r=>r.url()===origin+'/api/workspace'&&r.request().method()==='PUT');
+   await control.press('Enter');
    assert.equal((await response).ok(),true);
    await page.evaluate(()=>App.cloudPersistence.wait());
   }
@@ -58,6 +74,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   }
   const siteRow=page.locator('[data-process-record="'+sibling.id+'"]');
   const pairs=row.locator('.process-schedule-dates'),siteDates=siteRow.locator('.process-schedule-dates');
+  assert.deepEqual(await pairs.locator('dt').allTextContents(),['계획시작일','실제시작일','계획완료일','실제완료일']);
   assert.deepEqual(await pairs.first().locator('time').evaluateAll(nodes=>nodes.map(n=>n.dateTime)),[legacy.plannedStart,legacy.actualStart]);
   assert.match(await pairs.first().locator('.lp-date-delta.is-late').innerText(),/4일/);
   assert.equal(await pairs.last().locator('.lp-date-delta').count(),0);
@@ -120,22 +137,47 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   assert.equal(finished.result,result);
   assert.equal(finished.completed,true);
   for(const key of ['detail','status','plannedStart','plannedEnd','actualStart','actualEnd'])assert.equal(stored[key],legacy[key]);
-  await button(row,'수정').click();
-  assert.equal(await dialog.locator('[name=name]').inputValue(),legacy.name);
-  await dialog.locator('[name=name]').fill('취소할 일정명');
-  await page.keyboard.press('Escape');
-  await dialog.locator('[data-action="draft-close"]').click();
-  await dialog.waitFor({state:'hidden'});
+  assert.equal(await row.locator('[data-action="process-item-edit"]').count(),0);
+  const canceledEnd=await beginEdit(row,'plannedEnd');
+  await canceledEnd.fill('2026-08-31');
+  await canceledEnd.press('Enter');
+  assert.match(await page.locator('#inline-input-error').innerText(),/완료일은 시작일보다 빠를 수 없습니다/);
+  assert.equal(await canceledEnd.inputValue(),'2026-08-31');
   assert.deepEqual(await readRow(legacy.id),stored);
+  await page.locator('[data-inline-command="cancel"]:visible').click();
+  assert.deepEqual(await readRow(legacy.id),stored);
+  const actualStart='2026-09-09',plannedEnd='2027-01-15',updatedName='조경 실시설계 검토';
+  const start=await beginEdit(row,'actualStart');
+  await start.fill(actualStart);
+  await commitField(start);
+  assert.match(await pairs.first().locator('.lp-date-delta.is-late').innerText(),/8일/);
   await mapBar.click();
-  await button(dialog,'일정 수정').click();
-  const updatedName='조경 실시설계 검토';
-  await dialog.locator('[name=name]').fill(updatedName);
-  await save();
   await detail.waitFor();
-  assert.ok((await dialog.innerText()).includes(updatedName));
+  assert.equal(await dialog.locator('[data-action="process-item-edit"]').count(),0);
+  for(const key of ['name',...tableFields])assert.equal(await inlineField(detail,key).count(),1,'상세 값 직접 편집 '+key);
+  const canceledName=await beginEdit(detail,'name');
+  await canceledName.fill('취소할 일정명');
+  await canceledName.press('Escape');
+  assert.equal(await inlineField(detail,'name').innerText(),legacy.name);
+  const name=await beginEdit(detail,'name');
+  await name.fill(updatedName);
+  await commitField(name);
+  assert.equal(await inlineField(detail,'name').innerText(),updatedName);
+  const end=await beginEdit(detail,'plannedEnd');
+  await end.fill(plannedEnd);
+  await commitField(end);
+  assert.equal(await inlineField(detail,'plannedEnd').getAttribute('data-inline-value'),plannedEnd);
+  const status=await beginEdit(detail,'status');
+  await status.selectOption('보류');
+  await commitField(status);
+  assert.equal(await inlineField(detail,'name').innerText(),updatedName);
+  assert.equal(await inlineField(detail,'status').innerText(),'보류');
+  assert.equal(await recordCards.count(),2);
+  assert.ok((await recent.innerText()).includes(result));
   await closeDetail();
-  assert.deepEqual(await readRow(legacy.id),{...stored,name:updatedName});
+  assert.deepEqual(await readRow(legacy.id),{...stored,name:updatedName,status:'보류',actualStart,plannedEnd});
+  assert.match(await mapBar.getAttribute('aria-label'),/2027\.01\.15/);
+  assert.equal(await inlineField(row,'status').innerText(),'보류');
   assert.deepEqual(await readRow(sibling.id),sibling);
 
   // The server issues read-only capabilities for this browser context.
@@ -149,14 +191,15 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await page.reload();
   await row.waitFor();
   assert.equal(await page.evaluate(()=>App.canEditProject(App.current().id)),false);
-  assert.equal(await button(row,'수정').count(),0);
+  assert.equal(await row.locator('[data-inline-command="edit"]').count(),0);
   await button(row,updatedName).click();
   await detail.waitFor();
   assert.equal(await recordCards.count(),2);
   assert.ok((await recent.innerText()).includes(result));
+  assert.equal(await dialog.locator('[data-inline-command="edit"]').count(),0);
   assert.equal(await dialog.getByRole('button',{name:/추가|수정|삭제/}).count(),0);
   await closeDetail();
-  console.log('PASS 기록 단독·누적 저장, 최신 본문, 조치 기한·담당·완료, 새로고침, 수정·취소, 읽기 전용');
+  console.log('PASS 본표·상세 직접 편집, 날짜 오류·취소, 맵 연동, 기록·조치 보존, 새로고침·읽기 전용');
   assert.deepEqual(errors,[]);
  } finally {
   await browser?.close();

@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const clone=value=>JSON.parse(JSON.stringify(value));
 const actions={},calls=[],forms=[];
+const scheduleFields=[];
 let editable=true,modal=null,uid=0;
 const p={id:'P',processScheduleItems:[{id:'D',group:'design',name:'실시설계',status:'진행 중',plannedStart:'2026-10-01',plannedEnd:'2026-12-31',actualStart:'2026-10-05',actualEnd:'',detail:'날짜가 없는 기존 내용',custom:{keep:true}}]};
 const q={id:'Q',processScheduleItems:[]};
@@ -16,6 +17,12 @@ const A={state:{projects:[p,q],auditEvents:[]},current:()=>current,permitViews:{
  modal:(title,body,footer,options)=>{modal={title,body,footer,options};calls.push(modal);},form:(...args)=>forms.push(args),
  formParentOptions:returnTo=>({returnTo}),modalReturnContext:()=>null,closeModal:()=>{modal=null;},toast:message=>calls.push(message)};
 const source=fs.readFileSync('src/process-records.js','utf8');
+A.processMap={scheduleField:(project,item,key,display)=>{
+ const labels={name:'일정명',status:'상태',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
+ scheduleFields.push({projectId:project.id,id:item.id,key});
+ const content=display??A.esc(item[key]||'—');
+ return `<span ${editable?'data-inline-entity="processScheduleField"':''} data-inline-field="${key}" aria-label="${labels[key]}">${content}</span>`;
+}};
 vm.runInNewContext(source,{App:A,document:{getElementById:()=>dialog},Date,JSON,Map,Set,console,queueMicrotask:fn=>fn()});
 const api=A.processRecords,row=()=>p.processScheduleItems[0],baseline=()=>JSON.stringify(row());
 assert.deepEqual(JSON.parse(JSON.stringify(api.overview(row()))),{latest:'날짜가 없는 기존 내용',openCount:0});
@@ -44,8 +51,27 @@ assert.equal(JSON.stringify(A.state),unchanged);
 editable=false;assert.throws(()=>api.saveRecord('P','D',baseline(),null,{date:'2026-11-03',content:'권한없음'}));
 api.open(p,row());assert(!modal.body.includes('process-record-add'));assert(!modal.body.includes('process-action-add'));assert(!modal.footer.includes('process-item-edit'));
 editable=true;current=q;assert.throws(()=>api.saveRecord('P','D',baseline(),null,{date:'2026-11-03',content:'다른사업'}));current=p;
-api.open(p,row());assert(modal.body.includes('data-process-record-detail="D"'));assert(modal.body.includes('기존 진행내용'));assert(modal.body.includes('첫 검토'));assert(modal.footer.includes('process-item-edit'));
-const parent=api.parentOptions('P','D');assert.equal(typeof parent.returnTo,'function');parent.returnTo();assert.equal(modal.title,'실시설계');
+scheduleFields.length=0;
+api.open(p,row());assert(modal.body.includes('data-process-record-detail="D"'));assert(modal.body.includes('기존 진행내용'));assert(modal.body.includes('첫 검토'));assert(!modal.footer.includes('process-item-edit'));
+assert.equal(modal.title,'일정 상세');
+assert.deepEqual(scheduleFields.map(item=>item.key),['name','status','plannedStart','actualStart','plannedEnd','actualEnd']);
+assert(scheduleFields.every(item=>item.projectId==='P'&&item.id==='D'));
+for(const label of ['계획시작일','실제시작일','계획완료일','실제완료일'])assert(modal.body.includes(`aria-label="${label}"`));
+const visibleDates=modal.body.match(/<table[^>]*process-record-dates[^>]*>([\s\S]*?)<\/table>/)?.[1]||'';
+assert.deepEqual([...visibleDates.matchAll(/<dt>([^<]+)<\/dt>/g)].map(match=>match[1]),['계획시작일','실제시작일','계획완료일','실제완료일']);
+assert.equal((visibleDates.match(/<td>/g)||[]).length,4);
+assert(!visibleDates.includes('<thead>'));
+assert.equal((modal.body.match(/실시설계/g)||[]).length,1);
+assert.equal(typeof modal.options.refreshInlineBody,'function');
+const refresh=modal.options.refreshInlineBody;
+row().name='실시설계 변경';row().plannedEnd='2027-01-01';
+const refreshed=refresh();
+assert(refreshed.includes('실시설계 변경'));assert(!refreshed.includes('2026.12.31'));assert(refreshed.includes('2027.01.01'));assert(refreshed.includes('첫 검토'));
+row().name='실시설계';row().plannedEnd='2026-12-31';
+editable=false;assert(!refresh().includes('data-inline-entity'));assert(refresh().includes('첫 검토'));editable=true;
+current=q;assert(!refresh().includes('data-inline-entity'));assert(!refresh().includes('첫 검토'));current=p;
+row().deletedAt='2026-11-04';assert(!refresh().includes('data-inline-entity'));delete row().deletedAt;
+const parent=api.parentOptions('P','D');assert.equal(typeof parent.returnTo,'function');parent.returnTo();assert.equal(modal.title,'일정 상세');
 actions['process-record-add']({dataset:{projectId:'P',id:'D'}});assert.equal(forms.at(-1)[0],'진행 기록 추가');assert.equal(typeof forms.at(-1)[4].returnTo,'function');
 const errorsBefore=A.state.auditEvents.length;const originalAudit=A.audit;A.audit=()=>{throw Error('저장 실패');};
 assert.throws(()=>api.saveRecord('P','D',baseline(),null,{date:'2026-11-04',content:'실패 원복'}));A.audit=originalAudit;
@@ -55,4 +81,4 @@ api.removeRecord('P','D',baseline(),first.id);assert.equal(api.overview(row()).l
 api.removeRecord('P','D',baseline(),older.id);assert.equal(api.overview(row()).latest,before.detail);assert.equal(row().detail,before.detail);
 const duplicate=clone(row());p.processScheduleItems.push(duplicate);assert.throws(()=>api.saveRecord('P','D',baseline(),null,{date:'2026-11-04',content:'중복ID'}));p.processScheduleItems.pop();
 row().deletedAt='2026-11-05';assert.throws(()=>api.saveRecord('P','D',baseline(),null,{date:'2026-11-04',content:'삭제대상'}));
-console.log('PASS LOCAL-UI-376 chronological records, multiple actions, completion/reopen, legacy/date preservation, readonly, stale/missing/duplicate targets, project isolation, rollback, parent return');
+console.log('PASS LOCAL-UI-376/377 records/actions CRUD, six shared detail fields, fresh inline body, legacy/date preservation, readonly, stale/missing/duplicate targets, project isolation, rollback, parent return');

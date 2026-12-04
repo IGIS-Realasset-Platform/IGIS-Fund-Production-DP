@@ -130,3 +130,18 @@
 .process-record-form>.field{min-width:0;margin:0}
 .process-record-form :is(input,textarea,select){width:100%;min-width:0}
 @media(max-width:600px){.process-record-identity{gap:10px}.process-record-action-facts{grid-template-columns:minmax(0,1fr)}.process-progress-record{padding:12px}.process-record-heading{flex-wrap:wrap}.process-record-tools{gap:4px}.process-record-detail .process-record-dates :is(th,td){font-size:12px;padding-inline:5px}}
+/* LOCAL-UI-377: edit the same schedule fields in its detail without a second form. */
+.process-record-identity>.process-record-name{grid-column:1/-1}
+.process-record-identity>div{align-items:baseline}
+.process-record-detail .cell-editable{min-width:0;max-width:100%}
+.process-record-detail .cell-value-trigger{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.process-record-name .cell-editable{display:block}
+.process-record-name .cell-value-trigger{text-align:left}
+.process-record-detail .cell-editable.is-editing{width:100%;min-width:0}
+.process-record-detail .cell-edit-input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.process-record-dates .cell-editable,.process-record-dates .readonly-value{white-space:nowrap}
+.process-record-dates .cell-value-trigger{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dp-dialog .process-record-detail .process-record-dates td{width:50%;padding:10px 12px;text-align:left;vertical-align:top;font-weight:400}
+.process-record-dates dl{display:grid;gap:6px;min-width:0}
+.process-record-dates dt{font-size:12px;line-height:1.5;color:var(--muted,#626b7a)}
+@media(max-width:600px){.process-record-dates .cell-edit-input{font-size:12px;padding-inline:3px}}

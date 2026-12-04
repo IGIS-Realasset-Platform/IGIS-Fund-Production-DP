@@ -23,17 +23,26 @@ const delayedDesign=page.locator('[data-process-item-group="design"]').filter({h
 assert.ok(await delayedDesign.count()>0);
 assert.equal(await delayedDesign.locator('.process-item-status').filter({hasText:/^예정$/}).count(),0);
 const dialog=page.locator('#app-dialog');
+const inlineField=(surface,key)=>surface.locator('[data-inline-entity="processScheduleField"][data-inline-field="'+key+'"]');
+const beginEdit=async(surface,key)=>{
+ const field=inlineField(surface,key);
+ await field.locator('[data-inline-command="edit"]').click();
+ return field.locator('[data-inline-control]');
+};
+const dateLabels=['계획시작일','실제시작일','계획완료일','실제완료일'];
 const checkComparison=async row=>{
- await dialog.locator('.process-item-dates').waitFor();
- assert.deepEqual(await dialog.locator('.process-item-dates th').allTextContents(),['구분','계획','실제']);
- assert.deepEqual(await dialog.locator('.process-item-dates tbody tr').evaluateAll(rows=>rows.map(tr=>[tr.cells[0].textContent,...[...tr.querySelectorAll('input')].map(input=>input.name)])),[
-  ['시작일','plannedStart','actualStart'],['완료일','plannedEnd','actualEnd']
- ]);
- for(const field of ['name','status','plannedStart','plannedEnd','actualStart','actualEnd'])assert.equal(await dialog.locator(`[name="${field}"]`).inputValue(),row[field]||'');
- const layout=await dialog.locator('.process-item-fields').evaluate(el=>{
-  const rect=el.getBoundingClientRect(),body=el.closest('.dialog-body').getBoundingClientRect();
-  const dates=[...el.querySelectorAll('.process-item-dates tbody input')].map(input=>input.getBoundingClientRect());
-  return {fits:rect.left>=body.left&&rect.right<=body.right&&rect.top>=body.top-1&&rect.bottom<=body.bottom+1,compares:Math.abs(dates[0].top-dates[1].top)<1&&Math.abs(dates[2].top-dates[3].top)<1&&dates[0].right<dates[1].left&&dates[2].right<dates[3].left};
+ const dates=dialog.locator('.process-item-dates');
+ await dates.waitFor();
+ assert.deepEqual(await dates.locator('dt').allTextContents(),dateLabels);
+ assert.deepEqual(await dates.locator('dd [data-inline-field]').evaluateAll(fields=>fields.map(f=>f.dataset.inlineField)),
+  ['plannedStart','actualStart','plannedEnd','actualEnd']);
+ for(const field of ['name','status','plannedStart','plannedEnd','actualStart','actualEnd'])
+  assert.equal(await inlineField(dialog,field).getAttribute('data-inline-value'),row[field]||'');
+ const layout=await dates.evaluate(table=>{
+  const rect=table.getBoundingClientRect(),body=table.closest('.dialog-body').getBoundingClientRect();
+  const cells=[...table.querySelectorAll('td')].map(cell=>cell.getBoundingClientRect());
+  return {fits:rect.left>=body.left-1&&rect.right<=body.right+1,
+   compares:Math.abs(cells[0].top-cells[1].top)<1&&Math.abs(cells[2].top-cells[3].top)<1&&cells[0].left<cells[1].left&&cells[2].left<cells[3].left};
  });
  assert.deepEqual(layout,{fits:true,compares:true});
 };
@@ -47,9 +56,12 @@ async function checkComparisonOpen(group,viewport){
  await dialog.locator('[data-process-record-detail]').waitFor();
  assert.ok((await dialog.innerText()).includes(row.name));
  if(row.detail)assert.ok((await dialog.innerText()).includes(row.detail));
- await dialog.locator('[data-action="process-item-edit"]').click();
+ assert.equal(await dialog.locator('[data-action="process-item-edit"]').count(),0);
  await checkComparison(row);
- await page.keyboard.press('Escape');
+ const name=await beginEdit(dialog,'name');
+ assert.equal(await name.inputValue(),row.name);
+ await name.press('Escape');
+ assert.equal(await inlineField(dialog,'name').innerText(),row.name);
  await dialog.locator('[data-process-record-detail]').waitFor();
  await page.keyboard.press('Escape');
  await dialog.waitFor({state:'hidden'});
@@ -69,20 +81,36 @@ await page.evaluate(()=>{window.processCanEdit=App.permitViews.canEdit;App.permi
 await page.locator(`[data-process-item="${readOnly.id}"] .process-item-title`).click();
 await dialog.locator('.process-item-dates').waitFor();
 const shownDate=value=>value?.replaceAll('-','.')||'—';
-assert.deepEqual(await dialog.locator('.process-item-dates tbody tr').evaluateAll(rows=>rows.map(tr=>[...tr.cells].map(cell=>cell.textContent))),[
- ['시작일',shownDate(readOnly.plannedStart),shownDate(readOnly.actualStart)],
- ['완료일',shownDate(readOnly.plannedEnd),shownDate(readOnly.actualEnd)]
-]);
+assert.deepEqual(await dialog.locator('.process-item-dates dt').allTextContents(),dateLabels);
+assert.deepEqual(await dialog.locator('.process-item-dates dd').allTextContents(),
+ [readOnly.plannedStart,readOnly.actualStart,readOnly.plannedEnd,readOnly.actualEnd].map(shownDate));
+assert.equal(await dialog.locator('[data-inline-command="edit"]').count(),0);
 for(const value of [readOnly.name,readOnly.status,readOnly.detail].filter(Boolean))assert.ok((await dialog.innerText()).includes(value));
 assert.equal(await dialog.locator('[data-action="process-item-edit"]').count(),0);
 assert.equal(await dialog.locator('input,select,textarea').count(),0);
 await page.keyboard.press('Escape');
 await dialog.waitFor({state:'hidden'});
-await page.evaluate(()=>{App.permitViews.canEdit=window.processCanEdit;delete window.processCanEdit;});
-const id=await page.locator('[data-process-schedule="design"] [data-process-record]').first().getAttribute('data-process-record');await page.locator('[data-process-record="'+id+'"] [data-action="process-item-edit"]').click();await page.locator('#app-dialog[open] input[name="name"]').waitFor();assert.equal(await page.locator('#app-dialog select[name="status"]').inputValue(),workRows.find(row=>row.id===id).status||'');await page.keyboard.press('Escape');assert.equal(await page.locator('[data-process-item]').count(),scopedTotal);
-// Isolated browser-only writes: same form/save handlers, persistence replaced; never write workspace.
+await page.evaluate(()=>{App.permitViews.canEdit=window.processCanEdit;delete window.processCanEdit;App.render();});
+const row=page.locator('[data-process-schedule="design"] [data-process-record]').first();
+const id=await row.getAttribute('data-process-record');
+assert.equal(await row.locator('[data-action="process-item-edit"]').count(),0);
+const original=workRows.find(item=>item.id===id);
+const status=await beginEdit(row,'status');
+assert.equal(await status.inputValue(),original.status||'');
+await status.press('Escape');
+assert.equal(await page.locator('[data-process-item]').count(),scopedTotal);
+// Isolated browser-only writes: retain save and render behavior without writing workspace.
 await page.evaluate(()=>{App.transaction=fn=>fn();App.audit=()=>{};});
-await page.locator('[data-process-record="'+id+'"] [data-action="process-item-edit"]').click();await page.locator('#app-dialog input[name="name"]').fill('QA 설계 일정 변경');await page.locator('#app-dialog input[name="plannedEnd"]').fill('2027-12-01');assert.equal(await dialog.locator('[name="detail"]').count(),0);await page.locator('#app-dialog button[type="submit"]').click();await page.locator('#app-dialog').waitFor({state:'hidden'});
+await row.getByRole('button',{name:original.name,exact:true}).click();
+const name=await beginEdit(dialog,'name');
+await name.fill('QA 설계 일정 변경');
+await name.press('Enter');
+assert.equal(await inlineField(dialog,'name').innerText(),'QA 설계 일정 변경');
+await page.keyboard.press('Escape');
+await dialog.waitFor({state:'hidden'});
+const end=await beginEdit(row,'plannedEnd');
+await end.fill('2027-12-01');
+await end.press('Enter');
 assert.equal(await page.locator(`[data-process-item="${id}"] .process-item-preview`).count(),0);
 assert((await page.locator('[data-process-record="'+id+'"]').innerText()).includes('QA 설계 일정 변경'));assert((await page.locator('[data-process-item="'+id+'"]').innerText()).includes('QA 설계 일정 변경'));assert((await page.locator('[data-process-item="'+id+'"] .permit-timeline-period.planned').getAttribute('aria-label')).includes('2027.12.01'));
 await page.locator('[data-action="process-item-add"][data-group="design"]').click();await page.locator('#app-dialog input[name="name"]').fill('QA 추가 일정');await page.locator('#app-dialog input[name="plannedStart"]').fill('2027-12-02');await page.locator('#app-dialog input[name="plannedEnd"]').fill('2027-12-10');await page.locator('#app-dialog button[type="submit"]').click();await page.locator('#app-dialog').waitFor({state:'hidden'});assert.equal(await page.locator('[data-process-schedule="design"] [data-process-record]').count(),totals[1]+1);assert.equal(await page.locator('[data-process-item]').count(),scopedTotal+1);
