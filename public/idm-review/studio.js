@@ -617,7 +617,7 @@ function decorateOverview(_app, content, project){
   const marker=steps[index].querySelector('.dp-timeline-marker');
   if(marker){
    const badge=document.createElement('span');
-   badge.className='studio-timeline-current';
+   badge.className='studio-timeline-current timeline-current-badge';
    badge.style.left=`${50+(position-index)*100}%`;
    badge.textContent='현재 · '+reference.slice(5).replace('-','.');
    badge.setAttribute('aria-label','현재 기준일 '+reference.replaceAll('-','.'));
