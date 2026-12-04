@@ -45,6 +45,11 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   assert.deepEqual(await page.locator('.subtabs [data-tab]').allTextContents(),
    ['전체공정','부지·토지계약','인허가·심의','설계·시공','분양·매각','개발업 등록']);
   assert.deepEqual(await groups(), ['permits','design','construction']);
+  await tab('design-construction').click();
+  const topCards=page.locator('[data-design-construction-workspace] > .panel > .panel-header h2');
+  assert.deepEqual((await topCards.allTextContents()).slice(0,4),['공정 MAP','착공·준공 일정','설계 일정','시공 일정']);
+  assert.equal(await page.locator('[data-construction-schedule]').count(),1);
+  await tab('construction').click();
   const counts=page.getByRole('region',{name:'인허가 진행중'}).locator('.construction-progress-values > div');
   for(const [label,color] of [['신청 후미승인','rgb(227, 36, 54)'],['미신청','rgb(103, 113, 129)']]){
    const value=counts.filter({hasText:label}).locator('.construction-metric-value');
