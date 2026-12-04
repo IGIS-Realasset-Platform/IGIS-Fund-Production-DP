@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const {mkdtemp, copyFile, rm} = require('node:fs/promises');
 const {tmpdir} = require('node:os');
 const {join} = require('node:path');
+const {PNG} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/pngjs');
 const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 
 (async () => {
@@ -13,7 +14,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   server = await startPreview({port:0,directory});
   const origin = 'http://127.0.0.1:'+server.address().port;
   browser = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
-  const page = await browser.newPage({viewport:{width:1600,height:1000}});
+  const page = await browser.newPage({viewport:{width:1600,height:1000},reducedMotion:'reduce'});
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -77,6 +78,18 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
      assert.ok(Math.abs(line.offset)<0.6);
      assert.equal(line.width,3);
      assert.equal(line.color,marker.color);
+    }
+    // Sample just the line at the sticky header boundary, including both adjacent rows of pixels.
+    await map.scrollIntoViewIfNeeded();
+    const clip=await map.evaluate(panel=>{
+     const line=panel.querySelector('.process-today-head > i').getBoundingClientRect();
+     const header=panel.querySelector('thead tr:nth-child(2) .process-axis-cell').getBoundingClientRect();
+     return {x:Math.floor(line.left+line.width/2),y:Math.floor(header.bottom)-3,width:1,height:7};
+    });
+    const strip=PNG.sync.read(await page.screenshot({clip}));
+    const rgb=marker.color.match(/\d+/g).map(Number);
+    for(let y=0;y<strip.height;y++){
+     assert.deepEqual([...strip.data.subarray(y*4,y*4+3)],rgb,key+' '+mode+' 오늘선 머리글 경계 '+y);
     }
    }
    await map.locator('[data-action="process-map-zoom"][data-unit="month"]').click();

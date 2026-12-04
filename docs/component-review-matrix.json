@@ -816558,5 +816558,6 @@
 "LOCAL-UI-364":{"component":"인허가 목록 외곽 행 이동 버튼","browser":"local-process-order-browser.mjs"},
 "LOCAL-UI-365":{"component":"설계·시공 일정표 외곽 행 이동 버튼","browser":"local-process-order-browser.mjs"},
 "LOCAL-UI-366":{"component":"개요·공정 MAP 현재 날짜 말풍선","browser":"local-process-owner-tabs.cjs, local-process-map-style.cjs"},
-"LOCAL-UI-367":{"component":"공정 MAP 상단 눈금과 현재 날짜선","browser":"local-process-owner-tabs.cjs, local-process-map-style.cjs"}
+"LOCAL-UI-367":{"component":"공정 MAP 상단 눈금과 현재 날짜선","browser":"local-process-owner-tabs.cjs, local-process-map-style.cjs"},
+"LOCAL-UI-368":{"component":"오늘선 머리글·본문 경계","browser":"local-process-owner-tabs.cjs"}
 }

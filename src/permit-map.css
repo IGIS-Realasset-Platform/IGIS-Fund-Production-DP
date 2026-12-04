@@ -194,7 +194,8 @@
 }
 .process-today-head>.timeline-current-badge{top:calc(var(--process-upper-axis-height) / 2);transform:translate(-50%,-50%);z-index:1}
 .process-today-head>i,.process-today-line{position:absolute;bottom:0;width:3px;background:var(--blue);transform:translateX(-50%);pointer-events:none}
-.process-today-head>i{top:calc(var(--process-upper-axis-height) / 2)}
+/* Cross the sticky header border so both line segments paint through the seam. */
+.process-today-head>i{top:calc(var(--process-upper-axis-height) / 2);bottom:-2px}
 .process-today-line{top:58px;z-index:3}
 .process-map-table .process-unscheduled{background:repeating-linear-gradient(135deg,#d5595009 0px,#d5595009 6px,transparent 6px,transparent 12px)}
 .process-unscheduled-label{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:600;color:#aa6f68;pointer-events:none}
