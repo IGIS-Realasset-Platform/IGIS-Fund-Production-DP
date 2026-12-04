@@ -25,14 +25,21 @@ export function permitDateDifference(planned, actual) {
   return before == null || after == null ? null : (after - before) / 86400000;
 }
 
-// Shared by the permit list and the process map's actual-date column.
-export function scheduleDateDelta(planned, actual) {
+// Standalone preview embeds can render permits without loading the platform bundle.
+function standaloneDateDelta(planned, actual) {
   const days = permitDateDifference(planned, actual);
   if (days == null) return null;
   const direction = days > 0 ? 'late' : days < 0 ? 'early' : 'same';
   const text = days > 0 ? `▲ ${days}일` : days < 0 ? `▼ ${Math.abs(days)}일` : '계획대로';
-  const delta = element('span', 'lp-date-delta is-' + direction, text);
-  delta.setAttribute('aria-label', days > 0 ? `계획보다 ${days}일 늦음` : days < 0 ? `계획보다 ${Math.abs(days)}일 빠름` : '계획과 동일');
+  return {direction, text, label:days > 0 ? `계획보다 ${days}일 늦음` : days < 0 ? `계획보다 ${Math.abs(days)}일 빠름` : '계획과 동일'};
+}
+
+export function scheduleDateDelta(planned, actual) {
+  const describe = typeof App === 'undefined' ? standaloneDateDelta : App.processMap?.scheduleDateDelta || standaloneDateDelta;
+  const value = describe(planned, actual);
+  if (!value) return null;
+  const delta = element('span', 'lp-date-delta is-' + value.direction, value.text);
+  delta.setAttribute('aria-label', value.label);
   return delta;
 }
 

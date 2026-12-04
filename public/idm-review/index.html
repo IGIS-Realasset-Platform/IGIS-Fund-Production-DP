@@ -841,6 +841,65 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .permit-workspace{display:flex;flex-direction:column;gap:0;min-width:0}.permit-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin-bottom:12px}.permit-workspace-heading h2{font-size:18px;color:var(--navy)}.permit-workspace-additions,.permit-workspace-views{display:flex;align-items:center;gap:8px;min-width:0}.permit-workspace-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px;min-width:0}.permit-workspace-views .btn{min-width:70px}.permit-workspace-list{margin:0;overflow:hidden}.permit-workspace-list>.permit-status-filters{margin:0;padding:10px 12px;border-bottom:1px solid var(--line);gap:6px}.permit-workspace-list>.table-wrap{border-radius:0}.permit-workspace-list .permit-core-table{min-width:1000px}.permit-workspace-list .permit-core-table th,.permit-workspace-list .permit-core-table td{height:38px}.permit-workspace-list .permit-status-filters .btn{height:28px;padding:0 9px}.construction-workspace{min-width:0}.construction-workspace>.panel{margin-bottom:16px}.construction-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:0 24px}.construction-summary>div{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.construction-summary>div:nth-last-child(-n+2){border-bottom:0}.construction-summary dt{font-weight:600;color:var(--navy)}.construction-summary dd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:0;min-width:0}.construction-summary dd>span{white-space:nowrap}.construction-workspace-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:16px}.construction-workspace-grid>.panel{margin:0}.construction-workspace-grid .table-wrap{max-height:none;overflow-y:visible}.construction-workspace-grid .dense-table{table-layout:fixed}.construction-workspace-grid .dense-table td,.construction-workspace-grid .dense-table th{white-space:normal;overflow-wrap:anywhere}.construction-workspace-grid .dense-table td:last-child{width:132px;white-space:nowrap}.construction-workspace .permit-progress-summary{gap:12px 20px;min-height:44px;padding:4px 0}.construction-batch-form{display:grid;gap:14px;min-width:0}.construction-input-section{min-width:0;margin:0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:5px}.construction-input-section>legend{padding:0 5px;font-size:16px;font-weight:600;color:var(--navy)}.construction-input-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;align-items:start;min-width:0}.construction-input-fields>.field{min-width:0}.construction-input-fields>.field>input,.construction-input-fields>.field>select,.construction-input-fields>.field>textarea{width:100%;min-width:0;max-width:100%}.construction-original-value{display:block;font-size:13px;color:var(--muted)}.construction-input-fields .field-error{color:var(--increase)}
 @media(max-width:1000px){.construction-workspace-grid{grid-template-columns:minmax(0,1fr)}.construction-summary{column-gap:16px}.construction-summary dd{gap:5px 12px}}@media(max-width:600px){.permit-workspace-heading{align-items:flex-start;flex-direction:column;gap:10px}.permit-workspace-additions{width:100%;justify-content:space-between}.permit-workspace-controls{align-items:center;gap:8px}.permit-workspace-controls>.btn{font-size:13px;padding:0 4px}.permit-workspace-list>.permit-status-filters{padding:8px;gap:5px}.permit-workspace-list .permit-status-filters .btn{font-size:13px;padding:0 7px}.construction-summary{grid-template-columns:minmax(0,1fr)}.construction-summary>div:nth-last-child(-n+2){border-bottom:1px solid var(--line)}.construction-summary>div:last-child{border-bottom:0}.construction-workspace .panel-header{align-items:flex-start;flex-wrap:wrap;gap:8px}.construction-input-fields{grid-template-columns:minmax(0,1fr)}.construction-input-fields>.field.full{grid-column:auto}}
 
+/* LOCAL-UI-376: schedule details, dated progress, and per-record action lists. */
+#app-dialog:has(.process-record-detail){width:min(680px,calc(100vw - 24px))}
+.process-record-detail{display:grid;gap:20px;min-width:0}
+.process-record-detail :is(h3,h4,h5,p,dl){margin:0}
+.process-record-detail :is(h3,h4,h5){font-size:14px;line-height:1.5;font-weight:600;color:var(--text,#1d1d1f)}
+.process-record-detail h3{font-size:15px}
+.process-record-identity{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px}
+.process-record-identity>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;min-width:0}
+.process-record-identity dt,.process-record-action-facts dt,.process-record-result dt{color:var(--muted,#626b7a);font-size:12px;line-height:1.5}
+.process-record-detail dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px;line-height:1.6}
+.process-record-detail>.table-wrap{margin:0;min-width:0;max-height:none;overflow-y:visible}
+.process-record-detail .process-record-dates{width:100%;min-width:0}
+.process-record-detail .process-record-dates td:not(:first-child){text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.process-record-legacy{display:grid;gap:8px;padding-bottom:18px;border-bottom:1px solid var(--line,#dce1e9)}
+.process-record-list{display:grid;gap:14px;min-width:0}
+.process-record-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.process-record-heading>strong{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;font-weight:600;line-height:1.6}
+.process-record-heading time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.process-record-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;flex-shrink:0}
+.process-record-tools .btn{font-size:12px;min-height:28px}
+.process-progress-record{display:grid;gap:12px;min-width:0;padding:14px;border:1px solid var(--line,#dce1e9);border-radius:8px;background:var(--surface,#fff)}
+.process-record-content{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65}
+.process-action-heading{padding-top:12px;border-top:1px solid var(--line,#dce1e9)}
+.process-record-actions{display:grid;gap:10px;min-width:0;margin:0;padding:0;list-style:none}
+.process-record-action{display:grid;gap:10px;min-width:0;padding:12px;background:var(--bg,#f5f6f8);border-radius:6px}
+.process-record-state{flex-shrink:0;border:1px solid var(--line,#dce1e9);border-radius:999px;padding:2px 7px;font-size:11px;line-height:1.5;color:var(--muted,#626b7a);background:var(--surface,#fff)}
+.process-record-action-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.process-record-action-facts>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
+.process-record-result{display:grid;gap:4px}
+.process-record-empty{font-size:13px;line-height:1.6;color:var(--muted,#626b7a)}
+.process-record-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.process-record-form>.field{min-width:0;margin:0}
+.process-record-form :is(input,textarea,select){width:100%;min-width:0}
+@media(max-width:600px){.process-record-identity{gap:10px}.process-record-action-facts{grid-template-columns:minmax(0,1fr)}.process-progress-record{padding:12px}.process-record-heading{flex-wrap:wrap}.process-record-tools{gap:4px}.process-record-detail .process-record-dates :is(th,td){font-size:12px;padding-inline:5px}}
+/* LOCAL-UI-377: edit the same schedule fields in its detail without a second form. */
+.process-record-identity>.process-record-name{flex-basis:100%;font-weight:600}
+.process-record-identity>.process-record-name dt{font-weight:400}
+.process-record-identity>div{align-items:baseline}
+.process-record-detail .cell-editable{min-width:0;max-width:100%}
+.process-record-detail .cell-value-trigger{max-width:100%}
+/* The shared value button has horizontal padding and negative margins.
+   Give dates and status their full text width, including that padding. */
+#app-dialog .process-record-detail :is([data-inline-type="date"],[data-inline-type="select"]) .cell-value-trigger{
+ width:max-content;max-width:none;white-space:nowrap;overflow-wrap:normal
+}
+.process-record-name .cell-editable{display:block}
+.process-record-name .cell-value-trigger{text-align:left;overflow-wrap:anywhere}
+.process-record-detail .cell-editable.is-editing{width:100%;min-width:0}
+.process-record-detail .cell-edit-input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.process-record-dates .cell-editable,.process-record-dates .readonly-value{white-space:nowrap}
+.process-record-dates dd{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dp-dialog .process-record-detail .process-record-dates td{width:50%;padding:10px 12px;text-align:left;vertical-align:top;font-weight:400}
+.process-record-dates dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;align-items:baseline;min-width:0}
+.process-record-dates dt{font-size:12px;line-height:1.5;color:var(--muted,#626b7a)}
+@media(max-width:600px){
+ .process-record-dates dl{grid-template-columns:minmax(0,1fr);gap:2px}
+ .process-record-dates .cell-edit-input{font-size:12px;padding-inline:3px}
+}
+
 .dp-registration-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dp-employee-field{display:flex;align-items:flex-end;gap:8px;min-width:0}.dp-employee-field>.field{flex:1;min-width:0}.dp-employee-field>.btn{flex:0 0 auto;white-space:nowrap}
 .dp-registration-evidence{margin:0;border:1px solid var(--line);border-radius:4px;padding:12px;min-width:0}
@@ -1087,12 +1146,28 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .dp-app #content .permit-map-table.permit-timeline-table.process-map-table tbody .permit-timeline-name .process-item-title{display:block;flex:0 1 auto;min-width:0;max-width:100%;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left;text-decoration:none;font-size:14px;font-weight:500;line-height:21px;color:#3e4653}
 .dp-app #content .process-map-table .process-item-status{flex-shrink:0;padding:2px 6px;border:1px solid #ccd1d9;border-radius:999px;background:#f0f2f5;font-size:10px;font-weight:700;line-height:15px;color:#68717e}
 .process-map-table .process-group-row :is(.permit-timeline-period,.permit-timeline-event){cursor:default}
+.process-schedule-table{table-layout:fixed;min-width:1080px}
 .process-schedule-table th,.process-schedule-table td{vertical-align:middle}
 .process-schedule-table td:nth-child(3),.process-schedule-table td:nth-child(4){font-size:12px;white-space:nowrap}
+.process-schedule-dates{display:grid;gap:2px;margin:0}
+.process-schedule-dates>div,.process-schedule-dates dd{display:flex;gap:6px;align-items:baseline}
+.process-schedule-dates dt{flex:none;color:#626c7d;font-size:11px}
+.process-schedule-dates dd{min-width:0;margin:0;font-variant-numeric:tabular-nums}
+.process-schedule-dates>div:has(input){flex-wrap:wrap}
+.process-schedule-dates dd:has(input) .lp-date-delta{display:none}
+.process-schedule-dates .lp-date-delta{font-size:12px;font-weight:650;color:#626c7d}
+.process-schedule-dates .lp-date-delta.is-late{color:#e12436}
+.process-schedule-dates .lp-date-delta.is-early{color:#0672e5}
+.process-schedule-table .btn.process-schedule-title,.process-schedule-table .btn.process-note-open{height:auto;max-width:100%;min-width:0;text-align:left;line-height:1.4;padding:0}
+.process-schedule-table .btn.process-schedule-title{font-weight:650;white-space:normal;overflow-wrap:anywhere}
+.process-schedule-table .btn.process-note-open{display:flex;align-items:baseline;gap:8px;width:100%;font-weight:400;color:inherit}
+.process-note-latest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.process-note-count{flex:none;white-space:nowrap;font-size:12px;font-weight:600;color:#435c9a}
 .process-row-actions{display:flex;justify-content:flex-end;gap:4px}
 .process-schedule-table .process-row-actions .btn.small{font-size:12px;height:26px;padding-inline:6px}
 .process-item-fields{display:grid;grid-column:1/-1;gap:14px;min-width:0}
 .process-item-identity{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.process-new-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .process-item-dates{table-layout:fixed}
 .process-item-dates :is(th,td){vertical-align:middle}
 .process-item-dates :is(th,td):first-child{width:72px;font-weight:600}
@@ -43614,6 +43689,290 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  A.permitMap={timelineTrack,timelineWheel,syncTimelineHeaders,toolbar,render,mapProjection,isoWeek,timelineEvents,candidateState,typeFor,metadataHtml,conditionsForm,openSelection,roundsModal,roundForm,roundsHtml:roundsTable,effectiveCriteria,selectionState};
 })(App);
 
+/* LOCAL-UI-376: dated progress records and their actions share the schedule's owner. */
+(function(A){
+ 'use strict';
+ const E=value=>A.esc(value);
+ const copy=value=>A.clone(value);
+ const live=rows=>(Array.isArray(rows)?rows:[]).filter(row=>row&&!row.deletedAt&&row.active!==false);
+ const text=value=>String(value??'').trim();
+ const date=value=>value?String(value).replace(/-/g,'.'):'—';
+ const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value)
+  &&Number.isFinite(Date.parse(value+'T00:00:00Z'))
+  &&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
+ const records=row=>live(row?.progressRecords)
+  .map((record,index)=>({record,index}))
+  .sort((a,b)=>String(b.record.date||'').localeCompare(String(a.record.date||''))||b.index-a.index)
+  .map(item=>item.record);
+ const unique=(rows,id)=>{
+  const matches=live(rows).filter(row=>row.id===id);
+  return matches.length===1?matches[0]:null;
+ };
+ function overview(row){
+  const rows=records(row),latest=rows.find(record=>text(record.content));
+  const openCount=rows.reduce((count,record)=>{
+   return count+live(record.actions).filter(action=>action.completed!==true).length;
+  },0);
+  return {latest:latest?text(latest.content):text(row?.detail),openCount};
+ }
+ function target(projectId,id){
+  const p=A.current();
+  if(!p||p.id!==projectId||p.deletedAt||p.active===false)throw Error('현재 프로젝트를 다시 확인해 주세요. 입력한 내용은 유지됩니다.');
+  const row=unique(p.processScheduleItems,id);
+  if(!row)throw Error('일정이 삭제되었거나 중복되어 찾을 수 없습니다. 입력한 내용은 유지됩니다.');
+  return {p,row};
+ }
+ function writeTarget(projectId,id,baseline){
+  const current=target(projectId,id);
+  if(!A.permitViews.canEdit(current.p))throw Error('이 일정을 수정할 권한이 없습니다. 입력한 내용은 유지됩니다.');
+  if(JSON.stringify(current.row)!==baseline)throw Error('일정이나 진행 기록이 변경되었습니다. 입력한 내용을 보관하고 다시 열어 주세요.');
+  return current;
+ }
+ const inputError=errors=>A.inputError?A.inputError(errors):Object.assign(Error(Object.values(errors)[0]),{fieldErrors:errors});
+ function cleanRecord(values){
+  const value={date:text(values.date),content:text(values.content)},errors={};
+  if(!validDate(value.date))errors.date='기록일을 정확히 입력해 주세요.';
+  if(!value.content)errors.content='진행내용을 입력해 주세요.';
+  if(Object.keys(errors).length)throw inputError(errors);
+  return value;
+ }
+ function cleanAction(values){
+  const value={
+   content:text(values.content),owner:text(values.owner),dueDate:text(values.dueDate),
+   result:text(values.result),completed:values.completed==='yes'||values.completed===true
+  };
+  const errors={};
+  if(!value.content)errors.content='조치내용을 입력해 주세요.';
+  if(value.dueDate&&!validDate(value.dueDate))errors.dueDate='기한을 정확히 입력해 주세요.';
+  if(!['yes','no',true,false].includes(values.completed))errors.completed='처리 상태를 선택해 주세요.';
+  if(Object.keys(errors).length)throw inputError(errors);
+  return value;
+ }
+ function change(projectId,id,baseline,label,edit){
+  return A.transaction(()=>{
+   const {p,row}=writeTarget(projectId,id,baseline),before=copy(row),result=edit(row);
+   if(JSON.stringify(before)!==JSON.stringify(row)){
+    A.audit('UPDATE','processSchedule',id,before,copy(row),label,{
+     view:'permit',tab:'design-construction',projectId:p.id
+    });
+   }
+   return result;
+  });
+ }
+ function saveRecord(projectId,id,baseline,recordId,values){
+  const value=cleanRecord(values);
+  return change(projectId,id,baseline,recordId?'공정 진행 기록 수정':'공정 진행 기록 추가',row=>{
+   if(recordId){
+    const record=unique(row.progressRecords,recordId);
+    if(!record)throw Error('수정할 진행 기록이 삭제되었거나 변경되었습니다.');
+    Object.assign(record,value);
+    return record;
+   }
+   const record={id:A.uid('process-record'),...value,actions:[]};
+   if((row.progressRecords||[]).some(existing=>existing.id===record.id))throw Error('진행 기록 식별자가 중복되었습니다. 다시 시도해 주세요.');
+   (row.progressRecords??=[]).push(record);
+   return record;
+  });
+ }
+ function saveAction(projectId,id,baseline,recordId,actionId,values){
+  const value=cleanAction(values);
+  return change(projectId,id,baseline,actionId?'공정 조치 수정':'공정 조치 추가',row=>{
+   const record=unique(row.progressRecords,recordId);
+   if(!record)throw Error('조치를 연결할 진행 기록이 삭제되었거나 변경되었습니다.');
+   if(actionId){
+    const action=unique(record.actions,actionId);
+    if(!action)throw Error('수정할 조치가 삭제되었거나 변경되었습니다.');
+    Object.assign(action,value);
+    return action;
+   }
+   const action={id:A.uid('process-action'),...value};
+   if((record.actions||[]).some(existing=>existing.id===action.id))throw Error('조치 식별자가 중복되었습니다. 다시 시도해 주세요.');
+   (record.actions??=[]).push(action);
+   return action;
+  });
+ }
+ function removeRecord(projectId,id,baseline,recordId){
+  return change(projectId,id,baseline,'공정 진행 기록 삭제',row=>{
+   const record=unique(row.progressRecords,recordId);
+   if(!record)throw Error('삭제할 진행 기록이 없습니다.');
+   record.deletedAt=new Date().toISOString();
+  });
+ }
+ function removeAction(projectId,id,baseline,recordId,actionId){
+  return change(projectId,id,baseline,'공정 조치 삭제',row=>{
+   const record=unique(row.progressRecords,recordId);
+   const action=unique(record?.actions,actionId);
+   if(!action)throw Error('삭제할 조치가 없습니다.');
+   action.deletedAt=new Date().toISOString();
+  });
+ }
+ const readValue=value=>E(text(value)||'—');
+ function actionHTML(p,row,record,action,editable){
+  const data={projectId:p.id,id:row.id,recordId:record.id,actionId:action.id};
+  const result=text(action.result)
+   ? `<dl class="process-record-result"><dt>처리 결과</dt><dd>${E(action.result)}</dd></dl>` : '';
+  const controls=editable
+   ? A.btn('조치 수정','process-action-edit',data,'small')+A.btn('조치 삭제','process-action-delete',data,'small') : '';
+  return `<li class="process-record-action" data-process-record-action="${E(action.id)}">
+   <div class="process-record-heading">
+    <strong>${E(action.content)}</strong><span class="process-record-state">${action.completed===true?'완료':'미완료'}</span>
+   </div>
+   <dl class="process-record-action-facts">
+    <div><dt>담당자</dt><dd>${readValue(action.owner)}</dd></div>
+    <div><dt>기한</dt><dd>${E(date(action.dueDate))}</dd></div>
+   </dl>
+   ${result}${controls?`<div class="process-record-tools">${controls}</div>`:''}
+  </li>`;
+ }
+ function recordHTML(p,row,record,editable){
+  const data={projectId:p.id,id:row.id,recordId:record.id},items=live(record.actions);
+  const add=editable?A.btn('조치 추가','process-action-add',data,'small'):'';
+  const controls=editable
+   ? A.btn('기록 수정','process-record-edit',data,'small')+A.btn('기록 삭제','process-record-delete',data,'small') : '';
+  const actions=items.length
+   ? `<div class="process-record-heading process-action-heading"><h5>조치 ${items.length}건</h5>${add}</div>
+      <ul class="process-record-actions">${items.map(action=>actionHTML(p,row,record,action,editable)).join('')}</ul>`
+   : add?`<div class="process-record-tools">${add}</div>`:'';
+  return `<article class="process-progress-record" data-process-progress-record="${E(record.id)}">
+   <div class="process-record-heading">
+    <h4><time datetime="${E(record.date)}">${E(date(record.date))}</time></h4>
+    ${controls?`<div class="process-record-tools">${controls}</div>`:''}
+   </div>
+   <p class="process-record-content">${E(record.content)}</p>${actions}
+  </article>`;
+ }
+ function detailBody(p,row){
+  const editable=A.permitViews.canEdit(p),rows=records(row);
+  const field=key=>A.processMap.scheduleField(p,row,key,
+   key.endsWith('Start')||key.endsWith('End')?E(date(row[key])):undefined);
+  const facts=`<dl class="process-record-identity">
+   <div class="process-record-name"><dt>일정명</dt><dd>${field('name')}</dd></div>
+   <div><dt>구분</dt><dd>${row.group==='design'?'설계':'시공'}</dd></div>
+   <div><dt>상태</dt><dd>${field('status')}</dd></div>
+  </dl>`;
+  const dateCell=(key,label)=>`<td><dl><dt>${label}</dt><dd>${field(key)}</dd></dl></td>`;
+  const dates=`<div class="table-wrap">
+   <table class="dense-table process-item-dates process-record-dates" aria-label="일정 계획·실제 날짜">
+    <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+    <tbody>
+     <tr>${dateCell('plannedStart','계획시작일')}${dateCell('actualStart','실제시작일')}</tr>
+     <tr>${dateCell('plannedEnd','계획완료일')}${dateCell('actualEnd','실제완료일')}</tr>
+    </tbody>
+   </table>
+  </div>`;
+  const legacy=text(row.detail)?`
+   <section class="process-record-legacy">
+    <h3>기존 진행내용</h3><p class="process-record-content">${E(row.detail)}</p>
+   </section>`:'';
+  const addRecord=editable?A.btn('진행 기록 추가','process-record-add',{projectId:p.id,id:row.id},'primary'):'';
+  const recordList=rows.length
+   ?rows.map(record=>recordHTML(p,row,record,editable)).join('')
+   :'<p class="process-record-empty">등록된 진행 기록이 없습니다.</p>';
+  const progress=`<section class="process-record-list">
+   <div class="process-record-heading"><h3>진행 기록 ${rows.length}건</h3>${addRecord}</div>
+   ${recordList}
+  </section>`;
+  return `<div class="process-record-detail" data-process-record-detail="${E(row.id)}" data-project-id="${E(p.id)}">
+   ${facts}${dates}${legacy}${progress}
+  </div>`;
+ }
+ function open(p,row,options={}){
+  let current;
+  try{current=target(p?.id,row?.id);}
+  catch(error){return A.toast(error.message);}
+  const projectId=current.p.id,id=current.row.id;
+  const refreshInlineBody=()=>{
+   try{
+    const latest=target(projectId,id);
+    return detailBody(latest.p,latest.row);
+   }catch{
+    return '<p class="process-record-empty">일정을 찾을 수 없습니다. 상세창을 닫고 다시 확인해 주세요.</p>';
+   }
+  };
+  return A.modal('일정 상세',detailBody(current.p,current.row),'',{
+   ...options,refreshInlineBody
+  });
+ }
+ function parentOptions(projectId,id){
+  const dialog=document.getElementById('app-dialog');
+  const marker=dialog?.querySelector?.('[data-process-record-detail]');
+  if(!dialog?.open||marker?.dataset.processRecordDetail!==id||marker.dataset.projectId!==projectId)return {};
+  const scroll=dialog.querySelector?.('.dialog-body')?.scrollTop||0;
+  const context=A.modalReturnContext?.();
+  const returnTo=()=>{
+   let current;
+   try{current=target(projectId,id);}
+   catch{return A.closeModal({userInitiated:true});}
+   open(current.p,current.row,context?{returnTo:context.callback,returnContext:context}:{});
+   const body=document.getElementById('app-dialog')?.querySelector?.('.dialog-body');
+   if(body)body.scrollTop=scroll;
+  };
+  return {...A.formParentOptions?.(returnTo)};
+ }
+ function clicked(button){
+  const current=target(button.dataset.projectId,button.dataset.id);
+  if(!A.permitViews.canEdit(current.p))throw Error('이 일정을 수정할 권한이 없습니다.');
+  return {...current,baseline:JSON.stringify(current.row),data:button.dataset};
+ }
+ function recordForm(button,editing){
+  const {p,row,baseline,data}=clicked(button);
+  const record=editing?unique(row.progressRecords,data.recordId):null;
+  if(editing&&!record)throw Error('수정할 진행 기록을 찾을 수 없습니다.');
+  const fields=`<div class="full process-record-form">
+   ${A.field('date','기록일',record?.date||'','date')}
+   ${A.field('content','진행내용',record?.content||'','textarea')}
+  </div>`;
+  const save=values=>saveRecord(p.id,row.id,baseline,editing?record.id:null,values);
+  A.form(editing?'진행 기록 수정':'진행 기록 추가',fields,save,'저장',{
+   ...parentOptions(p.id,row.id),
+   draftContext:'process-record:'+p.id+':'+row.id+':'+(record?.id||'new')
+  });
+ }
+ function actionForm(button,editing){
+  const {p,row,baseline,data}=clicked(button);
+  const record=unique(row.progressRecords,data.recordId);
+  const action=editing?unique(record?.actions,data.actionId):null;
+  if(!record||editing&&!action)throw Error('조치를 연결할 기록이나 수정할 조치를 찾을 수 없습니다.');
+  const states=[{value:'no',label:'미완료'},{value:'yes',label:'완료'}];
+  const fields=`<div class="full process-record-form">
+   ${A.field('content','조치내용',action?.content||'','textarea')}
+   ${A.field('owner','담당자',action?.owner||'')}
+   ${A.field('dueDate','기한',action?.dueDate||'','date')}
+   ${A.field('result','처리 결과',action?.result||'','textarea')}
+   ${A.field('completed','처리 상태',action?.completed===true?'yes':'no','select',states)}
+  </div>`;
+  const save=values=>saveAction(p.id,row.id,baseline,record.id,editing?action.id:null,values);
+  A.form(editing?'조치 수정':'조치 추가',fields,save,'저장',{
+   ...parentOptions(p.id,row.id),
+   draftContext:'process-action:'+p.id+':'+row.id+':'+record.id+':'+(action?.id||'new')
+  });
+ }
+ function deleteForm(button,isAction){
+  const {p,row,baseline,data}=clicked(button);
+  const record=unique(row.progressRecords,data.recordId);
+  const action=isAction?unique(record?.actions,data.actionId):null;
+  if(!record||isAction&&!action)throw Error('삭제할 기록이나 조치를 찾을 수 없습니다.');
+  const title=isAction?'조치 삭제':'진행 기록 삭제';
+  const message=isAction?'이 조치를 삭제하시겠습니까?':live(record.actions).length
+   ?'이 진행 기록과 연결된 조치를 함께 삭제하시겠습니까?'
+   :'이 진행 기록을 삭제하시겠습니까?';
+  const remove=()=>isAction
+   ?removeAction(p.id,row.id,baseline,record.id,action.id)
+   :removeRecord(p.id,row.id,baseline,record.id);
+  A.form(title,`<p class="full dp-confirm-delete">${E(message)}</p>`,remove,'삭제',{
+   ...parentOptions(p.id,row.id),
+   draftContext:'process-record-delete:'+p.id+':'+row.id+':'+record.id+':'+(action?.id||'record')
+  });
+ }
+ A.on('process-record-add',button=>recordForm(button,false));
+ A.on('process-record-edit',button=>recordForm(button,true));
+ A.on('process-record-delete',button=>deleteForm(button,false));
+ A.on('process-action-add',button=>actionForm(button,false));
+ A.on('process-action-edit',button=>actionForm(button,true));
+ A.on('process-action-delete',button=>deleteForm(button,true));
+ A.processRecords={overview,open,parentOptions,saveRecord,saveAction,removeRecord,removeAction};
+})(App);
+
 /* LOCAL-UI-274: shared permit tracks + project construction and local work schedules. */
 (function(A){
  'use strict';
@@ -43622,8 +43981,9 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  const processLabelWidth=410;
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.');
  const shortDate=value=>date(value).replace(/^\d{2}(?=\d{2}\.\d{2}\.\d{2}$)/,'');
- const scheduleRange=(start,end)=>start||end?shortDate(start)+' ~ '+shortDate(end):'—';
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
+ const scheduleLabels={name:'일정명',status:'상태',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
+ const scheduleStatuses=['','예정','미착수','진행 중','완료','보류'];
  const workDates=[
   ['planned','plannedStart','plannedEnd','계획 시작','계획 완료'],
   ['actual','actualStart','actualEnd','실제 시작','실제 완료']
@@ -44098,17 +44458,77 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
   A.permitMap.syncTimelineHeaders(scroll);
  });
  function validate(values){const value={...values,name:String(values.name||'').trim()};if(!value.name)throw Error('일정명을 입력해 주세요.');for(const k of ['plannedStart','plannedEnd','actualStart','actualEnd'])if(value[k]&&day(value[k])===null)throw Error('유효한 날짜를 입력해 주세요.');for(const[start,end]of [['plannedStart','plannedEnd'],['actualStart','actualEnd']])if(value[start]&&value[end]&&day(value[end])<day(value[start]))throw Error('완료일은 시작일보다 빠를 수 없습니다.');if(value.actualEnd&&!value.actualStart)throw Error('실제 시작일을 먼저 입력해 주세요.');return value;}
- function saveItem(projectId,id,baseline,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p))throw Error('수정할 프로젝트와 권한을 다시 확인해 주세요.');const row=live(p.processScheduleItems).find(r=>r.id===id);if(!row||JSON.stringify(row)!==baseline)throw Error('일정이 변경되거나 삭제되었습니다. 다시 열어 주세요.');const clean=validate(values);return A.transaction(()=>{const before=A.clone(row);Object.assign(row,clean);A.audit('UPDATE','processSchedule',id,before,A.clone(row),'공정 일정 수정',{view:'permit',tab:'design-construction',projectId:p.id});});}
+ function scheduleTarget(projectId,id){
+  const p=A.current();
+  if(!p||p.id!==projectId||p.active===false||p.deletedAt||!A.permitViews.canEdit(p))throw Error('수정할 프로젝트와 권한을 다시 확인해 주세요.');
+  const matches=live(p.processScheduleItems).filter(row=>row.id===id);
+  if(!id||matches.length!==1)throw Error('일정이 변경되거나 삭제되었습니다. 다시 열어 주세요.');
+  return {p,row:matches[0]};
+ }
+ function updateSchedule(p,row,values){
+  const before=A.clone(row);
+  Object.assign(row,values);
+  A.audit('UPDATE','processSchedule',row.id,before,A.clone(row),'공정 일정 수정',{view:'permit',tab:'design-construction',projectId:p.id});
+ }
+ function saveItem(projectId,id,baseline,values){
+  const {p,row}=scheduleTarget(projectId,id);
+  if(JSON.stringify(row)!==baseline)throw Error('일정이 변경되거나 삭제되었습니다. 다시 열어 주세요.');
+  const clean=validate(values);
+  return A.transaction(()=>updateSchedule(p,row,clean));
+ }
+ const isScheduleDate=key=>key!=='name'&&key!=='status';
+ function scheduleField(p,row,key,display,instance='detail'){
+  const isDate=isScheduleDate(key),type=isDate?'date':key==='status'?'select':'text';
+  const options=key==='status'?[...new Set([...scheduleStatuses,row.status||''])]:[];
+  const editable=p.active!==false&&!p.deletedAt&&A.permitViews.canEdit(p)&&row.id
+   &&live(p.processScheduleItems).filter(record=>record.id===row.id).length===1;
+  return A.editable({
+   entity:'processScheduleField',id:row.id,projectId:p.id,field:key,value:row[key],type,options,
+   label:scheduleLabels[key],display:display??E(isDate?date(row[key]):row[key]||'—'),
+   activation:'value',instance,editScope:editable?'field':'record',
+   capabilityBasis:editable?{group:row.group,value:row[key]??''}:null
+  });
+ }
+ A.onInline('processScheduleField',({project,id,field,value,capabilityBasis})=>{
+  if(A.ui.projectId!==project.id||!Object.hasOwn(scheduleLabels,field)||typeof value!=='string')throw Error('수정할 항목을 다시 확인해 주세요.');
+  const {p,row}=scheduleTarget(project.id,id);
+  if(!capabilityBasis||row.group!==capabilityBasis.group||(row[field]??'')!==capabilityBasis.value)throw Error('항목이 변경되었습니다. 다시 열어 주세요.');
+  if(!['design','construction'].includes(row.group))throw Error('수정할 일정을 확인해 주세요.');
+  if(field==='status'&&value!==row.status&&!scheduleStatuses.includes(value))throw Error('목록에서 상태를 선택해 주세요.');
+  const clean=validate({...row,[field]:value});
+  updateSchedule(p,row,{[field]:clean[field]});
+ });
+ function scheduleDateDelta(planned,actual){
+  const from=day(planned),to=day(actual);
+  if(from===null||to===null)return null;
+  const days=to-from;
+  if(!days)return {direction:'same',text:'계획대로',label:'계획과 동일'};
+  const late=days>0,count=Math.abs(days);
+  return {direction:late?'late':'early',text:(late?'▲ ':'▼ ')+count+'일',label:'계획보다 '+count+'일 '+(late?'늦음':'빠름')};
+ }
+ function scheduleDates(p,row,plannedKey,actualKey){
+  const line=(key,extra='')=>{
+   const value=row[key],stamp=value?'<time datetime="'+E(value)+'">'+E(shortDate(value))+'</time>':'—';
+   return '<div><dt>'+E(scheduleLabels[key])+'</dt><dd>'+scheduleField(p,row,key,stamp,'table')+extra+'</dd></div>';
+  };
+  const delta=scheduleDateDelta(row[plannedKey],row[actualKey]);
+  const change=delta?'<span class="lp-date-delta is-'+delta.direction+'" aria-label="'+delta.label+'">'+delta.text+'</span>':'';
+  return '<dl class="process-schedule-dates">'+line(plannedKey)+line(actualKey,change)+'</dl>';
+ }
  function scheduleTables(p){
   const editable=A.permitViews.canEdit(p);
   return ['design','construction'].map(group=>{
    const name=group==='design'?'설계':'시공',rows=scheduleRows(p,group);
-   const head=['일정명','상태','계획 시작 / 완료','실제 시작 / 완료','진행내용',''].map(label=>'<th>'+E(label)+'</th>').join('');
+   const head=['일정명','상태','시작 일정','완료 일정','진행내용',''].map(label=>'<th>'+E(label)+'</th>').join('');
    const body=rows.map(row=>{
-    const actions=editable?A.btn('수정','process-item-open',{id:row.id},'small')+A.btn('삭제','process-item-delete',{id:row.id},'small'):'';
-    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td><strong>${E(row.name)}</strong></td><td>${E(row.status||'—')}</td><td class="table-nowrap">${E(scheduleRange(row.plannedStart,row.plannedEnd))}</td><td class="table-nowrap">${E(scheduleRange(row.actualStart,row.actualEnd))}</td><td>${E(row.detail||'—')}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
+    const actions=editable?A.btn('삭제','process-item-delete',{id:row.id},'small'):'';
+    const {latest,openCount}=A.processRecords.overview(row);
+    const title=A.btn(row.name,'process-item-open',{id:row.id},'text process-schedule-title');
+    const pending=openCount?'<span class="process-note-count">미완료 조치 '+E(openCount)+'건</span>':'';
+    const note='<button type="button" class="btn text process-note-open" data-action="process-item-open" data-id="'+E(row.id)+'" aria-label="'+E(row.name+' 진행내용 보기')+'"><span class="process-note-latest">'+E(latest||'—')+'</span>'+pending+'</button>';
+    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td>${title}</td><td>${scheduleField(p,row,'status',undefined,'table')}</td><td>${scheduleDates(p,row,'plannedStart','actualStart')}</td><td>${scheduleDates(p,row,'plannedEnd','actualEnd')}</td><td>${note}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
    }).join('')||'<tr><td colspan="6">등록된 일정이 없습니다.</td></tr>';
-   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:24%"><col style="width:9%"><col style="width:16%"><col style="width:16%"><col><col style="width:100px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:23%"><col style="width:8%"><col style="width:17.5%"><col style="width:17.5%"><col><col style="width:62px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
    return A.panel(name+' 일정',orderTable(p,group,rows,table),editable?A.btn('+ 일정 추가','process-item-add',{group},'primary'):'');
   }).join('');
  }
@@ -44150,26 +44570,14 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
   return refresh();
  });
  function saveNew(projectId,group,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p)||!['design','construction'].includes(group))throw Error('등록할 프로젝트와 권한을 다시 확인해 주세요.');const clean=validate(values);return A.transaction(()=>{const row={...clean,id:A.uid('process'),group};(p.processScheduleItems??=[]).push(row);A.audit('CREATE','processSchedule',row.id,null,A.clone(row),'공정 일정 등록',{view:'permit',tab:'design-construction',projectId:p.id});return row;});}
- function openItem(p,row,group){
-  const editable=A.permitViews.canEdit(p);
-  if(!editable&&!row)return A.toast('등록 권한이 없습니다.');
-  const field=(key,label,type='text',options=[])=>{
-   const value=row?.[key]||'';
-   if(editable)return A.field(key,label,value,type,options);
-   if(type==='date')return E(date(value));
-   return `<dl class="process-item-read-field"><dt>${E(label)}</dt><dd>${E(value||'—')}</dd></dl>`;
-  };
-  const identity=field('name','일정명')+field('status','상태','select',['','예정','미착수','진행 중','완료','보류']);
-  const dates=A.table(['구분','계획','실제'],[
-   ['시작일',field('plannedStart','계획 시작일','date'),field('actualStart','실제 시작일','date')],
-   ['완료일',field('plannedEnd','계획 완료일','date'),field('actualEnd','실제 완료일','date')]
-  ],'process-item-dates',{resizable:false});
-  const fields=`<div class="process-item-fields"><div class="process-item-identity">${identity}</div>${dates}${field('detail','진행내용','textarea')}</div>`;
-  if(!editable)return A.modal(row.name,fields);
-  const baseline=row?JSON.stringify(row):null;
-  A.form(row?'공정 일정 수정':'공정 일정 등록',fields,values=>row?saveItem(p.id,row.id,baseline,values):saveNew(p.id,group,values),'저장',{
-   draftContext:row?'process-item:'+row.id:'process-item-new:'+group
-  });
+ function addItem(p,group){
+  if(!p||!A.permitViews.canEdit(p))return A.toast('일정을 등록할 권한을 확인해 주세요.');
+  const identity=A.field('name',scheduleLabels.name)+A.field('status',scheduleLabels.status,'','select',scheduleStatuses);
+  const dates=['plannedStart','actualStart','plannedEnd','actualEnd']
+   .map(key=>A.field(key,scheduleLabels[key],'','date')).join('');
+  const fields=`<div class="process-item-fields"><div class="process-item-identity">${identity}</div>
+   <div class="process-new-dates">${dates}</div></div>`;
+  A.form('공정 일정 등록',fields,values=>saveNew(p.id,group,values),'저장',{draftContext:'process-item-new:'+group});
  }
  A.on('process-map-detail',button=>{
   const item=button.closest('[data-process-item]'),panel=item?.closest('[data-process-map]');
@@ -44191,15 +44599,19 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
    target?.querySelector('.process-item-title')?.focus({preventScroll:true});
    if(tab==='permits')return A.permitViews.openPermitDetail(id);
    if(row.action==='process-construction-open')return openConstruction(p);
-   return openItem(p,row.record);
+   return A.processRecords.open(p,row.record);
   });
  });
- A.on('process-item-open',b=>{const p=A.current(),row=live(p?.processScheduleItems).find(r=>r.id===b.dataset.id);if(!row)return A.toast('일정을 찾을 수 없습니다.');openItem(p,row);});
- A.on('process-item-add',b=>openItem(A.current(),null,b.dataset.group));
+ A.on('process-item-open',button=>{
+  const p=A.current(),row=live(p?.processScheduleItems).find(record=>record.id===button.dataset.id);
+  if(!row)return A.toast('일정을 찾을 수 없습니다.');
+  return A.processRecords.open(p,row);
+ });
+ A.on('process-item-add',button=>addItem(A.current(),button.dataset.group));
  A.on('process-item-delete',b=>{const p=A.current(),row=live(p?.processScheduleItems).find(r=>r.id===b.dataset.id);if(!row||!A.permitViews.canEdit(p))return A.toast('삭제할 일정과 권한을 확인해 주세요.');const baseline=JSON.stringify(row);A.confirmDelete(row.name,()=>saveItem(p.id,row.id,baseline,{name:row.name,deletedAt:new Date().toISOString()}));});
  function openConstruction(p){if(A.permitViews.canEdit(p))return A.permitViews.openConstructionEditor(p);const c=p.construction||{};A.modal('착공·준공 일정',A.table(['항목','계획','실제'],[['착공',E(date(c.plannedStart)),E(date(c.actualStart))],['준공',E(date(c.revisedCompletion||c.plannedCompletion)),E(date(c.actualCompletion))]]));}
  A.on('process-construction-open',()=>openConstruction(A.current()));
- A.processMap={groups,summary,renderSummary,axisFor,axisForGroups,render,scheduleTables,orderedRows,orderTable,validate,saveItem,saveNew};
+ A.processMap={groups,summary,renderSummary,axisFor,axisForGroups,render,scheduleTables,scheduleField,scheduleDateDelta,orderedRows,orderTable,validate,saveItem,saveNew};
 })(App);
 
 (function(A){

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "e235a119e86279da1b21e83072af198f830787fb",
-  "seedHash": "fb207c056e10ddb8f413782458c49d2c4cbd4886eccfa3e47bcd840c5640dd24",
-  "workspaceRevision": 65,
-  "workspaceSha256": "a0a0e445773bb0d9d23300264bddbf53cf55ad413bc99e0add9cebb593724816",
+  "sourceCommit": "e3b5754bcbb5000925254380b178cf44642e0157",
+  "seedHash": "09d3fdc0a7ebc00745bfdfd6c3c43dd3545ad20e568bf50ff450cc5ec350c735",
+  "workspaceRevision": 66,
+  "workspaceSha256": "bbd7a50290b56aa35e3c562f7bf154c1ad923259239a4f36e59b6609984f8327",
   "feed": {
     "mode": "verified-local-bundle",
     "sourceFingerprint": "2385e5ff48c11aa4e45f6eaff8dbe229aa6d7f909e145454849ac08e7edd114e",
@@ -114,8 +114,8 @@
       "bytes": 820
     },
     "index.html": {
-      "sha256": "013561fa97b5fe9a44de24ad98b5eb51aa68eb31d4bc9fb6e53328871ad31460",
-      "bytes": 7161764
+      "sha256": "e2853d7d4a542e4bb605a5f68e79df5176529c1c6485b0d57afe3a46ea8d788f",
+      "bytes": 7186176
     },
     "issues.js": {
       "sha256": "e5bdc40c7e2195a07f8f905fb2a4e2612e8488f842fff2d483229e44e712e288",
@@ -154,8 +154,8 @@
       "bytes": 16475
     },
     "permits.js": {
-      "sha256": "71ffb1f822c580fde2b498679d69b31b38c560cac7c28e4aef1522bcfe85cafd",
-      "bytes": 15183
+      "sha256": "39f841ba8caf419ef0f7c2001c41909086967f406cdee533e7af664aed31aa28",
+      "bytes": 15505
     },
     "portfolio.css": {
       "sha256": "ed8010dd5ec312590fec0c2d845d7e6be514c6fad93810bff944c800be756599",
@@ -210,7 +210,7 @@
       "bytes": 7940
     },
     "review-config.js": {
-      "sha256": "e84d390094536fbd4f25e746abe3a6f1cd5a5839f663b70cd94d96f91681c68f",
+      "sha256": "e742c0788583dadf22f11888f82003e154906ef9d0e8b970301111061852ea46",
       "bytes": 370
     },
     "review-data/access-screen-capture.json": {
@@ -238,12 +238,12 @@
       "bytes": 65033
     },
     "review-data/workspace-context.json": {
-      "sha256": "7ca9cf931e39ab17a2605c1d0b8df9af03731f17fa77d8325d9ffe2aa8ff677b",
+      "sha256": "893e91fca5c7c6db9c320cd541e0e580d5f33c73f1becdf530df5fdc4c2978d3",
       "bytes": 268
     },
     "review-data/workspace.json": {
-      "sha256": "a0a0e445773bb0d9d23300264bddbf53cf55ad413bc99e0add9cebb593724816",
-      "bytes": 10434273
+      "sha256": "bbd7a50290b56aa35e3c562f7bf154c1ad923259239a4f36e59b6609984f8327",
+      "bytes": 10435239
     },
     "review-spec.css": {
       "sha256": "03011e220d0682ac5081bb029bb610a26c001c67853febe8f44023b4e4d29463",
@@ -282,7 +282,7 @@
       "bytes": 42081
     },
     "work-feed/app.js": {
-      "sha256": "adeecbbbfcf1bafcbd41eee6a3e3d5b959fa647137d7d974d5d852580cded6fe",
+      "sha256": "4e7b274923777e134fa3886b03a6a39484f7a3755e04f60c9bc4ca74427d38c0",
       "bytes": 561521
     },
     "work-feed/default_avatar.svg": {
