@@ -52,6 +52,27 @@ async function checkValueText(row,editable){
  }
  assert.deepEqual(broken,[],'한 줄 표시 및 글자 경계 '+page.viewportSize().width+'px '+JSON.stringify(broken));
 }
+async function checkEditingHints(editable){
+ const fields=dialog.locator(editable?'[data-process-record-detail] [data-inline-command="edit"]':'[data-process-record-detail] .readonly-value');
+ const hints=await fields.evaluateAll(elements=>elements.map(el=>{
+  const field=el.closest('[data-inline-field]')?.dataset.inlineField||el.getAttribute('aria-label');
+  const css=getComputedStyle(el);
+  return {field,icon:css.backgroundImage!=='none',border:parseFloat(css.borderTopWidth),font:css.fontSize,weight:css.fontWeight};
+ }));
+ assert.ok(hints.length>=8);
+ for(const hint of hints){
+  const title=['일정명','name'].includes(hint.field);
+  assert.equal(hint.font,title?'20px':'14px',hint.field);
+  if(title)assert.equal(hint.weight,'700');
+  if(editable){
+   if(['name','group','status'].includes(hint.field))assert.equal(hint.icon,true,hint.field+' 편집 아이콘');
+   if(!title)assert.ok(hint.border>=1,hint.field+' 편집 테두리');
+  }else{
+   assert.equal(hint.icon,false,hint.field+' 읽기 전용');
+   if(hint.field!=='기존 진행내용')assert.equal(hint.border,0);
+  }
+ }
+}
 const checkComparison=async row=>{
  const dates=dialog.locator('.process-item-dates');
  await dates.waitFor();
@@ -81,13 +102,16 @@ async function checkComparisonOpen(group,viewport){
  assert.equal(await dialog.locator('[data-action="process-item-edit"]').count(),0);
  await checkComparison(row);
  await checkValueText(row,true);
- for(const key of ['status',...dateFields]){
+ await page.mouse.move(1,1);
+ await checkEditingHints(true);
+ for(const key of ['group','status',...dateFields]){
   const field=inlineField(dialog,key);
   const trigger=field.locator('[data-inline-command="edit"]');
   await trigger.focus();
   await trigger.press('Enter');
   const control=field.locator('[data-inline-control]');
   assert.equal(await control.inputValue(),row[key]||'');
+  assert.ok(await control.evaluate(el=>el===document.activeElement));
   await control.press('Escape');
   assert.ok(await trigger.isVisible());
  }
@@ -119,6 +143,7 @@ assert.deepEqual(await dialog.locator('.process-item-dates dd').allTextContents(
  [readOnly.plannedStart,readOnly.actualStart,readOnly.plannedEnd,readOnly.actualEnd].map(shownDate));
 assert.equal(await dialog.locator('[data-inline-command="edit"]').count(),0);
 await checkValueText(readOnly,false);
+await checkEditingHints(false);
 for(const value of [readOnly.name,readOnly.status,readOnly.detail].filter(Boolean))assert.ok((await dialog.innerText()).includes(value));
 assert.equal(await dialog.locator('[data-action="process-item-edit"]').count(),0);
 assert.equal(await dialog.locator('input,select,textarea').count(),0);
@@ -148,7 +173,7 @@ await end.press('Enter');
 assert.equal(await page.locator(`[data-process-item="${id}"] .process-item-preview`).count(),0);
 assert((await page.locator('[data-process-record="'+id+'"]').innerText()).includes('QA 설계 일정 변경'));assert((await page.locator('[data-process-item="'+id+'"]').innerText()).includes('QA 설계 일정 변경'));assert((await page.locator('[data-process-item="'+id+'"] .permit-timeline-period.planned').getAttribute('aria-label')).includes('2027.12.01'));
 await page.locator('[data-action="process-item-add"][data-group="design"]').click();
-const complete={name:'QA 추가 일정',status:'완료',plannedStart:'2027-12-02',plannedEnd:'2027-12-10',actualStart:'2027-12-04',actualEnd:'2027-12-11'};
+const complete={name:'QA 추가 일정 현장 여건에 따른 외부공간 조경 변경 협의 및 지하 출입구 보행 동선 상세 검토',status:'완료',plannedStart:'2027-12-02',plannedEnd:'2027-12-10',actualStart:'2027-12-04',actualEnd:'2027-12-11'};
 for(const field of ['name',...dateFields])await dialog.locator('input[name="'+field+'"]').fill(complete[field]);
 await dialog.locator('select[name="status"]').selectOption(complete.status);
 await dialog.locator('button[type="submit"]').click();
@@ -161,6 +186,20 @@ await added.getByRole('button',{name:complete.name,exact:true}).click();
 for(const width of [390,1900]){
  await page.setViewportSize({width,height:900});
  await checkValueText(complete,true);
+ const title=inlineField(dialog,'name').locator('[data-inline-command="edit"]');
+ const textGeometry=await title.evaluate(el=>{
+  const range=document.createRange();range.selectNodeContents(el);
+  const lines=[...range.getClientRects()],bounds=el.getBoundingClientRect();
+  return {lines:lines.length,fits:lines.every(rect=>rect.left>=bounds.left-1&&rect.right<=bounds.right+1&&rect.top>=bounds.top-1&&rect.bottom<=bounds.bottom+1),withinDialog:bounds.right<=el.closest('dialog').getBoundingClientRect().right};
+ });
+ if(width===390)assert.ok(textGeometry.lines>1,'모바일 장문 일정명 줄바꿈');
+ assert.ok(textGeometry.fits&&textGeometry.withinDialog,'일정명 전체 표시');
+ await title.focus();
+ await title.press('Enter');
+ const input=inlineField(dialog,'name').locator('[data-inline-control]');
+ assert.equal(await input.inputValue(),complete.name);
+ assert.ok(await input.evaluate(el=>el===document.activeElement));
+ await input.press('Escape');
 }
 await page.keyboard.press('Escape');
 await dialog.waitFor({state:'hidden'});

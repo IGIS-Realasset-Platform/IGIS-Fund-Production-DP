@@ -67,7 +67,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
     const computed=getComputedStyle(el);
     return {font:computed.fontSize,borders:['Top','Right','Bottom','Left'].map(edge=>computed['border'+edge+'Width'])};
    });
-   assert.deepEqual(style,{font:'16px',borders:['1px','1px','1px','1px']});
+   assert.deepEqual(style,{font:'14px',borders:['1px','1px','1px','1px']});
   }
   async function addRecord(date,content){
    await dialog.locator('[data-action="process-record-add"]').click();
@@ -91,6 +91,8 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await open();
   await detail.waitFor();
   assert.ok((await dialog.innerText()).includes(legacy.detail));
+  const scheduleName=inlineField(detail,'name').locator('[data-inline-command="edit"]');
+  assert.deepEqual(await scheduleName.evaluate(el=>[getComputedStyle(el).fontSize,getComputedStyle(el).fontWeight]),['20px','700'],'일정명 제목 위계');
   const legacyBox=detail.locator('.process-record-legacy');
   assert.equal(await inlineField(legacyBox,'detail').count(),1,'기존 진행내용 상자의 본문을 직접 편집');
   const legacyBody=legacyBox.locator('.process-legacy-body');
@@ -109,6 +111,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await addRecord('2026-12-03',latest);
   await addRecord('2026-12-01',older);
   assert.equal(await recordCards.count(),2,'기록일이 과거인 추가 기록도 보존되어야 합니다.');
+  assert.deepEqual(await recordCards.locator('.process-record-content').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).fontSize)),['14px','14px']);
   const rowsAfterRecords = await readRow(legacy.id);
   assert.equal(rowsAfterRecords.detail,legacy.detail);
   assert.deepEqual(rowsAfterRecords.progressRecords.map(record=>record.content).sort(),[older,latest].sort());
@@ -221,6 +224,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   // A construction schedule without dated records uses the existing body as its table preview.
   const siteTitle=button(siteRow,sibling.name);
   await siteTitle.click();
+  assert.equal(await legacyTrigger.evaluate(el=>el.getBoundingClientRect().height),36,'한 줄 기존 본문 높이');
   bodyEditor=await beginEdit(legacyBox,'detail');
   assert.equal(await bodyEditor.inputValue(),sibling.detail);
   await bodyEditor.fill('');
@@ -288,6 +292,30 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   assert.deepEqual(await readRow(siteId),{...beforeClear,owner:''});
   assert.deepEqual(await readRow(sibling.id),{...sibling,detail:'변경된 시공 내용'});
 
+  // The same record must move between both tables and maps without losing its owner, actions or dates.
+  const beforeMove=await readRow(legacy.id);
+  const mapRow=page.locator('[data-process-item="'+legacy.id+'"]');
+  const counts=async()=>page.locator('[data-process-schedule]').evaluateAll(tables=>Object.fromEntries(tables.map(table=>[table.dataset.processSchedule,table.querySelectorAll('[data-process-record]').length])));
+  const beforeCounts=await counts();
+  for(const [source,target] of [['design','construction'],['construction','design']]){
+   await button(row,updatedName).click();
+   const group=await beginEdit(detail,'group');
+   assert.equal(await group.inputValue(),source);
+   assert.deepEqual(await group.locator('option').evaluateAll(options=>options.filter(option=>option.value).map(option=>[option.value,option.label])),[['design','설계'],['construction','시공']]);
+   await group.selectOption(target);
+   await commitField(group);
+   assert.equal(await inlineField(detail,'group').innerText(),target==='design'?'설계':'시공');
+   assert.ok((await recent.innerText()).includes(result));
+   await closeDetail();
+   await page.reload();
+   await row.waitFor();
+   assert.equal(await row.count(),1);
+   assert.equal(await row.evaluate(el=>el.closest('table').dataset.processSchedule),target);
+   assert.equal(await mapRow.count(),1);
+   assert.equal(await mapRow.getAttribute('data-process-item-group'),target);
+   assert.deepEqual(await readRow(legacy.id),{...beforeMove,group:target});
+   assert.deepEqual(await counts(),target==='design'?beforeCounts:{design:beforeCounts.design-1,construction:beforeCounts.construction+1});
+  }
   // The server issues read-only capabilities for this browser context.
   await page.route(origin+'/api/workspace',async route=>{
    assert.equal(route.request().method(),'GET');

@@ -7,7 +7,8 @@
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.');
  const shortDate=value=>date(value).replace(/^\d{2}(?=\d{2}\.\d{2}\.\d{2}$)/,'');
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
- const scheduleLabels={name:'일정명',status:'상태',owner:'담당자',detail:'기존 진행내용',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
+ const scheduleLabels={name:'일정명',group:'구분',status:'상태',owner:'담당자',detail:'기존 진행내용',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
+ const scheduleGroups=[{value:'design',label:'설계'},{value:'construction',label:'시공'}];
  const scheduleStatuses=['','예정','미착수','진행 중','완료','보류'];
  const workDates=[
   ['planned','plannedStart','plannedEnd','계획 시작','계획 완료'],
@@ -501,10 +502,11 @@
   const clean=validate(values);
   return A.transaction(()=>updateSchedule(p,row,clean));
  }
- const scheduleTextTypes={name:'text',status:'select',owner:'text',detail:'textarea'};
+ const scheduleTextTypes={name:'text',group:'select',status:'select',owner:'text',detail:'textarea'};
  function scheduleField(p,row,key,display,instance='detail'){
   const type=scheduleTextTypes[key]??'date';
-  const options=key==='status'?[...new Set([...scheduleStatuses,row.status||''])]:[];
+  const options=key==='group'?scheduleGroups:key==='status'?[...new Set([...scheduleStatuses,row.status||''])]:[];
+  if(key==='group')display=E(scheduleGroups.find(option=>option.value===row.group)?.label||'—');
   const editable=p.active!==false&&!p.deletedAt&&A.permitViews.canEdit(p)&&row.id
    &&live(p.processScheduleItems).filter(record=>record.id===row.id).length===1;
   return A.editable({
@@ -519,6 +521,16 @@
   const {p,row}=scheduleTarget(project.id,id);
   if(!capabilityBasis||row.group!==capabilityBasis.group||(row[field]??'')!==capabilityBasis.value)throw Error('항목이 변경되었습니다. 다시 열어 주세요.');
   if(!['design','construction'].includes(row.group))throw Error('수정할 일정을 확인해 주세요.');
+  if(field==='group'){
+   if(id==='project-construction'||!scheduleGroups.some(option=>option.value===value))throw Error('목록에서 구분을 선택해 주세요.');
+   if(value===row.group)return;
+   const visibleIds=group=>(group==='construction'?constructionMapRows(p):scheduleRows(p,group)).map(item=>item.id);
+   const sourceOrder=visibleIds(row.group).filter(itemId=>itemId!==id);
+   const targetOrder=[...visibleIds(value),id];
+   p.processScheduleOrder={...p.processScheduleOrder,[row.group]:sourceOrder,[value]:targetOrder};
+   updateSchedule(p,row,{group:value});
+   return;
+  }
   if(field==='status'&&value!==row.status&&!scheduleStatuses.includes(value))throw Error('목록에서 상태를 선택해 주세요.');
   if(field==='detail'&&!Object.hasOwn(row,field))throw Error('기존 진행내용을 다시 확인해 주세요.');
   if(field==='owner'){

@@ -156,7 +156,7 @@
    key.endsWith('Start')||key.endsWith('End')?E(date(row[key])):undefined);
   const facts=`<dl class="process-record-identity">
    <div class="process-record-name"><dt>일정명</dt><dd>${field('name')}</dd></div>
-   <div><dt>구분</dt><dd>${row.group==='design'?'설계':'시공'}</dd></div>
+   <div><dt>구분</dt><dd>${field('group')}</dd></div>
    <div><dt>상태</dt><dd>${field('status')}</dd></div>
    <div class="process-record-owner"><dt>담당자</dt><dd>${field('owner')}</dd></div>
   </dl>`;
@@ -176,9 +176,7 @@
     <div class="process-legacy-body">${field('detail')}</div>
    </section>`:'';
   const addRecord=editable?A.btn('진행 기록 추가','process-record-add',{projectId:p.id,id:row.id},'primary'):'';
-  const recordList=rows.length
-   ?rows.map(record=>recordHTML(p,row,record,editable)).join('')
-   :'<p class="process-record-empty">등록된 진행 기록이 없습니다.</p>';
+  const recordList=rows.map(record=>recordHTML(p,row,record,editable)).join('');
   const progress=`<section class="process-record-list">
    <div class="process-record-heading"><h3>진행 기록 ${rows.length}건</h3>${addRecord}</div>
    ${recordList}
