@@ -49,6 +49,19 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   const topCards=page.locator('[data-design-construction-workspace] > .panel > .panel-header h2');
   assert.deepEqual((await topCards.allTextContents()).slice(0,4),['공정 MAP','착공·준공 일정','설계 일정','시공 일정']);
   assert.equal(await page.locator('[data-construction-schedule]').count(),1);
+  const dateWeights=()=>page.locator('.construction-schedule-table td:is([data-label="예정일"],[data-label="실제일"]) [data-construction-field]').evaluateAll(fields=>fields.map(field=>{
+   const value=field.querySelector('.cell-editable')||field;
+   return {date:value.textContent.trim(),weight:getComputedStyle(value).fontWeight};
+  }));
+  const checkDateWeights=async()=>{
+   const entries=await dateWeights();
+   assert.equal(entries.length,4);
+   for(const {date,weight} of entries){
+    if(/^\d{4}[-.]\d{2}[-.]\d{2}$/.test(date))assert.equal(weight,'700',date);
+    else assert.ok(Number(weight)<700,date);
+   }
+  };
+  await checkDateWeights();
   for(const group of ['design','construction']){
    const table=page.locator('[data-process-schedule="'+group+'"]');
    const row=table.locator('[data-process-record="overdue-'+group+'"]');
@@ -235,6 +248,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await dialog.waitFor({state:'hidden'});
   await page.reload();
   await parent.waitFor();
+  await checkDateWeights();
   assert.match(await parent.locator('.permit-timeline-period.actual').getAttribute('aria-label'),/2026[.]01[.]12.*2026[.]12[.]01/);
   assert.deepEqual(errors, []);
   console.log('PASS 전체공정과 담당 탭, 세 그룹 상세 연결, 직접 주소 복원, 일정 등록과 수정 동기화');

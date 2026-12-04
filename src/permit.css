@@ -56,6 +56,7 @@
 .construction-read-table .btn{min-height:28px;height:28px;padding:0 10px}
 .permit-progress-point:not(button){cursor:default}
 .construction-schedule-table{min-width:820px}
+.construction-schedule-table .construction-date{font-weight:700}
 .construction-schedule-table th:nth-child(1){width:68px}
 .construction-schedule-table th:nth-child(2),.construction-schedule-table th:nth-child(3){width:144px}
 .construction-schedule-table th:nth-child(4){width:96px}
