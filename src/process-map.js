@@ -44,14 +44,26 @@
   return orderedRows(p,group,rows);
  }
  const ownerTab=group=>group==='permits'?'permits':'design-construction';
- function groups(p,scope='construction'){
+ function constructionMapRows(p){
   const c=p.construction||{};
   const official=workRow({id:'project-construction',name:'착공 ~ 준공',plannedStart:c.plannedStart,plannedEnd:plannedCompletion(c),
    actualStart:c.actualStart,actualEnd:c.actualCompletion,status:c.suspended==='예'?'공사 중단':c.actualCompletion?'완료':c.actualStart?'진행 중':'착공 예정'},'process-construction-open');
+  const rows=scheduleRows(p,'construction').map(record=>workRow(record));
+  const order=p.processScheduleOrder?.construction;
+  if(Array.isArray(order)&&order.includes(official.id)){
+   return orderedRows(p,'construction',[official,...rows]);
+  }
+  // Older orders only rank detail rows. Insert the official span without reordering them.
+  let index=0;
+  while(index<rows.length && c.plannedStart && rows[index].record.plannedStart && rows[index].record.plannedStart<c.plannedStart)index++;
+  rows.splice(index,0,official);
+  return rows;
+ }
+ function groups(p,scope='construction'){
   return [
    {key:'permits',name:'인허가',rows:scheduleRows(p,'permits').map(record=>workRow(record,'permit-record-detail'))},
    {key:'design',name:'설계',rows:scheduleRows(p,'design').map(record=>workRow(record))},
-   {key:'construction',name:'시공',rows:[official,...scheduleRows(p,'construction').map(record=>workRow(record))]}
+   {key:'construction',name:'시공',rows:constructionMapRows(p)}
   ].filter(group=>scope==='construction'||ownerTab(group.key)===scope);
  }
  const orderRowKey=(group,id)=>group+':'+id;
@@ -305,9 +317,7 @@
    +A.btn('오늘','process-map-jump',{position:'today'},'small')+A.btn(all?'줄여보기':'펼쳐보기','process-map-all',{},'small')
    +(highlighted?A.btn('강조 해제','process-summary-clear',{},'small'):'');
   queueMicrotask(mount);
-  const rail=integrated?'':orderRail(p,list.filter(group=>opened.includes(group.key)).map(group=>({
-   key:group.key,rows:group.rows.filter(row=>row.action!=='process-construction-open')
-  })));
+  const rail=integrated?'':orderRail(p,list.filter(group=>opened.includes(group.key)));
   return `<section class="panel process-map-panel" data-order-surface="map" data-process-map="${E(p.id)}" data-process-scope="${E(scope)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정 MAP</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="${integrated?'전체 공정':scope==='permits'?'인허가':'설계·시공'} 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(mapKey(p,scope))}" style="--process-label-width:${processLabelWidth}px;--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div>${rail}</section>`;
  }
  let observer=null;
@@ -491,8 +501,10 @@
   const currentSurface=button.closest('[data-order-surface]'),surface=currentSurface?.dataset.orderSurface;
   if(!p||p.id!==projectId||!canOrder(p)||!['permits','design','construction'].includes(group)||!['-1','1'].includes(step))return;
   if(filter!=='all'&&(surface!=='permits'||filter!==A.ui.permitStatusFilter))return;
-  const all=scheduleRows(p,group);
-  const visible=filter==='all'?all:all.filter(row=>A.permitViews.permitBucket(row)===filter);
+  const all=group==='construction'?constructionMapRows(p):scheduleRows(p,group);
+  let visible=all;
+  if(group==='construction'&&surface==='construction')visible=all.filter(row=>row.action!=='process-construction-open');
+  if(filter!=='all')visible=all.filter(row=>A.permitViews.permitBucket(row)===filter);
   const index=visible.findIndex(row=>row.id===id);
   if(index<0||!neighbor||visible[index+Number(step)]?.id!==neighbor)return;
   const before=all.map(row=>row.id),after=[...before];

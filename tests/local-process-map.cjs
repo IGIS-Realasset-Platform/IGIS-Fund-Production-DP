@@ -56,3 +56,12 @@ const reordered=A.processMap.groups(orderFixture);
 assert.deepEqual(Array.from(reordered[1].rows,row=>row.id),['design-b','design-a','design-new']);
 assert.deepEqual(Array.from(reordered[2].rows,row=>row.id),['project-construction','construction-a']);
 assert.equal(JSON.stringify(orderFixture.processScheduleItems),orderedSource);
+
+const orderProject={construction:{plannedStart:'2027-03-31'},processScheduleItems:[
+ {id:'shell',group:'construction',plannedStart:'2027-04-01'},
+ {id:'estimate',group:'construction',plannedStart:'2026-12-01'}
+],processScheduleOrder:{construction:['estimate','shell']}};
+const mapOrder=()=>Array.from(A.processMap.groups(orderProject)[2].rows,row=>row.id);
+assert.deepEqual(mapOrder(),['estimate','project-construction','shell']);
+orderProject.processScheduleOrder.construction=['shell','estimate','project-construction'];
+assert.deepEqual(mapOrder(),['shell','estimate','project-construction']);

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {copyFile,mkdtemp,rm} from 'node:fs/promises';
+import {readFile,writeFile,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createRequire} from 'node:module';
@@ -10,7 +10,21 @@ const directory=await mkdtemp(join(tmpdir(),'idm-process-order-'));
 const project='TEST-20261016-A';
 let browser,server;
 try{
- await copyFile(process.env.PROCESS_MAP_FIXTURE||'deployment/review-data/workspace.json',join(directory,'original-workspace.json'));
+ const fixture=JSON.parse(await readFile(process.env.PROCESS_MAP_FIXTURE||'deployment/review-data/workspace.json','utf8'));
+ const workProject=fixture.projects.find(row=>row.id===project);
+ workProject.construction.plannedStart='2027-03-31';
+ const constructionFixture=[
+  {id:'order-estimate',name:'견적 및 공사비 산출',plannedStart:'2027-02-15'},
+  {id:'order-undated',name:'일정 미정 공사',plannedStart:''},
+  {id:'order-earlier',name:'세부 순서를 유지할 공사',plannedStart:'2027-02-20'},
+  {id:'order-start-day',name:'착공 당일 공사',plannedStart:'2027-03-31'}
+ ].map(row=>({...row,group:'construction',status:'예정'}));
+ workProject.processScheduleItems=[
+  ...workProject.processScheduleItems.filter(row=>row.group!=='construction'),...constructionFixture
+ ];
+ // A pre-existing detail order does not contain the official map-only row.
+ workProject.processScheduleOrder={...workProject.processScheduleOrder,construction:constructionFixture.map(row=>row.id)};
+ await writeFile(join(directory,'original-workspace.json'),JSON.stringify(fixture));
  server=await startPreview({port:0,directory});
  const origin='http://127.0.0.1:'+server.address().port;
  const read=async()=>await(await fetch(origin+'/api/workspace')).json();
@@ -108,13 +122,34 @@ try{
  await expand('construction');
  const work=await ids('construction','construction');
  const official='project-construction';
- assert.equal(await map.locator('[data-process-item-group="construction"]').first().getAttribute('data-process-item'),official);
- assert.equal(await map.locator('[data-action="process-order-move"][data-id="'+official+'"]').count(),0);
- await railOutside(button('map','construction',work[0],1));
- await railOutside(button('construction','construction',work[0],1));
- await button('construction','construction',work[0],1).click();
- await moved('construction','construction',[work[1],work[0],...work.slice(2)]);
- assert.deepEqual(await map.locator('[data-process-item-group="construction"]').evaluateAll(items=>items.map(el=>el.dataset.processItem)),[official,work[1],work[0],...work.slice(2)]);
+ const mapOrder=()=>ids('map','construction');
+ const estimate=work[0],preparation=work[1],next=work[2],rest=work.slice(3);
+ const records=savedProject(initial.state).processScheduleItems;
+ assert.equal(records.find(row=>row.id===estimate).name,'견적 및 공사비 산출');
+ assert.ok(records.find(row=>row.id===estimate).plannedStart<savedProject(initial.state).construction.plannedStart);
+ assert.deepEqual(await mapOrder(),[estimate,official,preparation,next,...rest]);
+ assert.equal(await button('construction','construction',official,1).count(),0);
+ await railOutside(button('map','construction',official,1));
+ await button('map','construction',official,1).click();
+ await moved('map','construction',[estimate,preparation,official,next,...rest]);
+ assert.deepEqual(await ids('construction','construction'),work);
+ await railOutside(button('construction','construction',preparation,1));
+ await button('construction','construction',preparation,1).click();
+ await moved('construction','construction',[estimate,next,preparation,...rest]);
+ const movedOfficial=[estimate,next,official,preparation,...rest];
+ await moved('map','construction',movedOfficial);
+ await page.locator('[data-tab="construction"]').click();
+ await expand('construction');
+ await moved('map','construction',movedOfficial);
+ await page.reload();
+ await expand('construction');
+ await moved('map','construction',movedOfficial);
+ await page.locator('[data-tab="design-construction"]').click();
+ await expand('construction');
+ await moved('map','construction',movedOfficial);
+ await button('map','construction',official,-1).click();
+ const orderedConstruction=[estimate,official,next,preparation,...rest];
+ await moved('map','construction',orderedConstruction);
  await page.locator('[data-tab="permits"]').click();
  const permits=await ids('permits','permits');
  const completeFilter=page.locator('[data-action="permit-status-filter"][data-key="complete"]');
@@ -128,14 +163,20 @@ try{
  await page.locator('[data-tab="construction"]').click();
  await expand('permits');
  await moved('map','permits',changedPermits);
+ await expand('construction');
+ await moved('map','construction',orderedConstruction);
+ assert.equal(await map.locator('[data-action="process-order-move"]').count(),0);
  await page.reload();
+ await expand('construction');
+ await moved('map','construction',orderedConstruction);
  await expand('permits');
  await moved('map','permits',changedPermits);
  await page.locator('[data-tab="permits"]').click();
  await page.locator('[data-action="permit-status-filter"][data-key="all"]').click();
  await moved('permits','permits',changedPermits);
  const after=await read();
- assert.equal(after.revision,initial.revision+4);
+ assert.equal(after.revision,initial.revision+6);
+ assert.deepEqual(savedProject(after.state).processScheduleOrder.construction,orderedConstruction);
  assert.deepEqual(savedProject(after.state).processScheduleItems,savedProject(initial.state).processScheduleItems);
  assert.deepEqual(savedProject(after.state).permits,loadedPermits);
  assert.deepEqual(after.state.projects.filter(row=>row.id!==project),initial.state.projects.filter(row=>row.id!==project));
@@ -148,7 +189,8 @@ try{
  await narrowMapButton.click({trial:true});
  await railOutside(narrowMapButton);
  await railOutside(button('design','design',design[0],1));
- await railOutside(button('construction','construction',work[0],-1));
+ await moved('map','construction',orderedConstruction);
+ await railOutside(button('construction','construction',next,-1));
  await page.evaluate(()=>{App.isSampleViewer=()=>true;App.render();});
  assert.equal(await page.locator('.process-order-rail').count(),0);
  assert.deepEqual(errors,[]);

@@ -244,7 +244,15 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
    await openGroup('construction');
    const mapChildren=map.locator('[data-process-item-group="construction"]');
    assert.equal(await mapChildren.count(),childCount+1);
-   assert.equal(await mapChildren.first().getAttribute('data-process-item'),'project-construction');
+   const visibleIds=await mapChildren.evaluateAll(rows=>rows.map(row=>row.dataset.processItem));
+   const storedOrder=project.processScheduleOrder?.construction||[];
+   const manualIndex=storedOrder.filter(id=>id==='project-construction'||children.some(row=>row.id===id)).indexOf('project-construction');
+   const detailIds=visibleIds.filter(id=>id!=='project-construction');
+   const boundary=detailIds.findIndex(id=>{
+    const start=children.find(row=>row.id===id)?.plannedStart;
+    return !start||start>='2026-01-10';
+   });
+   assert.equal(visibleIds.indexOf('project-construction'),manualIndex>=0?manualIndex:boundary>=0?boundary:detailIds.length);
    assert.equal(await official.locator('.process-item-title').innerText(),'착공 ~ 준공');
    assert.equal(await parent.locator('.process-label-secondary').innerText(),'일정 '+(childCount+1)+'건');
    assert.deepEqual(await comparison(official),[planPair,endPair]);
