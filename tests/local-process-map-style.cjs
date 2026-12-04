@@ -154,14 +154,13 @@ async function checkTodayStyle(){
   return {
    fills:[tag,head,body].map(element=>getComputedStyle(element).backgroundColor),
    border:[getComputedStyle(tag).borderTopWidth,getComputedStyle(tag).borderLeftWidth],
-   outline:getComputedStyle(tag).borderLeftColor,
+   tail:getComputedStyle(tag,'::after').backgroundColor,
    widths:[head,body].map(element=>getComputedStyle(element).width),
    alignment:[Math.abs(middle(tag)-middle(head)),Math.abs(middle(head)-middle(body))]
   };
  });
- assert.equal(result.outline,'rgb(50, 135, 105)');
- assert.deepEqual(result.fills,['rgb(73, 180, 139)',result.outline,result.outline]);
- assert.deepEqual(result.border,['2px','2px']);
+ assert.deepEqual(result.fills,[result.tail,'rgb(50, 135, 105)','rgb(50, 135, 105)']);
+ assert.deepEqual(result.border,['0px','0px']);
  assert.deepEqual(result.widths,['2px','2px']);
  assert.ok(result.alignment.every(offset=>offset<0.1));
 }
@@ -539,7 +538,7 @@ const weekCell=await p.locator('.process-map-table .permit-timeline-week').first
 assert(calendar.labels.every(t=>/^\d{4}년 \d{1,2}월$/.test(t)));assert.equal(calendar.lineCount,calendar.monthCount-1);assert(calendar.offsets.every(x=>x<2));
 await p.locator('[data-action="process-map-jump"][data-position="today"]').click();await p.waitForFunction(()=>getComputedStyle(document.querySelector('.process-today-head')).visibility==='visible');
 await checkTodayStyle();
-const marker=await p.locator('.process-today-head').evaluate(e=>({visible:getComputedStyle(e).visibility,height:e.firstElementChild.offsetHeight}));assert.equal(marker.visible,'visible');assert.equal(marker.height,22);
+const marker=await p.locator('.process-today-head').evaluate(e=>({visible:getComputedStyle(e).visibility,height:e.firstElementChild.offsetHeight}));assert.equal(marker.visible,'visible');assert.equal(marker.height,24);
 await p.locator('[data-process-group="design"] .process-chevron').scrollIntoViewIfNeeded();
 await p.locator('[data-process-item] .process-item-period').last().click();await p.locator('#app-dialog[open]').waitFor();await p.keyboard.press('Escape');
 await p.locator('[data-tab="construction"]').click();

@@ -18,6 +18,12 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.request().url().startsWith(origin+'/') ? route.continue() : route.abort());
+  const badgeStyle=el=>{
+   const style=getComputedStyle(el),tail=getComputedStyle(el,'::after');
+   return [style.backgroundColor,style.color,style.borderRadius,style.padding,style.fontSize,style.fontWeight,style.lineHeight,tail.content,tail.width,tail.height,tail.transform];
+  };
+  await page.goto(origin+'/?screen=overview');
+  const overviewStyle=await page.locator('.studio-timeline-current').evaluate(badgeStyle);
   await page.goto(origin+'/process/?project=TEST-20261016-A');
   await page.waitForFunction(() => typeof App!=='undefined' && App.processMap);
   await page.evaluate(() => App.go('permit','construction',App.current().id));
@@ -46,6 +52,20 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
    assert.deepEqual(await groups(), scopedGroups);
    if(key==='permits')assert.deepEqual(await page.locator('[data-permit-workspace] [data-action="permit-layout"]').allTextContents(),['목록','검토의견 및 조치계획']);
    assert.equal(await map.getByRole('heading',{name:'공정 MAP',exact:true}).count(),1);
+   for(const mode of ['month','week']){
+    await map.locator('[data-action="process-map-zoom"][data-unit="'+mode+'"]').click();
+    await map.getByRole('button',{name:'오늘',exact:true}).click();
+    const badge=map.locator('.process-today-head > span');
+    await badge.waitFor({state:'visible'});
+    assert.equal(await badge.textContent(),await page.evaluate(()=>'현재 · '+App.today.slice(5).replace('-','.')));
+    assert.deepEqual(await badge.evaluate(badgeStyle),overviewStyle);
+    const offset=await badge.evaluate(el=>{
+     const tag=el.getBoundingClientRect(),line=el.closest('[data-process-map]').querySelector('.process-today-line').getBoundingClientRect();
+     return Math.abs(tag.left+tag.width/2-line.left-line.width/2);
+    });
+    assert.ok(offset<1);
+   }
+   await map.locator('[data-action="process-map-zoom"][data-unit="month"]').click();
    const corner=map.locator('.permit-timeline-corner');
    assert.equal(await corner.innerText(),'공정단계 / 주제');
    assert.equal(await corner.evaluate(el=>getComputedStyle(el).color),'rgb(98, 107, 122)');
