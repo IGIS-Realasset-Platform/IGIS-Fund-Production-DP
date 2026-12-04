@@ -107,11 +107,14 @@ try{
 
  await expand('construction');
  const work=await ids('construction','construction');
- assert.equal(await button('map','construction','project-construction',1).count(),0);
+ const official='project-construction';
+ assert.equal(await map.locator('[data-process-item-group="construction"]').first().getAttribute('data-process-item'),official);
+ assert.equal(await map.locator('[data-action="process-order-move"][data-id="'+official+'"]').count(),0);
  await railOutside(button('map','construction',work[0],1));
  await railOutside(button('construction','construction',work[0],1));
  await button('construction','construction',work[0],1).click();
- await moved('map','construction',[work[1],work[0],...work.slice(2)]);
+ await moved('construction','construction',[work[1],work[0],...work.slice(2)]);
+ assert.deepEqual(await map.locator('[data-process-item-group="construction"]').evaluateAll(items=>items.map(el=>el.dataset.processItem)),[official,work[1],work[0],...work.slice(2)]);
  await page.locator('[data-tab="permits"]').click();
  const permits=await ids('permits','permits');
  const completeFilter=page.locator('[data-action="permit-status-filter"][data-key="complete"]');

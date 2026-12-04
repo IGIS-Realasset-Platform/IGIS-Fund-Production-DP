@@ -46,12 +46,12 @@
  const ownerTab=group=>group==='permits'?'permits':'design-construction';
  function groups(p,scope='construction'){
   const c=p.construction||{};
-  const schedule=workRow({id:'construction',name:'시공',plannedStart:c.plannedStart,plannedEnd:plannedCompletion(c),
-   actualStart:c.actualStart,actualEnd:c.actualCompletion},null);
+  const official=workRow({id:'project-construction',name:'착공 ~ 준공',plannedStart:c.plannedStart,plannedEnd:plannedCompletion(c),
+   actualStart:c.actualStart,actualEnd:c.actualCompletion,status:c.suspended==='예'?'공사 중단':c.actualCompletion?'완료':c.actualStart?'진행 중':'착공 예정'},'process-construction-open');
   return [
    {key:'permits',name:'인허가',rows:scheduleRows(p,'permits').map(record=>workRow(record,'permit-record-detail'))},
    {key:'design',name:'설계',rows:scheduleRows(p,'design').map(record=>workRow(record))},
-   {key:'construction',name:'시공',schedule,rows:scheduleRows(p,'construction').map(record=>workRow(record))}
+   {key:'construction',name:'시공',rows:[official,...scheduleRows(p,'construction').map(record=>workRow(record))]}
   ].filter(group=>scope==='construction'||ownerTab(group.key)===scope);
  }
  const orderRowKey=(group,id)=>group+':'+id;
@@ -108,7 +108,7 @@
  function summary(p,asOf=A.businessDate?.()||A.today,sourceGroups=groups(p)){
   const today=day(asOf);
   return {asOf,groups:sourceGroups.map(group=>{
-   const rows=group.rows.filter(row=>row.record&&!row.record.deletedAt&&row.record.active!==false&&!/해당\s*없음/.test(row.record.stage||row.record.status||''));
+   const rows=group.rows.filter(row=>row.action!=='process-construction-open'&&row.record&&!row.record.deletedAt&&row.record.active!==false&&!/해당\s*없음/.test(row.record.stage||row.record.status||''));
    const result={key:group.key,name:group.name,total:rows.length,complete:[],delayed:[],unknown:[],next:null},upcoming=[];
    for(const row of rows){
     const r=row.record,permit=group.key==='permits',status=String(permit?r.stage||'':r.status||'').trim(),end=permit?r.expected:r.plannedEnd,actualEnd=permit?r.approval:r.actualEnd,start=permit?r.plannedApplication:r.plannedStart,actualStart=permit?r.application:r.actualStart;
@@ -199,7 +199,7 @@
   return {startDay,endDay,dayCount,dayWidth,width:dayCount*dayWidth,weeks,years,months,zoom};
  }
  function axisForGroups(list,zoom){
-  return axisFor(list.flatMap(group=>group.schedule?[group.schedule,...group.rows]:group.rows),zoom);
+  return axisFor(list.flatMap(group=>group.rows),zoom);
  }
  const mapKey=(p,scope)=>!scope||scope==='construction'?p.id:JSON.stringify([p.id,scope]);
  const mapScope=element=>element.closest('[data-process-map]')?.dataset.processScope||'construction';
@@ -207,16 +207,28 @@
  const positionCSS=days=>`calc(${days} * var(--process-day-width))`;
  function groupRow(group){
   const points=group.rows.flatMap(r=>r.events),periods=[];
+  const periodLabels={planned:'계획 일정',actual:'실제 일정'};
+  if(group.key==='construction'){
+   const bounds={id:group.key,name:group.name};
+   for(const [kind,start,end] of workDates){
+    const events=points.filter(event=>event.kind===kind);
+    if(!events.length)continue;
+    const days=events.map(event=>event.day),first=Math.min(...days),last=Math.max(...days);
+    if(first!==last||events.some(event=>event.sourceIndex===start))bounds[start]=iso(first);
+    if(first!==last||events.some(event=>event.sourceIndex===end))bounds[end]=iso(last);
+   }
+   return {...workRow(bounds,null),periodLabels};
+  }
   const kinds=group.key==='permits'?['planned']:['planned','actual'];
   for(const kind of kinds){const dates=points.filter(e=>e.kind===kind&&Number.isFinite(e.day)).map(e=>e.day);if(dates.length>1){const fromDay=Math.min(...dates),toDay=Math.max(...dates);periods.push({kind,fromDay,toDay,from:iso(fromDay),to:iso(toDay)});}}
-  return {id:group.key,name:group.name,events:[],periods,periodLabels:{planned:'계획 일정',actual:'실제 일정'},action:null};
+  return {id:group.key,name:group.name,events:[],periods,periodLabels,action:null};
  }
  function rowTooltip(row,group,delay){
   const permit=group==='permits',amounts=[];
   let comparison;
   if(row.record){
    const [planned,actual]=permit?permitDates:workDates;
-   const labels=permit?['신청','승인']:row.action?['시작','완료']:['착공','준공'];
+   const labels=permit?['신청','승인']:row.action==='process-construction-open'?['착공','준공']:row.action?['시작','완료']:['시작','종료'];
    comparison=labels.map((name,i)=>[
     name,row.record[planned[i+1]],row.record[actual[i+1]]
    ]);
@@ -276,7 +288,7 @@
    return A.permitMap.timelineTrack(row,axis,detailAction(row),delay).replace('class="permit-timeline-track"','class="permit-timeline-track'+(!row.events.length&&!row.periods.length?' process-unscheduled':'')+'"')+gridLines+(!row.events.length&&!row.periods.length?'<span class="process-unscheduled-label">일정 미정</span>':'');
   };
   const body=list.map(group=>{
-   const expanded=opened.includes(group.key),summary=group.schedule||groupRow(group),summaryLabel=group.schedule||{events:group.rows.flatMap(r=>r.events)};
+   const expanded=opened.includes(group.key),summary=groupRow(group),summaryLabel={events:group.rows.flatMap(r=>r.events)};
    let html='<tr class="process-group-row" data-process-group="'+group.key+'"'+rowTooltip(summary,group.key)+'><th scope="row" class="permit-timeline-name"><div class="process-label-layout"><div class="process-label-content process-depth-group"><div class="process-label-main"><button type="button" class="process-group-toggle" data-action="process-group-toggle" data-id="'+group.key+'" aria-expanded="'+expanded+'" aria-label="'+group.name+' '+(expanded?'접기':'펼치기')+'"><span class="process-chevron" aria-hidden="true">'+(expanded?'▼':'▶')+'</span><span class="process-group-title">'+group.name+'</span></button></div><div class="process-label-secondary">일정 '+group.rows.length+'건</div></div><span class="process-item-period">'+label(summaryLabel,axis)+'</span></div></th><td class="permit-timeline-canvas" colspan="1">'+track(summary)+'</td></tr>';
    if(expanded)html+=group.rows.length?group.rows.map(row=>{
     const delay=delayedRows.get(group.key)?.get(row.id);
@@ -294,7 +306,7 @@
    +(highlighted?A.btn('강조 해제','process-summary-clear',{},'small'):'');
   queueMicrotask(mount);
   const rail=integrated?'':orderRail(p,list.filter(group=>opened.includes(group.key)).map(group=>({
-   key:group.key,rows:group.rows
+   key:group.key,rows:group.rows.filter(row=>row.action!=='process-construction-open')
   })));
   return `<section class="panel process-map-panel" data-order-surface="map" data-process-map="${E(p.id)}" data-process-scope="${E(scope)}" data-process-zoom="${zoom}"><div class="panel-header"><h2>공정 MAP</h2><div class="permit-map-legend permit-timeline-legend"><span class="planned"><i aria-hidden="true"></i>계획</span><span class="actual"><i aria-hidden="true"></i>실제</span></div><div class="process-map-controls">${controls}</div></div><div class="panel-body"><div class="permit-map-scroll permit-timeline-scroll process-timeline-scroll" tabindex="0" aria-label="${integrated?'전체 공정':scope==='permits'?'인허가':'설계·시공'} 일정표" data-permit-time-axis="${zoom}" data-process-days="${axis.dayCount}" data-scroll-key="process-map-${E(mapKey(p,scope))}" style="--process-label-width:${processLabelWidth}px;--process-day-width:${axis.dayWidth}px;--permit-time-width:${positionCSS(axis.dayCount)}"><div class="process-timeline-inner" style="width:calc(var(--process-label-width) + var(--permit-time-width))">${todayOverlay}<table class="permit-map-table permit-timeline-table process-map-table"><colgroup><col class="permit-timeline-label-col"><col style="width:var(--permit-time-width)"></colgroup>${heads}<tbody>${body}</tbody></table></div></div></div>${rail}</section>`;
  }
@@ -550,6 +562,7 @@
    const target=[...document.querySelectorAll('[data-process-item]')].find(el=>el.dataset.processItemGroup===group&&el.dataset.processItem===id);
    target?.querySelector('.process-item-title')?.focus({preventScroll:true});
    if(tab==='permits')return A.permitViews.openPermitDetail(id);
+   if(row.action==='process-construction-open')return openConstruction(p);
    return openItem(p,row.record);
   });
  });

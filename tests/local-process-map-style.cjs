@@ -91,6 +91,7 @@ assert.equal(await panel.locator('.process-group-toggle[aria-expanded="true"]').
 const expectedRows=await p.evaluate(()=>{
  const current=App.current();
  return [
+  'construction:project-construction',
   ...current.permits.filter(row=>!row.deletedAt).map(row=>'permits:'+row.id),
   ...current.processScheduleItems.filter(row=>!row.deletedAt&&row.active!==false&&['design','construction'].includes(row.group)).map(row=>row.group+':'+row.id)
  ].sort();
@@ -308,7 +309,8 @@ async function checkDateSymbols(startDay,records){
   const symbol=point.querySelector('.permit-timeline-symbol'),css=getComputedStyle(symbol);
   const track=point.closest('.permit-timeline-track').getBoundingClientRect(),circle=symbol.getBoundingClientRect();
   const count=Number(point.closest('.process-timeline-scroll').dataset.processDays);
-  const day=Date.parse(point.dataset.permitEventDate+'T00:00:00Z')/86400000;
+  const date=point.dataset.permitEventDate||point.getAttribute('aria-label').match(/\d{4}\.\d{2}\.\d{2}/)?.[0].replaceAll('.','-');
+  const day=Date.parse(date+'T00:00:00Z')/86400000;
   const tail=getComputedStyle(point,'::before'),hit=point.getBoundingClientRect();
   return {
    id:point.dataset.id,group:point.closest('tr').dataset.processItemGroup,actual:point.classList.contains('actual'),

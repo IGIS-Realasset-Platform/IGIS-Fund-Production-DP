@@ -3,7 +3,7 @@ const A={on(){},today:'2026-11-25',ui:{},legal:{isDate:s=>/^\d{4}-\d{2}-\d{2}$/.
 vm.runInNewContext(fs.readFileSync('src/process-map.js','utf8'),{App:A,document:{},window:{},Date,Intl,Set,Map,console});
 const p={id:'P',permits:[{id:'permit',name:'허가'}],construction:{plannedStart:'2027-01-02',plannedCompletion:'2028-12-31',actualStart:''},processScheduleItems:[{id:'d',group:'design',name:'실시설계',plannedStart:'2026-12-28',plannedEnd:'2027-01-18',actualStart:'2026-12-30',actualEnd:''},{id:'c',group:'construction',name:'골조',plannedStart:'2027-04-01',plannedEnd:'2027-06-01'},{id:'deleted',group:'design',deletedAt:'x'}]};
 const before=JSON.stringify(p),groups=A.processMap.groups(p),axis=A.processMap.axisForGroups(groups);
-assert.deepEqual(Array.from(groups,g=>g.key),['permits','design','construction']);assert.equal(groups[1].rows.length,1);assert.equal(groups[2].rows.length,1);
+assert.deepEqual(Array.from(groups,g=>g.key),['permits','design','construction']);assert.equal(groups[1].rows.length,1);assert.equal(groups[2].rows.length,2);
 const monthly=A.processMap.axisForGroups(groups,'month');
 assert.equal(monthly.zoom,'month');
 assert.equal(new Date(monthly.startDay*86400000).toISOString().slice(0,10),'2026-12-01');
@@ -15,7 +15,7 @@ assert(monthly.width<axis.width/5);
 assert.equal(axis.dayWidth*7,32);assert.equal(axis.width,axis.dayCount*32/7);
 assert.equal(axis.weeks[0].label,'1W');assert.equal(axis.weeks[1].label,'2W');assert.equal(axis.weeks[1].from-axis.weeks[0].from,7);assert.equal(axis.years[0].label,'2026년');assert.equal(axis.years[1].label,'2027년');assert(axis.weeks.at(-1).number>100);
 assert.equal(axis.months[0].label,'2026년 12월');assert.equal(axis.months[0].days,4);assert.equal(axis.months[1].label,'2027년 1월');assert.equal(axis.months[1].days,31);assert.equal(axis.months.find(m=>m.label==='2028년 2월').days,29);assert.equal(axis.months.reduce((n,m)=>n+m.days,0),axis.dayCount);
-assert.equal(groups[2].schedule.periods.filter(x=>x.kind==='actual').length,0);assert.equal(groups[1].rows[0].events.filter(x=>x.kind==='actual').length,1);assert.equal(JSON.stringify(p),before);
+assert.equal(groups[2].rows[0].periods.filter(x=>x.kind==='actual').length,0);assert.equal(groups[1].rows[0].events.filter(x=>x.kind==='actual').length,1);assert.equal(JSON.stringify(p),before);
 assert.throws(()=>A.processMap.validate({name:'테스트',plannedStart:'2027-02-02',plannedEnd:'2027-01-01'}));assert.throws(()=>A.processMap.validate({name:'테스트',actualEnd:'2027-01-01'}));
 assert.equal(A.processMap.validate({name:'테스트',plannedStart:'',plannedEnd:'',actualStart:'',actualEnd:''}).name,'테스트');
 const dated={id:'four-dates',name:'인허가',plannedApplication:'2026-05-01',expected:'2026-08-31',
@@ -48,11 +48,11 @@ const orderFixture={id:'order',processScheduleItems:[
 ],processScheduleOrder:{design:['design-b','missing','design-a']}};
 const detailOnly={processScheduleItems:[{id:'work-only',group:'construction',plannedStart:'2029-02-01',plannedEnd:'2029-04-30'}]};
 const detailGroups=A.processMap.groups(detailOnly,'design-construction');
-assert.equal(detailGroups[1].schedule.events.length,0,'missing official dates stay empty');
-assert.equal(detailGroups[1].schedule.periods.length,0);
+assert.equal(detailGroups[1].rows[0].events.length,0,'missing official dates stay empty');
+assert.equal(detailGroups[1].rows[0].periods.length,0);
 assert.equal(A.processMap.axisForGroups(detailGroups,'month').months.at(-1).key,'2029-04');
 const orderedSource=JSON.stringify(orderFixture.processScheduleItems);
 const reordered=A.processMap.groups(orderFixture);
 assert.deepEqual(Array.from(reordered[1].rows,row=>row.id),['design-b','design-a','design-new']);
-assert.deepEqual(Array.from(reordered[2].rows,row=>row.id),['construction-a']);
+assert.deepEqual(Array.from(reordered[2].rows,row=>row.id),['project-construction','construction-a']);
 assert.equal(JSON.stringify(orderFixture.processScheduleItems),orderedSource);

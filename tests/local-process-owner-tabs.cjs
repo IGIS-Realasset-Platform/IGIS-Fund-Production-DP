@@ -174,7 +174,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   for (const [group, owner] of [['permits','permits'],['design','design-construction'],['construction','design-construction']]) {
    await tab('construction').click();
    await openGroup(group);
-   const row = map.locator('[data-process-item-group="'+group+'"]').first();
+   const row = map.locator('[data-process-item-group="'+group+'"]:not([data-process-item="project-construction"])').first();
    const title = await row.locator('.process-item-title').innerText();
    await row.locator('.permit-timeline-period').first().click();
    await dialog.waitFor();
@@ -228,18 +228,39 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await dialog.locator('button[type="submit"]').click();
   await dialog.waitFor({state:'hidden'});
   const parent=map.locator('[data-process-group="construction"]');
-  const childCount=project.processScheduleItems.filter(row=>row.group==='construction'&&!row.deletedAt&&row.active!==false).length;
+  const children=project.processScheduleItems.filter(row=>row.group==='construction'&&!row.deletedAt&&row.active!==false);
+  const childCount=children.length;
+  const official=map.locator('[data-process-item="project-construction"]');
+  const expectedBounds=(keys,officialDates)=>{
+   const dates=[...officialDates,...children.flatMap(row=>keys.map(key=>row[key]))].filter(Boolean).sort();
+   return [dates[0],dates.at(-1)];
+  };
+  const [planFirst,planLast]=expectedBounds(['plannedStart','plannedEnd'],['2026-01-10','2031-05-16']);
+  const [actualFirst,actualLast]=expectedBounds(['actualStart','actualEnd'],['2026-01-12']);
+  const planPair=['착공','2026-01-10','2026-01-12'],endPair=['준공','2031-05-16',''];
+  const comparison=async locator=>JSON.parse(await locator.getAttribute('data-process-tip')).comparison;
   for(const owner of ['construction','design-construction']){
    await tab(owner).click();
    await openGroup('construction');
-   assert.equal(await map.locator('[data-process-item-group="construction"]').count(),childCount);
-   assert.equal(await map.locator('[data-process-item="project-construction"]').count(),0);
-   assert.equal(await parent.locator('.process-label-secondary').innerText(),'일정 '+childCount+'건');
-   const comparison=JSON.parse(await parent.getAttribute('data-process-tip')).comparison;
-   assert.deepEqual(comparison,[['착공','2026-01-10','2026-01-12'],['준공','2031-05-16','']]);
-   assert.match(await parent.locator('.permit-timeline-period.planned').getAttribute('aria-label'),/2026[.]01[.]10.*2031[.]05[.]16/);
-   assert.equal(await parent.locator('.permit-timeline-period.actual').count(),0);
-   assert.equal(await parent.locator('.permit-timeline-event.actual[role="img"]:not([data-action])').count(),1);
+   const mapChildren=map.locator('[data-process-item-group="construction"]');
+   assert.equal(await mapChildren.count(),childCount+1);
+   assert.equal(await mapChildren.first().getAttribute('data-process-item'),'project-construction');
+   assert.equal(await official.locator('.process-item-title').innerText(),'착공 ~ 준공');
+   assert.equal(await parent.locator('.process-label-secondary').innerText(),'일정 '+(childCount+1)+'건');
+   assert.deepEqual(await comparison(official),[planPair,endPair]);
+   assert.deepEqual(await comparison(parent),[['시작',planFirst,actualFirst],['종료',planLast,actualLast]]);
+   assert.equal(await parent.locator('.permit-timeline-period.planned:not([data-action])').count(),1);
+   assert.equal(await parent.locator('.permit-timeline-period.actual:not([data-action])').count(),1);
+   assert.equal(await official.locator('.permit-timeline-event.actual').count(),1);
+   if(owner==='construction'){
+    const summary=page.locator('.process-summary-table tbody tr').filter({has:page.getByRole('rowheader',{name:'시공',exact:true})});
+    assert.match(await summary.locator('td').first().innerText(),new RegExp('/'+childCount+' 완료$'));
+   }
+   await official.locator('.permit-timeline-event.actual').click();
+   assert.equal(await page.evaluate(()=>App.ui.tabs.permit),'design-construction');
+   assert.equal(await dialog.locator('[name="construction__actualStart"]').inputValue(),'2026-01-12');
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
    assert.equal(await map.locator('.process-month-tick').last().getAttribute('data-process-month'),'2031-05');
   }
   await editOfficial.click();
@@ -249,7 +270,23 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await page.reload();
   await parent.waitFor();
   await checkDateWeights();
-  assert.match(await parent.locator('.permit-timeline-period.actual').getAttribute('aria-label'),/2026[.]01[.]12.*2026[.]12[.]01/);
+  assert.match(await official.locator('.permit-timeline-period.actual').getAttribute('aria-label'),/2026[.]01[.]12.*2026[.]12[.]01/);
+  // Isolate each kind within the same group: one planned end and one actual start.
+  await page.evaluate(()=>{
+   const p=App.current();
+   p.processScheduleItems=p.processScheduleItems.filter(row=>row.group!=='construction');
+   Object.assign(p.construction,{plannedStart:'',plannedCompletion:'2032-05-06',revisedCompletion:'',actualStart:'2026-01-12',actualCompletion:''});
+   App.render();
+  });
+  for(const unit of ['month','week']){
+   await map.locator('[data-action="process-map-zoom"][data-unit="'+unit+'"]').click();
+   for(const [kind,date] of [['planned','2032-05-06'],['actual','2026-01-12']]){
+    assert.equal(await parent.locator('.permit-timeline-period.'+kind).count(),0);
+    const single=parent.locator('.permit-timeline-event.'+kind+'[role="img"]:not([data-action])');
+    assert.equal(await single.count(),1);
+    assert.ok((await single.getAttribute('aria-label')).includes(date.replaceAll('-','.')));
+   }
+  }
   assert.deepEqual(errors, []);
   console.log('PASS 전체공정과 담당 탭, 세 그룹 상세 연결, 직접 주소 복원, 일정 등록과 수정 동기화');
  } finally {
