@@ -841,28 +841,68 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .permit-workspace{display:flex;flex-direction:column;gap:0;min-width:0}.permit-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin-bottom:12px}.permit-workspace-heading h2{font-size:18px;color:var(--navy)}.permit-workspace-additions,.permit-workspace-views{display:flex;align-items:center;gap:8px;min-width:0}.permit-workspace-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px;min-width:0}.permit-workspace-views .btn{min-width:70px}.permit-workspace-list{margin:0;overflow:hidden}.permit-workspace-list>.permit-status-filters{margin:0;padding:10px 12px;border-bottom:1px solid var(--line);gap:6px}.permit-workspace-list>.table-wrap{border-radius:0}.permit-workspace-list .permit-core-table{min-width:1000px}.permit-workspace-list .permit-core-table th,.permit-workspace-list .permit-core-table td{height:38px}.permit-workspace-list .permit-status-filters .btn{height:28px;padding:0 9px}.construction-workspace{min-width:0}.construction-workspace>.panel{margin-bottom:16px}.construction-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:0 24px}.construction-summary>div{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.construction-summary>div:nth-last-child(-n+2){border-bottom:0}.construction-summary dt{font-weight:600;color:var(--navy)}.construction-summary dd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:0;min-width:0}.construction-summary dd>span{white-space:nowrap}.construction-workspace-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:16px}.construction-workspace-grid>.panel{margin:0}.construction-workspace-grid .table-wrap{max-height:none;overflow-y:visible}.construction-workspace-grid .dense-table{table-layout:fixed}.construction-workspace-grid .dense-table td,.construction-workspace-grid .dense-table th{white-space:normal;overflow-wrap:anywhere}.construction-workspace-grid .dense-table td:last-child{width:132px;white-space:nowrap}.construction-workspace .permit-progress-summary{gap:12px 20px;min-height:44px;padding:4px 0}.construction-batch-form{display:grid;gap:14px;min-width:0}.construction-input-section{min-width:0;margin:0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:5px}.construction-input-section>legend{padding:0 5px;font-size:16px;font-weight:600;color:var(--navy)}.construction-input-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;align-items:start;min-width:0}.construction-input-fields>.field{min-width:0}.construction-input-fields>.field>input,.construction-input-fields>.field>select,.construction-input-fields>.field>textarea{width:100%;min-width:0;max-width:100%}.construction-original-value{display:block;font-size:13px;color:var(--muted)}.construction-input-fields .field-error{color:var(--increase)}
 @media(max-width:1000px){.construction-workspace-grid{grid-template-columns:minmax(0,1fr)}.construction-summary{column-gap:16px}.construction-summary dd{gap:5px 12px}}@media(max-width:600px){.permit-workspace-heading{align-items:flex-start;flex-direction:column;gap:10px}.permit-workspace-additions{width:100%;justify-content:space-between}.permit-workspace-controls{align-items:center;gap:8px}.permit-workspace-controls>.btn{font-size:13px;padding:0 4px}.permit-workspace-list>.permit-status-filters{padding:8px;gap:5px}.permit-workspace-list .permit-status-filters .btn{font-size:13px;padding:0 7px}.construction-summary{grid-template-columns:minmax(0,1fr)}.construction-summary>div:nth-last-child(-n+2){border-bottom:1px solid var(--line)}.construction-summary>div:last-child{border-bottom:0}.construction-workspace .panel-header{align-items:flex-start;flex-wrap:wrap;gap:8px}.construction-input-fields{grid-template-columns:minmax(0,1fr)}.construction-input-fields>.field.full{grid-column:auto}}
 
-/* LOCAL-UI-376: schedule details, dated progress, and per-record action lists. */
+/* Schedule detail: title, editable facts, planned/actual comparison and progress notes. */
 #app-dialog:has(.process-record-detail){width:min(680px,calc(100vw - 24px))}
-.process-record-detail{display:grid;gap:20px;min-width:0}
-.process-record-detail :is(h3,h4,h5,p,dl){margin:0}
+#app-dialog:has(.process-record-detail) .dialog-head h2{font-size:18px}
+.process-record-detail{display:grid;gap:18px;min-width:0}
+.process-record-detail :is(h3,h4,h5,p,dl,dd){margin:0}
 .process-record-detail :is(h3,h4,h5){font-size:14px;line-height:1.5;font-weight:600;color:var(--text,#1d1d1f)}
 .process-record-detail h3{font-size:15px}
-.process-record-identity{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px}
-.process-record-identity>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;min-width:0}
-.process-record-identity dt,.process-record-action-facts dt,.process-record-result dt{color:var(--muted,#626b7a);font-size:12px;line-height:1.5}
-.process-record-detail dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px;line-height:1.6}
+.process-record-identity{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);
+ gap:12px 16px;align-items:start
+}
+.process-record-identity>div,.process-record-dates dl{display:grid;gap:4px;min-width:0}
+.process-record-identity>.process-record-name{grid-column:1/-1}
+.process-record-detail dt{color:var(--muted,#626b7a);font-size:12px;line-height:1.5}
+.process-record-detail dd{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px;line-height:1.5}
+.process-record-detail .process-record-name dd{font-size:20px;font-weight:700;line-height:1.4}
+.process-record-detail .cell-editable{display:block;min-width:0;max-width:100%}
+#app-dialog .process-record-detail :is(.cell-value-trigger,.cell-edit-input){
+ box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:32px;
+ margin:0;padding:4px 8px;border:1px solid #cbd2dd;border-radius:6px;background-color:white;
+ color:inherit;font:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere
+}
+#app-dialog .process-record-detail .cell-value-trigger:is(:hover,:focus-visible){background-color:#f1f4fa;border-color:#8999b6}
+#app-dialog .process-record-detail .cell-value-trigger:focus-visible::after{content:none}
+#app-dialog .process-record-detail [data-inline-type="select"] .cell-value-trigger{
+ padding-right:26px;white-space:nowrap;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='%2359677b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ background-position:right 8px center;background-repeat:no-repeat
+}
+#app-dialog .process-record-name .cell-value-trigger{
+ width:fit-content;min-height:28px;padding:0 24px 0 0;border:0;background-color:transparent;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2359677b' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 3px center
+}
 .process-record-detail>.table-wrap{margin:0;min-width:0;max-height:none;overflow-y:visible}
 .process-record-detail .process-record-dates{width:100%;min-width:0}
-.process-record-detail .process-record-dates td:not(:first-child){text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
-.process-record-legacy{display:grid;gap:8px;padding-bottom:18px;border-bottom:1px solid var(--line,#dce1e9)}
+.dp-dialog .process-record-detail .process-record-dates td{
+ width:50%;padding:8px 10px;text-align:left;vertical-align:top;font-weight:400
+}
+.process-record-dates dl{grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px}
+.process-record-dates dd{font-variant-numeric:tabular-nums;white-space:nowrap}
+#app-dialog .process-record-dates .cell-value-trigger{white-space:nowrap}
+.process-record-legacy{display:grid;gap:6px;min-width:0}
+#app-dialog .process-legacy-body :is(.cell-value-trigger,.readonly-value,textarea.cell-edit-input){
+ display:block;box-sizing:border-box;width:100%;min-height:36px;margin:0;padding:6px 10px;
+ border:1px solid var(--line,#dce1e9);border-radius:6px;text-align:left;
+ font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere
+}
+#app-dialog .process-legacy-body textarea.cell-edit-input{min-height:4.75em;resize:vertical}
+@media(max-width:600px){
+ .process-record-identity{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+ .process-record-owner{grid-column:1/-1}
+ .process-record-dates dl{grid-template-columns:minmax(0,1fr);gap:4px}
+}
 .process-record-list{display:grid;gap:14px;min-width:0}
-.process-record-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.process-record-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .process-record-heading>strong{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;font-weight:600;line-height:1.6}
 .process-record-heading time{white-space:nowrap;font-variant-numeric:tabular-nums}
 .process-record-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;flex-shrink:0}
 .process-record-tools .btn{font-size:12px;min-height:28px}
 .process-progress-record{display:grid;gap:12px;min-width:0;padding:14px;border:1px solid var(--line,#dce1e9);border-radius:8px;background:var(--surface,#fff)}
-.process-record-content{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65}
+.process-record-content{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
 .process-action-heading{padding-top:12px;border-top:1px solid var(--line,#dce1e9)}
 .process-record-actions{display:grid;gap:10px;min-width:0;margin:0;padding:0;list-style:none}
 .process-record-action{display:grid;gap:10px;min-width:0;padding:12px;background:var(--bg,#f5f6f8);border-radius:6px}
@@ -874,31 +914,7 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .process-record-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 .process-record-form>.field{min-width:0;margin:0}
 .process-record-form :is(input,textarea,select){width:100%;min-width:0}
-@media(max-width:600px){.process-record-identity{gap:10px}.process-record-action-facts{grid-template-columns:minmax(0,1fr)}.process-progress-record{padding:12px}.process-record-heading{flex-wrap:wrap}.process-record-tools{gap:4px}.process-record-detail .process-record-dates :is(th,td){font-size:12px;padding-inline:5px}}
-/* LOCAL-UI-377: edit the same schedule fields in its detail without a second form. */
-.process-record-identity>.process-record-name{flex-basis:100%;font-weight:600}
-.process-record-identity>.process-record-name dt{font-weight:400}
-.process-record-identity>div{align-items:baseline}
-.process-record-detail .cell-editable{min-width:0;max-width:100%}
-.process-record-detail .cell-value-trigger{max-width:100%}
-/* The shared value button has horizontal padding and negative margins.
-   Give dates and status their full text width, including that padding. */
-#app-dialog .process-record-detail :is([data-inline-type="date"],[data-inline-type="select"]) .cell-value-trigger{
- width:max-content;max-width:none;white-space:nowrap;overflow-wrap:normal
-}
-.process-record-name .cell-editable{display:block}
-.process-record-name .cell-value-trigger{text-align:left;overflow-wrap:anywhere}
-.process-record-detail .cell-editable.is-editing{width:100%;min-width:0}
-.process-record-detail .cell-edit-input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
-.process-record-dates .cell-editable,.process-record-dates .readonly-value{white-space:nowrap}
-.process-record-dates dd{font-variant-numeric:tabular-nums;white-space:nowrap}
-.dp-dialog .process-record-detail .process-record-dates td{width:50%;padding:10px 12px;text-align:left;vertical-align:top;font-weight:400}
-.process-record-dates dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;align-items:baseline;min-width:0}
-.process-record-dates dt{font-size:12px;line-height:1.5;color:var(--muted,#626b7a)}
-@media(max-width:600px){
- .process-record-dates dl{grid-template-columns:minmax(0,1fr);gap:2px}
- .process-record-dates .cell-edit-input{font-size:12px;padding-inline:3px}
-}
+@media(max-width:600px){.process-record-action-facts{grid-template-columns:minmax(0,1fr)}.process-progress-record{padding:12px}.process-record-heading{flex-wrap:wrap}.process-record-tools{gap:4px}.process-record-detail .process-record-dates :is(th,td){font-size:12px;padding-inline:5px}}
 
 .dp-registration-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dp-employee-field{display:flex;align-items:flex-end;gap:8px;min-width:0}.dp-employee-field>.field{flex:1;min-width:0}.dp-employee-field>.btn{flex:0 0 auto;white-space:nowrap}
@@ -1166,7 +1182,11 @@ table.cost-dense-table[data-testid="cost-detail-table"] tr.cbs-company-row .cost
 .process-row-actions{display:flex;justify-content:flex-end;gap:4px}
 .process-schedule-table .process-row-actions .btn.small{font-size:12px;height:26px;padding-inline:6px}
 .process-item-fields{display:grid;grid-column:1/-1;gap:14px;min-width:0}
-.process-item-identity{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.process-item-identity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.process-item-identity>.field:first-child{grid-column:1/-1}
+.process-schedule-owner .cell-editable{display:block;min-width:0}
+.process-schedule-owner :is(.cell-value-trigger,.readonly-value){max-width:100%;overflow-wrap:anywhere;text-align:left}
+.process-schedule-owner .cell-edit-input{width:100%;min-width:0}
 .process-new-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .process-item-dates{table-layout:fixed}
 .process-item-dates :is(th,td){vertical-align:middle}
@@ -43847,8 +43867,9 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
    key.endsWith('Start')||key.endsWith('End')?E(date(row[key])):undefined);
   const facts=`<dl class="process-record-identity">
    <div class="process-record-name"><dt>일정명</dt><dd>${field('name')}</dd></div>
-   <div><dt>구분</dt><dd>${row.group==='design'?'설계':'시공'}</dd></div>
+   <div><dt>구분</dt><dd>${field('group')}</dd></div>
    <div><dt>상태</dt><dd>${field('status')}</dd></div>
+   <div class="process-record-owner"><dt>담당자</dt><dd>${field('owner')}</dd></div>
   </dl>`;
   const dateCell=(key,label)=>`<td><dl><dt>${label}</dt><dd>${field(key)}</dd></dl></td>`;
   const dates=`<div class="table-wrap">
@@ -43860,14 +43881,13 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
     </tbody>
    </table>
   </div>`;
-  const legacy=text(row.detail)?`
+  const legacy=Object.hasOwn(row,'detail')?`
    <section class="process-record-legacy">
-    <h3>기존 진행내용</h3><p class="process-record-content">${E(row.detail)}</p>
+    <h3>기존 진행내용</h3>
+    <div class="process-legacy-body">${field('detail')}</div>
    </section>`:'';
   const addRecord=editable?A.btn('진행 기록 추가','process-record-add',{projectId:p.id,id:row.id},'primary'):'';
-  const recordList=rows.length
-   ?rows.map(record=>recordHTML(p,row,record,editable)).join('')
-   :'<p class="process-record-empty">등록된 진행 기록이 없습니다.</p>';
+  const recordList=rows.map(record=>recordHTML(p,row,record,editable)).join('');
   const progress=`<section class="process-record-list">
    <div class="process-record-heading"><h3>진행 기록 ${rows.length}건</h3>${addRecord}</div>
    ${recordList}
@@ -43982,7 +44002,8 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.');
  const shortDate=value=>date(value).replace(/^\d{2}(?=\d{2}\.\d{2}\.\d{2}$)/,'');
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
- const scheduleLabels={name:'일정명',status:'상태',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
+ const scheduleLabels={name:'일정명',group:'구분',status:'상태',owner:'담당자',detail:'기존 진행내용',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
+ const scheduleGroups=[{value:'design',label:'설계'},{value:'construction',label:'시공'}];
  const scheduleStatuses=['','예정','미착수','진행 중','완료','보류'];
  const workDates=[
   ['planned','plannedStart','plannedEnd','계획 시작','계획 완료'],
@@ -44476,15 +44497,16 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
   const clean=validate(values);
   return A.transaction(()=>updateSchedule(p,row,clean));
  }
- const isScheduleDate=key=>key!=='name'&&key!=='status';
+ const scheduleTextTypes={name:'text',group:'select',status:'select',owner:'text',detail:'textarea'};
  function scheduleField(p,row,key,display,instance='detail'){
-  const isDate=isScheduleDate(key),type=isDate?'date':key==='status'?'select':'text';
-  const options=key==='status'?[...new Set([...scheduleStatuses,row.status||''])]:[];
+  const type=scheduleTextTypes[key]??'date';
+  const options=key==='group'?scheduleGroups:key==='status'?[...new Set([...scheduleStatuses,row.status||''])]:[];
+  if(key==='group')display=E(scheduleGroups.find(option=>option.value===row.group)?.label||'—');
   const editable=p.active!==false&&!p.deletedAt&&A.permitViews.canEdit(p)&&row.id
    &&live(p.processScheduleItems).filter(record=>record.id===row.id).length===1;
   return A.editable({
    entity:'processScheduleField',id:row.id,projectId:p.id,field:key,value:row[key],type,options,
-   label:scheduleLabels[key],display:display??E(isDate?date(row[key]):row[key]||'—'),
+   label:scheduleLabels[key],display:display??E(type==='date'?date(row[key]):row[key]||'—'),
    activation:'value',instance,editScope:editable?'field':'record',
    capabilityBasis:editable?{group:row.group,value:row[key]??''}:null
   });
@@ -44494,9 +44516,24 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
   const {p,row}=scheduleTarget(project.id,id);
   if(!capabilityBasis||row.group!==capabilityBasis.group||(row[field]??'')!==capabilityBasis.value)throw Error('항목이 변경되었습니다. 다시 열어 주세요.');
   if(!['design','construction'].includes(row.group))throw Error('수정할 일정을 확인해 주세요.');
+  if(field==='group'){
+   if(id==='project-construction'||!scheduleGroups.some(option=>option.value===value))throw Error('목록에서 구분을 선택해 주세요.');
+   if(value===row.group)return;
+   const visibleIds=group=>(group==='construction'?constructionMapRows(p):scheduleRows(p,group)).map(item=>item.id);
+   const sourceOrder=visibleIds(row.group).filter(itemId=>itemId!==id);
+   const targetOrder=[...visibleIds(value),id];
+   p.processScheduleOrder={...p.processScheduleOrder,[row.group]:sourceOrder,[value]:targetOrder};
+   updateSchedule(p,row,{group:value});
+   return;
+  }
   if(field==='status'&&value!==row.status&&!scheduleStatuses.includes(value))throw Error('목록에서 상태를 선택해 주세요.');
-  const clean=validate({...row,[field]:value});
-  updateSchedule(p,row,{[field]:clean[field]});
+  if(field==='detail'&&!Object.hasOwn(row,field))throw Error('기존 진행내용을 다시 확인해 주세요.');
+  if(field==='owner'){
+   updateSchedule(p,row,{owner:value.trim()});
+   return;
+  }
+  const nextValue=field==='detail'?value:validate({...row,[field]:value})[field];
+  updateSchedule(p,row,{[field]:nextValue});
  });
  function scheduleDateDelta(planned,actual){
   const from=day(planned),to=day(actual);
@@ -44519,16 +44556,16 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
   const editable=A.permitViews.canEdit(p);
   return ['design','construction'].map(group=>{
    const name=group==='design'?'설계':'시공',rows=scheduleRows(p,group);
-   const head=['일정명','상태','시작 일정','완료 일정','진행내용',''].map(label=>'<th>'+E(label)+'</th>').join('');
+   const head=['일정명','상태','시작 일정','완료 일정','담당자','진행내용',''].map(label=>'<th>'+E(label)+'</th>').join('');
    const body=rows.map(row=>{
     const actions=editable?A.btn('삭제','process-item-delete',{id:row.id},'small'):'';
     const {latest,openCount}=A.processRecords.overview(row);
     const title=A.btn(row.name,'process-item-open',{id:row.id},'text process-schedule-title');
     const pending=openCount?'<span class="process-note-count">미완료 조치 '+E(openCount)+'건</span>':'';
     const note='<button type="button" class="btn text process-note-open" data-action="process-item-open" data-id="'+E(row.id)+'" aria-label="'+E(row.name+' 진행내용 보기')+'"><span class="process-note-latest">'+E(latest||'—')+'</span>'+pending+'</button>';
-    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td>${title}</td><td>${scheduleField(p,row,'status',undefined,'table')}</td><td>${scheduleDates(p,row,'plannedStart','actualStart')}</td><td>${scheduleDates(p,row,'plannedEnd','actualEnd')}</td><td>${note}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
-   }).join('')||'<tr><td colspan="6">등록된 일정이 없습니다.</td></tr>';
-   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:23%"><col style="width:8%"><col style="width:17.5%"><col style="width:17.5%"><col><col style="width:62px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td>${title}</td><td>${scheduleField(p,row,'status',undefined,'table')}</td><td>${scheduleDates(p,row,'plannedStart','actualStart')}</td><td>${scheduleDates(p,row,'plannedEnd','actualEnd')}</td><td class="process-schedule-owner">${scheduleField(p,row,'owner',undefined,'table')}</td><td>${note}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
+   }).join('')||'<tr><td colspan="7">등록된 일정이 없습니다.</td></tr>';
+   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:18%"><col style="width:7%"><col style="width:17.5%"><col style="width:17.5%"><col style="width:8%"><col><col style="width:62px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
    return A.panel(name+' 일정',orderTable(p,group,rows,table),editable?A.btn('+ 일정 추가','process-item-add',{group},'primary'):'');
   }).join('');
  }
@@ -44569,10 +44606,22 @@ App.partnerSeed={groups:[]};App.marketSeed={series:[]};App.reportAssets={css:"ht
   if(A.cloudPersistence?.pending?.())return A.cloudPersistence.wait().then(refresh);
   return refresh();
  });
- function saveNew(projectId,group,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p)||!['design','construction'].includes(group))throw Error('등록할 프로젝트와 권한을 다시 확인해 주세요.');const clean=validate(values);return A.transaction(()=>{const row={...clean,id:A.uid('process'),group};(p.processScheduleItems??=[]).push(row);A.audit('CREATE','processSchedule',row.id,null,A.clone(row),'공정 일정 등록',{view:'permit',tab:'design-construction',projectId:p.id});return row;});}
+ function saveNew(projectId,group,values){
+  const p=A.current();
+  if(!p||p.id!==projectId||!A.permitViews.canEdit(p)||!['design','construction'].includes(group))
+   throw Error('등록할 프로젝트와 권한을 다시 확인해 주세요.');
+  const clean=validate(values);
+  return A.transaction(()=>{
+   const row={...clean,owner:String(values.owner??'').trim(),id:A.uid('process'),group};
+   (p.processScheduleItems??=[]).push(row);
+   A.audit('CREATE','processSchedule',row.id,null,A.clone(row),'공정 일정 등록',{view:'permit',tab:'design-construction',projectId:p.id});
+   return row;
+  });
+ }
  function addItem(p,group){
   if(!p||!A.permitViews.canEdit(p))return A.toast('일정을 등록할 권한을 확인해 주세요.');
-  const identity=A.field('name',scheduleLabels.name)+A.field('status',scheduleLabels.status,'','select',scheduleStatuses);
+  const identity=A.field('name',scheduleLabels.name)
+   +A.field('status',scheduleLabels.status,'','select',scheduleStatuses)+A.field('owner',scheduleLabels.owner);
   const dates=['plannedStart','actualStart','plannedEnd','actualEnd']
    .map(key=>A.field(key,scheduleLabels[key],'','date')).join('');
   const fields=`<div class="process-item-fields"><div class="process-item-identity">${identity}</div>
