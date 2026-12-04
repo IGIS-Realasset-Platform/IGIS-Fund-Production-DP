@@ -159,9 +159,9 @@ async function checkTodayStyle(){
    alignment:[Math.abs(middle(tag)-middle(head)),Math.abs(middle(head)-middle(body))]
   };
  });
- assert.deepEqual(result.fills,[result.tail,'rgb(50, 135, 105)','rgb(50, 135, 105)']);
+ assert.deepEqual(result.fills,[result.tail,result.tail,result.tail]);
  assert.deepEqual(result.border,['0px','0px']);
- assert.deepEqual(result.widths,['2px','2px']);
+ assert.deepEqual(result.widths,['3px','3px']);
  assert.ok(result.alignment.every(offset=>offset<0.1));
 }
 assert.equal(await month.getAttribute('aria-pressed'),'true');

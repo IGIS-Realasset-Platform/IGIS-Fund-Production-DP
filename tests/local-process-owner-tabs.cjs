@@ -59,11 +59,25 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
     await badge.waitFor({state:'visible'});
     assert.equal(await badge.textContent(),await page.evaluate(()=>'현재 · '+App.today.slice(5).replace('-','.')));
     assert.deepEqual(await badge.evaluate(badgeStyle),overviewStyle);
-    const offset=await badge.evaluate(el=>{
-     const tag=el.getBoundingClientRect(),line=el.closest('[data-process-map]').querySelector('.process-today-line').getBoundingClientRect();
-     return Math.abs(tag.left+tag.width/2-line.left-line.width/2);
+    const marker=await badge.evaluate(el=>{
+     const panel=el.closest('[data-process-map]'),tag=el.getBoundingClientRect();
+     const header=panel.querySelector('.process-axis-strip .permit-timeline-unit').getBoundingClientRect();
+     const lines=[el.nextElementSibling,panel.querySelector('.process-today-line')];
+     return {
+      verticalOffset:tag.top+tag.height/2-header.top-header.height/2,
+      color:getComputedStyle(el).backgroundColor,
+      lines:lines.map(line=>{
+       const rect=line.getBoundingClientRect();
+       return {offset:rect.left+rect.width/2-tag.left-tag.width/2,width:rect.width,color:getComputedStyle(line).backgroundColor};
+      })
+     };
     });
-    assert.ok(offset<1);
+    assert.ok(Math.abs(marker.verticalOffset)<0.6,JSON.stringify(marker));
+    for(const line of marker.lines){
+     assert.ok(Math.abs(line.offset)<0.6);
+     assert.equal(line.width,3);
+     assert.equal(line.color,marker.color);
+    }
    }
    await map.locator('[data-action="process-map-zoom"][data-unit="month"]').click();
    const corner=map.locator('.permit-timeline-corner');
