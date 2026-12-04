@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {mkdtemp, copyFile, rm} = require('node:fs/promises');
+const {mkdtemp, readFile, writeFile, rm} = require('node:fs/promises');
 const {tmpdir} = require('node:os');
 const {join} = require('node:path');
 const {PNG} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/pngjs');
@@ -10,7 +10,13 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
  const directory = await mkdtemp(join(tmpdir(),'idm-process-tabs-'));
  let server, browser;
  try {
-  await copyFile('deployment/review-data/workspace.json',join(directory,'original-workspace.json'));
+  const seed=JSON.parse(await readFile('deployment/review-data/workspace.json','utf8'));
+  const project=seed.projects.find(p=>p.id==='TEST-20261016-A');
+  for(const group of ['design','construction']){
+   project.processScheduleItems.push({id:'overdue-'+group,name:'검수용 지연 일정',group,status:'진행 중',
+    plannedStart:'2025-09-01',plannedEnd:'2025-09-30',actualStart:'2025-09-02',actualEnd:''});
+  }
+  await writeFile(join(directory,'original-workspace.json'),JSON.stringify(seed));
   server = await startPreview({port:0,directory});
   const origin = 'http://127.0.0.1:'+server.address().port;
   browser = await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
@@ -56,6 +62,27 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
    for(const mode of ['month','week']){
     await map.locator('[data-action="process-map-zoom"][data-unit="'+mode+'"]').click();
     await map.getByRole('button',{name:'오늘',exact:true}).click();
+    for(const group of scopedGroups.filter(group=>group!=='permits')){
+     const overdue=map.locator('[data-process-item="overdue-'+group+'"]');
+     assert.equal(await overdue.locator('.process-item-status.delayed').count(),1);
+     assert.equal(await overdue.locator('.permit-timeline-period.planned.process-due-overrun').count(),1,group+' 지연 계획 막대');
+    }
+    const bars=await map.locator('.permit-timeline-period').evaluateAll(elements=>elements.map(bar=>{
+     const fill=getComputedStyle(bar.firstElementChild),row=bar.closest('tr');
+     return {
+      shouldWarn:bar.classList.contains('planned')&&Boolean(row.querySelector('.process-item-status.delayed')),
+      marked:bar.classList.contains('process-due-overrun'),outline:fill.outlineStyle,
+      outlineColor:fill.outlineColor,shadow:fill.boxShadow
+     };
+    }));
+    for(const bar of bars){
+     assert.equal(bar.marked,bar.shouldWarn);
+     if(bar.shouldWarn){
+      assert.equal(bar.outline,'solid');
+      assert.equal(bar.outlineColor,'rgb(181, 34, 53)');
+      assert.match(bar.shadow,/rgba\(181, 34, 53, /);
+     }else assert.doesNotMatch(bar.shadow,/rgba?\(181, 34, 53/);
+    }
     const badge=map.locator('.process-today-head > span');
     await badge.waitFor({state:'visible'});
     assert.equal(await badge.textContent(),await page.evaluate(()=>'현재 · '+App.today.slice(5).replace('-','.')));
