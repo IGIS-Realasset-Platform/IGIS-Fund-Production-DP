@@ -30,6 +30,28 @@ const beginEdit=async(surface,key)=>{
  return field.locator('[data-inline-control]');
 };
 const dateLabels=['계획시작일','실제시작일','계획완료일','실제완료일'];
+const dateFields=['plannedStart','actualStart','plannedEnd','actualEnd'];
+async function checkValueText(row,editable){
+ const detail=dialog.locator('[data-process-record-detail]');
+ const display=editable?'[data-inline-command="edit"]':'.readonly-value';
+ const broken=[];
+ for(const key of ['status',...dateFields]){
+  const container=key==='status'?detail.locator('.process-record-identity>div').filter({has:page.getByText('상태',{exact:true})}):detail.locator('.process-record-dates td').nth(dateFields.indexOf(key));
+  const value=container.locator(display);
+  const expected=(key==='status'?row.status:row[key]?.replaceAll('-','.'))||'—';
+  assert.equal(await value.innerText(),expected);
+  const measured=await value.evaluate(element=>{
+   const text=document.createRange();
+   text.selectNodeContents(element);
+   const lines=[...text.getClientRects()].filter(rect=>rect.width&&rect.height);
+   const bounds=element.getBoundingClientRect(),cell=element.closest('dd').getBoundingClientRect();
+   return {lines:new Set(lines.map(line=>Math.round(line.top))).size,
+    fits:lines.length>0&&lines.every(line=>line.left>=Math.max(bounds.left,cell.left)-1&&line.right<=Math.min(bounds.right,cell.right)+1&&line.top>=bounds.top-1&&line.bottom<=bounds.bottom+1)};
+  });
+  if(measured.lines!==1||!measured.fits)broken.push({key,value:expected,...measured});
+ }
+ assert.deepEqual(broken,[],'한 줄 표시 및 글자 경계 '+page.viewportSize().width+'px '+JSON.stringify(broken));
+}
 const checkComparison=async row=>{
  const dates=dialog.locator('.process-item-dates');
  await dates.waitFor();
@@ -58,6 +80,17 @@ async function checkComparisonOpen(group,viewport){
  if(row.detail)assert.ok((await dialog.innerText()).includes(row.detail));
  assert.equal(await dialog.locator('[data-action="process-item-edit"]').count(),0);
  await checkComparison(row);
+ await checkValueText(row,true);
+ for(const key of ['status',...dateFields]){
+  const field=inlineField(dialog,key);
+  const trigger=field.locator('[data-inline-command="edit"]');
+  await trigger.focus();
+  await trigger.press('Enter');
+  const control=field.locator('[data-inline-control]');
+  assert.equal(await control.inputValue(),row[key]||'');
+  await control.press('Escape');
+  assert.ok(await trigger.isVisible());
+ }
  const name=await beginEdit(dialog,'name');
  assert.equal(await name.inputValue(),row.name);
  await name.press('Escape');
@@ -85,6 +118,7 @@ assert.deepEqual(await dialog.locator('.process-item-dates dt').allTextContents(
 assert.deepEqual(await dialog.locator('.process-item-dates dd').allTextContents(),
  [readOnly.plannedStart,readOnly.actualStart,readOnly.plannedEnd,readOnly.actualEnd].map(shownDate));
 assert.equal(await dialog.locator('[data-inline-command="edit"]').count(),0);
+await checkValueText(readOnly,false);
 for(const value of [readOnly.name,readOnly.status,readOnly.detail].filter(Boolean))assert.ok((await dialog.innerText()).includes(value));
 assert.equal(await dialog.locator('[data-action="process-item-edit"]').count(),0);
 assert.equal(await dialog.locator('input,select,textarea').count(),0);
@@ -113,9 +147,24 @@ await end.fill('2027-12-01');
 await end.press('Enter');
 assert.equal(await page.locator(`[data-process-item="${id}"] .process-item-preview`).count(),0);
 assert((await page.locator('[data-process-record="'+id+'"]').innerText()).includes('QA 설계 일정 변경'));assert((await page.locator('[data-process-item="'+id+'"]').innerText()).includes('QA 설계 일정 변경'));assert((await page.locator('[data-process-item="'+id+'"] .permit-timeline-period.planned').getAttribute('aria-label')).includes('2027.12.01'));
-await page.locator('[data-action="process-item-add"][data-group="design"]').click();await page.locator('#app-dialog input[name="name"]').fill('QA 추가 일정');await page.locator('#app-dialog input[name="plannedStart"]').fill('2027-12-02');await page.locator('#app-dialog input[name="plannedEnd"]').fill('2027-12-10');await page.locator('#app-dialog button[type="submit"]').click();await page.locator('#app-dialog').waitFor({state:'hidden'});assert.equal(await page.locator('[data-process-schedule="design"] [data-process-record]').count(),totals[1]+1);assert.equal(await page.locator('[data-process-item]').count(),scopedTotal+1);
-assert.equal(await page.locator('[data-process-item]').filter({has:page.getByRole('button',{name:'QA 추가 일정',exact:true})}).locator('.process-item-preview').count(),0);
-const added=page.locator('[data-process-record]').filter({hasText:'QA 추가 일정'});await added.locator('[data-action="process-item-delete"]').click();await page.locator('#app-dialog button[type="submit"]').click();await page.locator('#app-dialog').waitFor({state:'hidden'});assert.equal(await page.locator('[data-process-item]').count(),scopedTotal);
+await page.locator('[data-action="process-item-add"][data-group="design"]').click();
+const complete={name:'QA 추가 일정',status:'완료',plannedStart:'2027-12-02',plannedEnd:'2027-12-10',actualStart:'2027-12-04',actualEnd:'2027-12-11'};
+for(const field of ['name',...dateFields])await dialog.locator('input[name="'+field+'"]').fill(complete[field]);
+await dialog.locator('select[name="status"]').selectOption(complete.status);
+await dialog.locator('button[type="submit"]').click();
+await dialog.waitFor({state:'hidden'});
+assert.equal(await page.locator('[data-process-schedule="design"] [data-process-record]').count(),totals[1]+1);
+assert.equal(await page.locator('[data-process-item]').count(),scopedTotal+1);
+assert.equal(await page.locator('[data-process-item]').filter({has:page.getByRole('button',{name:complete.name,exact:true})}).locator('.process-item-preview').count(),0);
+const added=page.locator('[data-process-record]').filter({hasText:complete.name});
+await added.getByRole('button',{name:complete.name,exact:true}).click();
+for(const width of [390,1900]){
+ await page.setViewportSize({width,height:900});
+ await checkValueText(complete,true);
+}
+await page.keyboard.press('Escape');
+await dialog.waitFor({state:'hidden'});
+await added.locator('[data-action="process-item-delete"]').click();await page.locator('#app-dialog button[type="submit"]').click();await page.locator('#app-dialog').waitFor({state:'hidden'});assert.equal(await page.locator('[data-process-item]').count(),scopedTotal);
 await page.locator('[data-action="process-map-all"]').click();assert.equal(await page.locator('[data-process-item]').count(),0);await page.locator('[data-process-group="design"] button').first().click();assert.equal(await page.locator('[data-process-item]').count(),totals[1]);
 await page.locator('[data-process-map]').scrollIntoViewIfNeeded();assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);console.log('PASS initial expansion, group counts, full width/header, expand, existing values/cancel, edit/add/delete table↔graph, zero server writes');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

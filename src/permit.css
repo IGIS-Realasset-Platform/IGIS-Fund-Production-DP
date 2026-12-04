@@ -98,11 +98,12 @@
 @media(max-width:1000px){.construction-workspace-grid{grid-template-columns:minmax(0,1fr)}.construction-summary{column-gap:16px}.construction-summary dd{gap:5px 12px}}@media(max-width:600px){.permit-workspace-heading{align-items:flex-start;flex-direction:column;gap:10px}.permit-workspace-additions{width:100%;justify-content:space-between}.permit-workspace-controls{align-items:center;gap:8px}.permit-workspace-controls>.btn{font-size:13px;padding:0 4px}.permit-workspace-list>.permit-status-filters{padding:8px;gap:5px}.permit-workspace-list .permit-status-filters .btn{font-size:13px;padding:0 7px}.construction-summary{grid-template-columns:minmax(0,1fr)}.construction-summary>div:nth-last-child(-n+2){border-bottom:1px solid var(--line)}.construction-summary>div:last-child{border-bottom:0}.construction-workspace .panel-header{align-items:flex-start;flex-wrap:wrap;gap:8px}.construction-input-fields{grid-template-columns:minmax(0,1fr)}.construction-input-fields>.field.full{grid-column:auto}}
 
 /* LOCAL-UI-376: schedule details, dated progress, and per-record action lists. */
+#app-dialog:has(.process-record-detail){width:min(680px,calc(100vw - 24px))}
 .process-record-detail{display:grid;gap:20px;min-width:0}
 .process-record-detail :is(h3,h4,h5,p,dl){margin:0}
 .process-record-detail :is(h3,h4,h5){font-size:14px;line-height:1.5;font-weight:600;color:var(--text,#1d1d1f)}
 .process-record-detail h3{font-size:15px}
-.process-record-identity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.process-record-identity{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px}
 .process-record-identity>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;min-width:0}
 .process-record-identity dt,.process-record-action-facts dt,.process-record-result dt{color:var(--muted,#626b7a);font-size:12px;line-height:1.5}
 .process-record-detail dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px;line-height:1.6}
@@ -131,17 +132,26 @@
 .process-record-form :is(input,textarea,select){width:100%;min-width:0}
 @media(max-width:600px){.process-record-identity{gap:10px}.process-record-action-facts{grid-template-columns:minmax(0,1fr)}.process-progress-record{padding:12px}.process-record-heading{flex-wrap:wrap}.process-record-tools{gap:4px}.process-record-detail .process-record-dates :is(th,td){font-size:12px;padding-inline:5px}}
 /* LOCAL-UI-377: edit the same schedule fields in its detail without a second form. */
-.process-record-identity>.process-record-name{grid-column:1/-1}
+.process-record-identity>.process-record-name{flex-basis:100%;font-weight:600}
+.process-record-identity>.process-record-name dt{font-weight:400}
 .process-record-identity>div{align-items:baseline}
 .process-record-detail .cell-editable{min-width:0;max-width:100%}
-.process-record-detail .cell-value-trigger{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.process-record-detail .cell-value-trigger{max-width:100%}
+/* The shared value button has horizontal padding and negative margins.
+   Give dates and status their full text width, including that padding. */
+#app-dialog .process-record-detail :is([data-inline-type="date"],[data-inline-type="select"]) .cell-value-trigger{
+ width:max-content;max-width:none;white-space:nowrap;overflow-wrap:normal
+}
 .process-record-name .cell-editable{display:block}
-.process-record-name .cell-value-trigger{text-align:left}
+.process-record-name .cell-value-trigger{text-align:left;overflow-wrap:anywhere}
 .process-record-detail .cell-editable.is-editing{width:100%;min-width:0}
 .process-record-detail .cell-edit-input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 .process-record-dates .cell-editable,.process-record-dates .readonly-value{white-space:nowrap}
-.process-record-dates .cell-value-trigger{white-space:nowrap;font-variant-numeric:tabular-nums}
+.process-record-dates dd{font-variant-numeric:tabular-nums;white-space:nowrap}
 .dp-dialog .process-record-detail .process-record-dates td{width:50%;padding:10px 12px;text-align:left;vertical-align:top;font-weight:400}
-.process-record-dates dl{display:grid;gap:6px;min-width:0}
+.process-record-dates dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;align-items:baseline;min-width:0}
 .process-record-dates dt{font-size:12px;line-height:1.5;color:var(--muted,#626b7a)}
-@media(max-width:600px){.process-record-dates .cell-edit-input{font-size:12px;padding-inline:3px}}
+@media(max-width:600px){
+ .process-record-dates dl{grid-template-columns:minmax(0,1fr);gap:2px}
+ .process-record-dates .cell-edit-input{font-size:12px;padding-inline:3px}
+}
