@@ -36,7 +36,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await row.waitFor();
   assert.equal(await row.getByRole('button',{name:legacy.name,exact:true}).count(),1,'일정명을 누르면 상세를 열 수 있어야 합니다.');
   const inlineField=(surface,key)=>surface.locator('[data-inline-entity="processScheduleField"][data-inline-field="'+key+'"]');
-  const tableFields=['status','plannedStart','actualStart','plannedEnd','actualEnd'];
+  const tableFields=['status','owner','plannedStart','actualStart','plannedEnd','actualEnd'];
   for(const key of tableFields)assert.equal(await inlineField(row,key).count(),1,'본표 값 직접 편집 '+key);
   const detail = dialog.locator('[data-process-record-detail]');
   const recordCards = dialog.locator('[data-process-progress-record]');
@@ -244,6 +244,50 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await closeDetail();
   assert.deepEqual(await readRow(unrecorded.id),unrecorded);
 
+  // The schedule owner is independent of the people assigned to actions within a progress record.
+  const beforeOwner=await readRow(legacy.id),scheduleOwner='조경설계팀 오민서',replacement='설계관리팀 김지훈';
+  assert.equal(await inlineField(row,'owner').innerText(),'—');
+  const tableOwner=await beginEdit(row,'owner');
+  assert.equal(await tableOwner.getAttribute('type'),'text');
+  await tableOwner.fill(scheduleOwner);
+  await commitField(tableOwner);
+  assert.deepEqual(await readRow(legacy.id),{...beforeOwner,owner:scheduleOwner});
+  await button(row,updatedName).click();
+  assert.equal(await inlineField(detail,'owner').innerText(),scheduleOwner);
+  const canceledOwner=await beginEdit(detail,'owner');
+  await canceledOwner.fill('저장하지 않을 담당자');
+  await canceledOwner.press('Escape');
+  assert.equal(await inlineField(detail,'owner').innerText(),scheduleOwner);
+  const changedOwner=await beginEdit(detail,'owner');
+  await changedOwner.fill(replacement);
+  await commitField(changedOwner);
+  assert.ok((await recent.innerText()).includes(owner));
+  await closeDetail();
+  await page.reload();
+  assert.equal(await inlineField(row,'owner').innerText(),replacement);
+  assert.deepEqual(await readRow(legacy.id),{...beforeOwner,owner:replacement});
+
+  const siteOwner='현장 공무팀 이주현',siteName='담당자 검수용 시공 일정';
+  await page.locator('[data-action="process-item-add"][data-group="construction"]').click();
+  await dialog.locator('[name=name]').fill(siteName);
+  await dialog.locator('[name=owner]').fill(siteOwner);
+  await save();
+  await dialog.waitFor({state:'hidden'});
+  const newSite=page.locator('[data-process-record]').filter({has:button(page,siteName)});
+  const siteId=await newSite.getAttribute('data-process-record'),beforeClear=await readRow(siteId);
+  assert.equal(beforeClear.owner,siteOwner);
+  assert.equal(await inlineField(newSite,'owner').innerText(),siteOwner);
+  await button(newSite,siteName).click();
+  const clearedOwner=await beginEdit(detail,'owner');
+  assert.equal(await clearedOwner.inputValue(),siteOwner);
+  await clearedOwner.fill('');
+  await commitField(clearedOwner);
+  await closeDetail();
+  await page.reload();
+  assert.equal(await inlineField(newSite,'owner').innerText(),'—');
+  assert.deepEqual(await readRow(siteId),{...beforeClear,owner:''});
+  assert.deepEqual(await readRow(sibling.id),{...sibling,detail:'변경된 시공 내용'});
+
   // The server issues read-only capabilities for this browser context.
   await page.route(origin+'/api/workspace',async route=>{
    assert.equal(route.request().method(),'GET');
@@ -260,6 +304,9 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   await detail.waitFor();
   assert.equal(await recordCards.count(),2);
   assert.ok((await recent.innerText()).includes(result));
+  assert.equal(await row.locator('.readonly-value[aria-label="담당자"]').innerText(),replacement);
+  assert.equal(await detail.locator('.readonly-value[aria-label="담당자"]').innerText(),replacement);
+  assert.ok((await recent.innerText()).includes(owner));
   const readonlyBody=legacyBody.locator('.readonly-value');
   await checkBodyBox(readonlyBody);
   assert.equal(await readonlyBody.innerText(),newBody);

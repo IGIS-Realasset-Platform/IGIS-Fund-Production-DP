@@ -86,7 +86,7 @@ A.field=(key,label)=>label;
 A.form=(title,html)=>{registered={title,html};};
 handlers.get('process-item-add')({dataset:{group:'design'}});
 assert.equal(registered.title,'공정 일정 등록');
-for(const label of ['계획시작일','실제시작일','계획완료일','실제완료일'])assert.ok(registered.html.includes(label));
+for(const label of ['담당자','계획시작일','실제시작일','계획완료일','실제완료일'])assert.ok(registered.html.includes(label));
 
 
 // A cell saves only its own value even if the user has added a progress record.

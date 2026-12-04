@@ -158,6 +158,7 @@
    <div class="process-record-name"><dt>일정명</dt><dd>${field('name')}</dd></div>
    <div><dt>구분</dt><dd>${row.group==='design'?'설계':'시공'}</dd></div>
    <div><dt>상태</dt><dd>${field('status')}</dd></div>
+   <div class="process-record-owner"><dt>담당자</dt><dd>${field('owner')}</dd></div>
   </dl>`;
   const dateCell=(key,label)=>`<td><dl><dt>${label}</dt><dd>${field(key)}</dd></dl></td>`;
   const dates=`<div class="table-wrap">

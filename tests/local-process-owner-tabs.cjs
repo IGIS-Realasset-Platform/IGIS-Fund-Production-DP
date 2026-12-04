@@ -80,15 +80,15 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
      buttons:[...tr.querySelectorAll('.process-row-actions button')].map(el=>[getComputedStyle(el).fontSize,el.offsetHeight])
     };
    },group);
-   assert.deepEqual(await table.locator('thead th').allTextContents(),['일정명','상태','시작 일정','완료 일정','진행내용','']);
+   assert.deepEqual(await table.locator('thead th').allTextContents(),['일정명','상태','시작 일정','완료 일정','담당자','진행내용','']);
    const dates=await row.locator('.process-schedule-dates > div').evaluateAll(lines=>lines.map(line=>[line.querySelector('dt').textContent,line.querySelector('dd').textContent.trim()]));
    assert.deepEqual(dates,[['계획시작일','25.09.01'],['실제시작일','25.09.02▲ 1일'],['계획완료일','25.09.30'],['실제완료일','—']]);
    assert.equal(await row.locator('.lp-date-delta.is-late').getAttribute('aria-label'),'계획보다 1일 늦음');
    assert.equal(await cells.nth(0).getByRole('button').getAttribute('data-action'),'process-item-open');
-   assert.equal(await cells.nth(4).getByRole('button').getAttribute('data-action'),'process-item-open');
+   assert.equal(await cells.nth(5).getByRole('button').getAttribute('data-action'),'process-item-open');
    assert.deepEqual(await actions.getByRole('button').allTextContents(),['삭제']);
    const fields=row.locator('[data-inline-entity="processScheduleField"]');
-   assert.deepEqual(await fields.evaluateAll(cells=>cells.map(cell=>cell.dataset.inlineField)),['status','plannedStart','actualStart','plannedEnd','actualEnd']);
+   assert.deepEqual(await fields.evaluateAll(cells=>cells.map(cell=>cell.dataset.inlineField)),['status','plannedStart','actualStart','plannedEnd','actualEnd','owner']);
    const latest=row.locator('.process-note-latest');
    assert.equal(await latest.innerText(),'최신 검토 결과 '.repeat(12).trim());
    assert.ok(await latest.evaluate(el=>el.scrollWidth>el.clientWidth&&getComputedStyle(el).textOverflow==='ellipsis'));
@@ -97,7 +97,7 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
    await dialog.locator('[data-process-record-detail="overdue-'+group+'"]').waitFor();
    await page.keyboard.press('Escape');
    await dialog.waitFor({state:'hidden'});
-   assert.ok(layout.fractions[2]<0.18 && layout.fractions[3]<0.18 && layout.fractions[4]>0.25,JSON.stringify(layout));
+   assert.ok(layout.fractions[2]<0.18 && layout.fractions[3]<0.18 && layout.fractions[5]>0.25,JSON.stringify(layout));
    assert.deepEqual(layout.buttons,[['12px',26]]);
    const planned=row.locator('[data-inline-field="plannedStart"]');
    await planned.getByRole('button',{description:'계획시작일 수정'}).click();

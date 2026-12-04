@@ -7,7 +7,7 @@
  const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.');
  const shortDate=value=>date(value).replace(/^\d{2}(?=\d{2}\.\d{2}\.\d{2}$)/,'');
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
- const scheduleLabels={name:'일정명',status:'상태',detail:'기존 진행내용',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
+ const scheduleLabels={name:'일정명',status:'상태',owner:'담당자',detail:'기존 진행내용',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
  const scheduleStatuses=['','예정','미착수','진행 중','완료','보류'];
  const workDates=[
   ['planned','plannedStart','plannedEnd','계획 시작','계획 완료'],
@@ -501,7 +501,7 @@
   const clean=validate(values);
   return A.transaction(()=>updateSchedule(p,row,clean));
  }
- const scheduleTextTypes={name:'text',status:'select',detail:'textarea'};
+ const scheduleTextTypes={name:'text',status:'select',owner:'text',detail:'textarea'};
  function scheduleField(p,row,key,display,instance='detail'){
   const type=scheduleTextTypes[key]??'date';
   const options=key==='status'?[...new Set([...scheduleStatuses,row.status||''])]:[];
@@ -521,6 +521,10 @@
   if(!['design','construction'].includes(row.group))throw Error('수정할 일정을 확인해 주세요.');
   if(field==='status'&&value!==row.status&&!scheduleStatuses.includes(value))throw Error('목록에서 상태를 선택해 주세요.');
   if(field==='detail'&&!Object.hasOwn(row,field))throw Error('기존 진행내용을 다시 확인해 주세요.');
+  if(field==='owner'){
+   updateSchedule(p,row,{owner:value.trim()});
+   return;
+  }
   const nextValue=field==='detail'?value:validate({...row,[field]:value})[field];
   updateSchedule(p,row,{[field]:nextValue});
  });
@@ -545,16 +549,16 @@
   const editable=A.permitViews.canEdit(p);
   return ['design','construction'].map(group=>{
    const name=group==='design'?'설계':'시공',rows=scheduleRows(p,group);
-   const head=['일정명','상태','시작 일정','완료 일정','진행내용',''].map(label=>'<th>'+E(label)+'</th>').join('');
+   const head=['일정명','상태','시작 일정','완료 일정','담당자','진행내용',''].map(label=>'<th>'+E(label)+'</th>').join('');
    const body=rows.map(row=>{
     const actions=editable?A.btn('삭제','process-item-delete',{id:row.id},'small'):'';
     const {latest,openCount}=A.processRecords.overview(row);
     const title=A.btn(row.name,'process-item-open',{id:row.id},'text process-schedule-title');
     const pending=openCount?'<span class="process-note-count">미완료 조치 '+E(openCount)+'건</span>':'';
     const note='<button type="button" class="btn text process-note-open" data-action="process-item-open" data-id="'+E(row.id)+'" aria-label="'+E(row.name+' 진행내용 보기')+'"><span class="process-note-latest">'+E(latest||'—')+'</span>'+pending+'</button>';
-    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td>${title}</td><td>${scheduleField(p,row,'status',undefined,'table')}</td><td>${scheduleDates(p,row,'plannedStart','actualStart')}</td><td>${scheduleDates(p,row,'plannedEnd','actualEnd')}</td><td>${note}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
-   }).join('')||'<tr><td colspan="6">등록된 일정이 없습니다.</td></tr>';
-   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:23%"><col style="width:8%"><col style="width:17.5%"><col style="width:17.5%"><col><col style="width:62px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td>${title}</td><td>${scheduleField(p,row,'status',undefined,'table')}</td><td>${scheduleDates(p,row,'plannedStart','actualStart')}</td><td>${scheduleDates(p,row,'plannedEnd','actualEnd')}</td><td class="process-schedule-owner">${scheduleField(p,row,'owner',undefined,'table')}</td><td>${note}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
+   }).join('')||'<tr><td colspan="7">등록된 일정이 없습니다.</td></tr>';
+   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:18%"><col style="width:7%"><col style="width:17.5%"><col style="width:17.5%"><col style="width:8%"><col><col style="width:62px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
    return A.panel(name+' 일정',orderTable(p,group,rows,table),editable?A.btn('+ 일정 추가','process-item-add',{group},'primary'):'');
   }).join('');
  }
@@ -595,10 +599,22 @@
   if(A.cloudPersistence?.pending?.())return A.cloudPersistence.wait().then(refresh);
   return refresh();
  });
- function saveNew(projectId,group,values){const p=A.current();if(!p||p.id!==projectId||!A.permitViews.canEdit(p)||!['design','construction'].includes(group))throw Error('등록할 프로젝트와 권한을 다시 확인해 주세요.');const clean=validate(values);return A.transaction(()=>{const row={...clean,id:A.uid('process'),group};(p.processScheduleItems??=[]).push(row);A.audit('CREATE','processSchedule',row.id,null,A.clone(row),'공정 일정 등록',{view:'permit',tab:'design-construction',projectId:p.id});return row;});}
+ function saveNew(projectId,group,values){
+  const p=A.current();
+  if(!p||p.id!==projectId||!A.permitViews.canEdit(p)||!['design','construction'].includes(group))
+   throw Error('등록할 프로젝트와 권한을 다시 확인해 주세요.');
+  const clean=validate(values);
+  return A.transaction(()=>{
+   const row={...clean,owner:String(values.owner??'').trim(),id:A.uid('process'),group};
+   (p.processScheduleItems??=[]).push(row);
+   A.audit('CREATE','processSchedule',row.id,null,A.clone(row),'공정 일정 등록',{view:'permit',tab:'design-construction',projectId:p.id});
+   return row;
+  });
+ }
  function addItem(p,group){
   if(!p||!A.permitViews.canEdit(p))return A.toast('일정을 등록할 권한을 확인해 주세요.');
-  const identity=A.field('name',scheduleLabels.name)+A.field('status',scheduleLabels.status,'','select',scheduleStatuses);
+  const identity=A.field('name',scheduleLabels.name)
+   +A.field('status',scheduleLabels.status,'','select',scheduleStatuses)+A.field('owner',scheduleLabels.owner);
   const dates=['plannedStart','actualStart','plannedEnd','actualEnd']
    .map(key=>A.field(key,scheduleLabels[key],'','date')).join('');
   const fields=`<div class="process-item-fields"><div class="process-item-identity">${identity}</div>

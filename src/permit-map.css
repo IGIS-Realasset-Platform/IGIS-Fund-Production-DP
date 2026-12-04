@@ -119,7 +119,11 @@
 .process-row-actions{display:flex;justify-content:flex-end;gap:4px}
 .process-schedule-table .process-row-actions .btn.small{font-size:12px;height:26px;padding-inline:6px}
 .process-item-fields{display:grid;grid-column:1/-1;gap:14px;min-width:0}
-.process-item-identity{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.process-item-identity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.process-item-identity>.field:first-child{grid-column:1/-1}
+.process-schedule-owner .cell-editable{display:block;min-width:0}
+.process-schedule-owner :is(.cell-value-trigger,.readonly-value){max-width:100%;overflow-wrap:anywhere;text-align:left}
+.process-schedule-owner .cell-edit-input{width:100%;min-width:0}
 .process-new-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .process-item-dates{table-layout:fixed}
 .process-item-dates :is(th,td){vertical-align:middle}

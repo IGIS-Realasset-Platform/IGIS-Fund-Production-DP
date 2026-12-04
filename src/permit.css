@@ -149,7 +149,8 @@
 #app-dialog .process-record-detail :is([data-inline-type="date"],[data-inline-type="select"]) .cell-value-trigger{
  width:max-content;max-width:none;white-space:nowrap;overflow-wrap:normal
 }
-.process-record-name .cell-editable{display:block}
+.process-record-identity>.process-record-owner{flex:1 1 10rem}
+.process-record-owner .cell-editable,.process-record-name .cell-editable{display:block}
 .process-record-name .cell-value-trigger{text-align:left;overflow-wrap:anywhere}
 .process-record-detail .cell-editable.is-editing{width:100%;min-width:0}
 .process-record-detail .cell-edit-input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
