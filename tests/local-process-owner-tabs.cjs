@@ -49,6 +49,26 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   const topCards=page.locator('[data-design-construction-workspace] > .panel > .panel-header h2');
   assert.deepEqual((await topCards.allTextContents()).slice(0,4),['공정 MAP','착공·준공 일정','설계 일정','시공 일정']);
   assert.equal(await page.locator('[data-construction-schedule]').count(),1);
+  for(const group of ['design','construction']){
+   const table=page.locator('[data-process-schedule="'+group+'"]');
+   const row=table.locator('[data-process-record="overdue-'+group+'"]');
+   const cells=row.locator('td');
+   const actions=row.locator('.process-row-actions');
+   const layout=await row.evaluate(tr=>{
+    const tableWidth=tr.closest('table').getBoundingClientRect().width;
+    return {
+     fractions:[...tr.cells].map(td=>td.getBoundingClientRect().width/tableWidth),
+     buttons:[...tr.querySelectorAll('.process-row-actions button')].map(el=>[getComputedStyle(el).fontSize,el.offsetHeight])
+    };
+   });
+   assert.deepEqual(await cells.allTextContents().then(values=>values.slice(2,4)),['25.09.01 ~ 25.09.30','25.09.02 ~ —'],JSON.stringify(layout));
+   assert.ok(layout.fractions[2]<0.18 && layout.fractions[3]<0.18 && layout.fractions[4]>0.25,JSON.stringify(layout));
+   assert.deepEqual(layout.buttons,[['12px',26],['12px',26]]);
+   await actions.getByRole('button',{name:'수정',exact:true}).click();
+   assert.equal(await dialog.locator('[name="plannedStart"]').inputValue(),'2025-09-01');
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+  }
   await tab('construction').click();
   const counts=page.getByRole('region',{name:'인허가 진행중'}).locator('.construction-progress-values > div');
   for(const [label,color] of [['신청 후미승인','rgb(227, 36, 54)'],['미신청','rgb(103, 113, 129)']]){

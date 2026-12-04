@@ -4,7 +4,9 @@
  const live=xs=>(xs||[]).filter(x=>!x.deletedAt&&x.active!==false),E=value=>A.esc(value),DAY=86400000;
  function day(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;const time=Date.parse(value+'T00:00:00Z');return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value?Math.floor(time/DAY):null;}
  const processLabelWidth=410;
- const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.'),range=(start,end)=>start||end?date(start)+' ~ '+date(end):'—';
+ const iso=n=>new Date(n*DAY).toISOString().slice(0,10),date=v=>String(v||'—').replace(/-/g,'.');
+ const shortDate=value=>date(value).replace(/^\d{2}(?=\d{2}\.\d{2}\.\d{2}$)/,'');
+ const scheduleRange=(start,end)=>start||end?shortDate(start)+' ~ '+shortDate(end):'—';
  const plannedCompletion=c=>c.revisedCompletion||c.plannedCompletion;
  const workDates=[
   ['planned','plannedStart','plannedEnd','계획 시작','계획 완료'],
@@ -466,9 +468,9 @@
    const head=['일정명','상태','계획 시작 / 완료','실제 시작 / 완료','진행내용',''].map(label=>'<th>'+E(label)+'</th>').join('');
    const body=rows.map(row=>{
     const actions=editable?A.btn('수정','process-item-open',{id:row.id},'small')+A.btn('삭제','process-item-delete',{id:row.id},'small'):'';
-    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td><strong>${E(row.name)}</strong></td><td>${E(row.status||'—')}</td><td>${E(range(row.plannedStart,row.plannedEnd))}</td><td>${E(range(row.actualStart,row.actualEnd))}</td><td>${E(row.detail||'—')}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
+    return `<tr data-process-record="${E(row.id)}" data-order-row="${E(orderRowKey(group,row.id))}"><td><strong>${E(row.name)}</strong></td><td>${E(row.status||'—')}</td><td class="table-nowrap">${E(scheduleRange(row.plannedStart,row.plannedEnd))}</td><td class="table-nowrap">${E(scheduleRange(row.actualStart,row.actualEnd))}</td><td>${E(row.detail||'—')}</td><td><div class="process-row-actions">${actions}</div></td></tr>`;
    }).join('')||'<tr><td colspan="6">등록된 일정이 없습니다.</td></tr>';
-   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:24%"><col style="width:9%"><col style="width:20%"><col style="width:20%"><col><col style="width:116px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+   const table=`<div class="table-wrap"><table class="dense-table process-schedule-table" data-process-schedule="${group}"><colgroup><col style="width:24%"><col style="width:9%"><col style="width:16%"><col style="width:16%"><col><col style="width:100px"></colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
    return A.panel(name+' 일정',orderTable(p,group,rows,table),editable?A.btn('+ 일정 추가','process-item-add',{group},'primary'):'');
   }).join('');
  }

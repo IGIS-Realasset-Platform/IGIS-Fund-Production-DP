@@ -816562,5 +816562,6 @@
 "LOCAL-UI-368":{"component":"오늘선 머리글·본문 경계","browser":"local-process-owner-tabs.cjs"},
 "LOCAL-UI-369":{"component":"지연 계획 막대 외곽선과 번짐","browser":"local-process-owner-tabs.cjs"},
 "LOCAL-UI-370":{"component":"설계·시공 착공·준공 일정 카드 위치","browser":"local-process-owner-tabs.cjs"},
-"LOCAL-UI-371":{"component":"공식 착공·준공 부모 행과 세부 시공 일정","browser":"local-process-owner-tabs.cjs, local-process-order-browser.mjs"}
+"LOCAL-UI-371":{"component":"공식 착공·준공 부모 행과 세부 시공 일정","browser":"local-process-owner-tabs.cjs, local-process-order-browser.mjs"},
+"LOCAL-UI-372":{"component":"설계·시공 일정표 날짜 열과 행 버튼","browser":"local-process-owner-tabs.cjs"}
 }

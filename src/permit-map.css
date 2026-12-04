@@ -101,7 +101,8 @@
 .process-map-table .process-group-row :is(.permit-timeline-period,.permit-timeline-event){cursor:default}
 .process-schedule-table th,.process-schedule-table td{vertical-align:middle}
 .process-schedule-table td:nth-child(3),.process-schedule-table td:nth-child(4){font-size:12px;white-space:nowrap}
-.process-row-actions{display:flex;justify-content:flex-end;gap:8px}
+.process-row-actions{display:flex;justify-content:flex-end;gap:4px}
+.process-schedule-table .process-row-actions .btn.small{font-size:12px;height:26px;padding-inline:6px}
 .process-item-fields{display:grid;grid-column:1/-1;gap:14px;min-width:0}
 .process-item-identity{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
 .process-item-dates{table-layout:fixed}
