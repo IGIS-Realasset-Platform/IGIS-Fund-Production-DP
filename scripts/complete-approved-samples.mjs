@@ -3,6 +3,46 @@ export const APPROVED_SAMPLE_IDS=['TEST-20261016-A','TEST-20261016-B','TEST-2026
 const batchId='20261021-sample-completion-v1',copy=structuredClone;
 const blank=v=>v===null||v===undefined||v===''||v==='미확인';
 const putMissing=(target,values)=>{for(const[k,v]of Object.entries(values))if(blank(target[k]))target[k]=v;};
+const igis='이지스자산운용';
+const reviewProfessionals={
+ A:[
+  ['박수민','투자1그룹3파트',''],['이창준','사업그룹3파트',''],['임한솔','사업그룹3파트',''],
+  ['전승희','개발솔루션센터',''],['하승훈','펀딩스트레트지1파트',''],['김예원','투자관리팀',igis]
+ ],
+ B:[
+  ['정유진','물류투자팀',igis],['조현우','개발사업팀','다온물류개발'],['김나윤','사업관리파트','다온물류개발'],
+  ['문지호','투자관리팀',igis],['강서현','건축기획팀','솔마루건축사사무소'],['윤태성','사업지원팀','다온물류개발']
+ ],
+ C:[
+  ['한재윤','복합개발팀',igis],['서예진','개발기획팀','해온도시개발'],['권도현','사업관리팀','해온도시개발'],
+  ['신지우','투자운용팀',igis],['배민석','건설사업관리단','누리건설관리'],['유다은','기술지원팀','누리건설관리']
+ ]
+};
+
+function includeExternalReviewProfessional(entity){
+ const id='sample-professional-A-external';
+ if(!entity.professionalRecords.some(row=>row.id===id)){
+  entity.professionalRecords.push({id,name:'이서진',company:'온결도시개발',sourceOrganization:'개발사업팀',
+   employmentStatus:'재직',registrationStatus:'검토 중',sample:true,sampleBatchId:batchId});
+ }
+}
+
+export function fillSampleProfessionalProfiles(state){
+ for(const project of state.projects){
+  if(!APPROVED_SAMPLE_IDS.includes(project.id)||project.testData?.kind!=='user-approved-html-fixture'||project.testData.batchId!=='20261016-abc')continue;
+  const entity=state.entities.find(row=>row.id===project.entityId);
+  if(entity?.sample!==true)continue;
+  const group=project.id.slice(-1);
+  for(const [index,[name,department,company]] of reviewProfessionals[group].entries()){
+   const person=entity.professionalRecords?.find(row=>row.id==='sample-professional-'+group+'-'+(index+1));
+   if(!person||person.sample!==true||person.sampleBatchId!==batchId)continue;
+   if(person.name==='샘플 전문인력 '+group+(index+1))person.name=name;
+   if(person.company==='샘플 자산관리회사')person.company=company;
+   if(!String(person.sourceOrganization??'').trim())person.sourceOrganization=department;
+  }
+  if(group==='A'&&entity.professionalRecords?.some(row=>row.id==='sample-professional-A-6'&&row.sampleBatchId===batchId))includeExternalReviewProfessional(entity);
+ }
+}
 export function completeApprovedSamples(state,{permitPack=null,clock='2026-10-21T05:00:00Z'}={}){
  assert(state&&Array.isArray(state.projects),'사업 자료가 필요합니다.');
  assert.deepEqual(state.projects.map(p=>p.id).sort(),APPROVED_SAMPLE_IDS,'정확한 승인 샘플3개만 보완할 수 있습니다.');
@@ -48,5 +88,6 @@ export function completeApprovedSamples(state,{permitPack=null,clock='2026-10-21
   const permit=permitPack?.projects.find(q=>q.id===p.id);if(permit){if(permit.permits)p.permits=copy(permit.permits);if(permit.permitConditions)p.permitConditions=copy(permit.permitConditions);}
   p.sampleCompletion={batchId,fictional:true,completedAt:clock,source:'사용자 승인 A·B·C 샘플 보완',covered:['등록정보','전문인력·퇴사이력','계약변경·기성·확정조건·지급·대사','문서','대출이력',...(permit?['검토의견·조치계획·근거자료·조건·회차']:[])],notFabricated:['공식 법령 개정','실제 직원 자격','메일·비밀번호','실제 송금·서명·제출','자연 예약·분기 도래','외부기관의 미제공 자료']};
  }
+ fillSampleProfessionalProfiles(out);
  return out;
 }

@@ -409,15 +409,16 @@
       const dateLabel=row.recentTrainingDate?'최근 연수교육 수료일':'사전교육 수료일';
       const name=A.btn(row.name||'—','legal-professional-detail',{id:row.id},'text')||E(row.name||'—');
       return [
-        name+(row.company?`<small>${E(row.company)}</small>`:''),
+        name,
         value(text(row.sourceOrganization)),
+        registrationValue(p,'registrationProfessional',row,'company','소속회사'),
         registrationValue(p,'registrationProfessional',row,dateKey,dateLabel,'date'),
         registrationValue(p,'registrationProfessional',row,'trainingDueDate','연수교육 이수기한','date'),
         registrationValue(p,'registrationProfessional',row,'employmentStatus','재직 상태','select',professionalEditableEmploymentStatuses),
         editable?A.btn('퇴사 처리','legal-professional-retire',{id:row.id},'quiet'):''
       ];
     });
-    const active=A.table(['이름·소속회사','소속','최근 교육일','연수교육 이수기한','재직',''],activeRows,'registration-professional-table');
+    const active=A.table(['이름','소속','소속회사','최근 교육일','연수교육 이수기한','재직',''],activeRows,'registration-professional-table');
     const retired=(entity?.professionalRecords||[]).filter(row=>row.deletedAt);
     const history=retired.length?`<details class="registration-professional-history"><summary>퇴사 이력 ${retired.length}명</summary>${A.table(['이름','실제 퇴사일',''],retired.map(row=>[E(row.name),value(row.employmentEndDate),editable?A.btn('복구','legal-professional-restore',{id:row.id},'text'):'']))}</details>`:'';
     return A.panel('전문인력 명단',active+history,editable?A.btn('전문인력 추가','legal-professional-add',{},'primary'):'');

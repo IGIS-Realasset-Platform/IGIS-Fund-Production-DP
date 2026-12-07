@@ -816564,6 +816564,7 @@
 "LOCAL-UI-370":{"component":"설계·시공 착공·준공 일정 카드 위치","browser":"local-process-owner-tabs.cjs"},
 "LOCAL-UI-371":{"component":"공식 착공·준공 부모 행과 세부 시공 일정","browser":"local-process-owner-tabs.cjs, local-process-order-browser.mjs"},
 "LOCAL-UI-372":{"component":"설계·시공 일정표 날짜 열과 행 버튼","browser":"local-process-owner-tabs.cjs"},
+"LOCAL-UI-384":{"component":"개발업 등록 이름·부서 열과 소속회사 상세","browser":"local-registration-roster-browser.cjs","sample":"원본 5명 이름·소속과 외부 인력 예시, 더미 신원 교체와 사용자 입력 보존"},
 "LOCAL-UI-383":{"component":"목록의 값·항목명 수정, 상세 열기와 섹션 일괄 편집","browser":"local-page-edit-controls-browser.cjs","verified":"28개 기본 URL의 본표·선택 상세, 편집/취소·섹션·조회 권한","related":["local-record-values-finance-browser.mjs","local-process-value-383.mjs","local-process-records-browser.cjs","local-feed-value-edit-browser.cjs"]},
 "LOCAL-UI-382":{"component":"개발업 등록 명단의 값 직접 편집과 전문인력 상세","scope":"최근 교육일·이수기한·재직·이름 상세·권한·저장·취소","browser":"local-registration-roster-browser.cjs"},
 "LOCAL-UI-381":{"component":"일정 상세 제목·구분 변경·편집 가능 표시·진행내용","browser":"local-process-map-ui.cjs, local-process-records-browser.cjs"},

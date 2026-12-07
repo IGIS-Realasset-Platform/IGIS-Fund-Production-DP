@@ -13,7 +13,7 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
   const project=seed.projects.find(p=>p.id==='TEST-20261016-A');
   const entity=seed.entities.find(e=>e.id===project.entityId);
   const rowFixture=(id,name)=>({id,name,company:'검수 법인',career:'기존 경력',qualification:'검수 자격',employmentStatus:'재직',registrationStatus:'등록 명단 반영',employmentStartDate:'2024-02-01',preEducationDate:'2024-05-10'});
-  const old=rowFixture('roster-old','교육 검수자'),recent={...rowFixture('roster-recent','연수 검수자'),recentTrainingDate:'2026-05-10',trainingDueDate:'2027-05-10'};
+  const old={...rowFixture('roster-old','교육 검수자'),sourceOrganization:'투자1그룹3파트'},recent={...rowFixture('roster-recent','연수 검수자'),recentTrainingDate:'2026-05-10',trainingDueDate:'2027-05-10'};
   const retired={...rowFixture('roster-retired','퇴사 검수자'),employmentStatus:'퇴사',employmentEndDate:'2026-05-30',deletedAt:'2026-05-30T00:00:00Z'};
   entity.professionalRecords=[old,recent,retired];
   await writeFile(join(dir,'original-workspace.json'),JSON.stringify(seed));
@@ -48,9 +48,14 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
    await page.evaluate(()=>App.cloudPersistence.wait());
   };
   const oldRow=recordRow(old.id),recentRow=recordRow(recent.id);
+  assert.deepEqual((await table.locator('th').allInnerTexts()).slice(0,3),['이름','소속','소속회사']);
+  assert.equal(await oldRow.locator('td').nth(2).innerText(),old.company);
+  assert.equal(await oldRow.locator('td').nth(0).innerText(),old.name);
+  assert.equal(await oldRow.locator('td').nth(1).innerText(),old.sourceOrganization);
+  assert.equal(await recentRow.locator('td').nth(1).innerText(),'—');
   const keysFor=row=>row.locator('[data-inline-field]').evaluateAll(cells=>cells.map(cell=>cell.dataset.inlineField));
-  assert.deepEqual(await keysFor(oldRow),['preEducationDate','trainingDueDate','employmentStatus']);
-  assert.deepEqual(await keysFor(recentRow),['recentTrainingDate','trainingDueDate','employmentStatus']);
+  assert.deepEqual(await keysFor(oldRow),['company','preEducationDate','trainingDueDate','employmentStatus']);
+  assert.deepEqual(await keysFor(recentRow),['company','recentTrainingDate','trainingDueDate','employmentStatus']);
   assert.equal(await field(oldRow,'trainingDueDate').innerText(),'—');
   assert.equal(await page.locator('[data-action="legal-entity-edit"]').count(),1);
   assert.equal(await table.locator('[data-action="legal-professional-retire"]').count(),2);
@@ -89,6 +94,8 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
   const after=await readPerson(old.id);
   assert.equal(after.name,'검수 이름 재변경');
   assert.equal(after.company,'검수 소속 재변경');
+  assert.equal(await oldRow.locator('td').nth(2).innerText(),after.company);
+  assert.equal(await oldRow.locator('td').nth(1).innerText(),old.sourceOrganization);
   assert.equal(after.trainingDueDate,'');
   assert.equal(after.employmentStatus,'휴직');
   assert.equal(after.preEducationDate,old.preEducationDate);
