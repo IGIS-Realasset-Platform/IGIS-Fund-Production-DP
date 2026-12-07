@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "885ffd5aa239e47d0caeb39126d40c411b9957b4",
-  "seedHash": "7d35322101d352e30d3bb289ff541f558866102e8796ee2169714726c8beb887",
-  "workspaceRevision": 68,
-  "workspaceSha256": "b94e3ac0f4cad5f8b8a30bed04a1ee71d907507b03fe2d5109c3ad85c4f37f94",
+  "sourceCommit": "5db4451708088acb06579ed2ccc8436f89590d39",
+  "seedHash": "a0f23e379f8e2baeac6fa8ac811c772fd9f5bae9c6bb355056eb37c265950d36",
+  "workspaceRevision": 70,
+  "workspaceSha256": "681afe84c3483cdd2b4ace7e79075d5c3c62155c9b565f33450ffbdc372aba8f",
   "feed": {
     "mode": "verified-local-bundle",
     "sourceFingerprint": "2385e5ff48c11aa4e45f6eaff8dbe229aa6d7f909e145454849ac08e7edd114e",
@@ -114,8 +114,8 @@
       "bytes": 820
     },
     "index.html": {
-      "sha256": "241f7f7b0177b9cab4137dcaac7046680e30e7207e018d41f2a5ba0193934873",
-      "bytes": 7188693
+      "sha256": "05527a454d94f075c09cc877b01ba6454e728f4bac802056c9136a8daf58f9e8",
+      "bytes": 7189267
     },
     "issues.js": {
       "sha256": "e5bdc40c7e2195a07f8f905fb2a4e2612e8488f842fff2d483229e44e712e288",
@@ -210,7 +210,7 @@
       "bytes": 7940
     },
     "review-config.js": {
-      "sha256": "9109028700f61662699fc431b0733c3de2cc42a7d62b4d5c171a9d094d56fac3",
+      "sha256": "6d0c17000d9c148ce3139971b012be8e45b4e3f2a9e3677abe27cca20d881eeb",
       "bytes": 370
     },
     "review-data/access-screen-capture.json": {
@@ -238,12 +238,12 @@
       "bytes": 65033
     },
     "review-data/workspace-context.json": {
-      "sha256": "b8c562ef908e4ec856866af39dde92c5e65e6ae7de6854b927feaae77915209a",
+      "sha256": "e1b292f361cea3c7f3da457b7ec605f0b1bc73896a7f02ffbd62e6fbb2111c55",
       "bytes": 268
     },
     "review-data/workspace.json": {
-      "sha256": "b94e3ac0f4cad5f8b8a30bed04a1ee71d907507b03fe2d5109c3ad85c4f37f94",
-      "bytes": 10437503
+      "sha256": "681afe84c3483cdd2b4ace7e79075d5c3c62155c9b565f33450ffbdc372aba8f",
+      "bytes": 10440798
     },
     "review-spec.css": {
       "sha256": "03011e220d0682ac5081bb029bb610a26c001c67853febe8f44023b4e4d29463",
@@ -282,7 +282,7 @@
       "bytes": 42081
     },
     "work-feed/app.js": {
-      "sha256": "ca53850e539029bbffa531b421c60ea129737229cd0d7ecafc5d68479c8abe9f",
+      "sha256": "fd0adccef8e77ad7e3c7bb4e929e6693963407475722a6ade0b88f98ba02988d",
       "bytes": 561521
     },
     "work-feed/default_avatar.svg": {
