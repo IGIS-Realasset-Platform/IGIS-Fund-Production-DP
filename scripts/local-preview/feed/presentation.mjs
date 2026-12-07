@@ -30,6 +30,46 @@ function stylePostDate(code) {
         '<span className="studio-feed-author-date text-[11px] text-[#86868B]">{formatPostDate(log.created_at)}</span>');
 }
 
+function editPostTitle(code) {
+    const title = "{log.summary || '업무 메시지'}";
+    const action = `<button type="button" className="studio-feed-edit-value" aria-description="게시글 수정"
+        onClick={() => setEditingLogId(log.log_id)}>${title}</button>`;
+    return replaceSource(code,
+        '{feedKind && !mobileMode && <h3 className="mb-3 text-[18px] font-bold leading-7 text-white">' + title + '</h3>}',
+        `{feedKind && (!mobileMode || memberInfo?.email === log.writer_staff_id) && <h3 className="mb-3 text-[18px] font-bold leading-7 text-white">
+            {memberInfo?.email === log.writer_staff_id ? ${action} : log.summary || '업무 메시지'}
+        </h3>}`);
+}
+
+function editCommentValue(code) {
+    const callback = "() => { setEditingId(comment.id); setEditDraft(comment.text); setError(''); }";
+    const oldButton = code.split('\n').find(line => line.includes('onClick={' + callback + '}') && line.includes('>수정</button>'));
+    if (!oldButton) throw Error('댓글 수정 진입점을 확인해 주세요.');
+    code = replaceSource(code, oldButton, '');
+    const submit = '    const submit = async (editing) => {';
+    code = replaceSource(code, submit, `    const startEditing = comment => {
+        setEditingId(comment.id);
+        setEditDraft(comment.text);
+        setError('');
+    };
+` + submit);
+    const stamp = "new Date(comment.created_at).toLocaleString('ko-KR', " + dateOptions + ")";
+    code = replaceSource(code, '<span className="text-[11px] text-[#86868B]">{' + stamp + '}</span>',
+        `{comment.author_email === actorEmail ? <button type="button" disabled={pending} aria-description="댓글 수정" className="studio-feed-edit-value text-[11px]" onClick={() => startEditing(comment)}>{${stamp}}</button>
+         : <span className="text-[11px] text-[#86868B]">{${stamp}}</span>}`);
+    return replaceSource(code, '<p className="mt-2 whitespace-pre-wrap',
+        `<p onClick={comment.author_email === actorEmail && !pending ? event => {
+            if (!event.target.closest('a') && !window.getSelection()?.toString()) startEditing(comment);
+        } : undefined} className="mt-2 whitespace-pre-wrap`);
+}
+
+function removePostEditButtons(code) {
+    const buttons = code.split('\n').filter(line => line.includes('onClick={onEdit}') && line.includes('>수정하기</button>'));
+    if (buttons.length !== 2) throw Error('게시글 수정 진입점을 확인해 주세요.');
+    for (const button of buttons) code = replaceSource(code, button, '');
+    return replaceSource(code, 'grid shrink-0 grid-cols-2 gap-1', 'flex shrink-0 gap-1');
+}
+
 function styleFeedFilters(code) {
     code = "import {FeedColumnFilter} from 'local-feed-visuals';\n"
         + "import {feedProjectLabel, feedProjectFilterValue, feedProjectFilterOptions, useFeedProjectOptions} from 'local-feed-projects';\n" + code;
@@ -131,7 +171,7 @@ export function applyFeedPresentation(file, code) {
     }
     switch (file) {
         case 'WorkspaceActivityLog.jsx':
-            return styleBoard(code);
+            return editPostTitle(styleBoard(code));
         case 'LogWriteBox.jsx':
             return styleFeedProjectForm(replaceSource(code, 'compactMobileTrigger ? "w-full mb-1" :', 'compactMobileTrigger ? "w-full mb-1" : feedKind ? "studio-feed-composer w-full" :'));
         case 'WorkFeedComposer.jsx':
@@ -142,8 +182,10 @@ export function applyFeedPresentation(file, code) {
             code = replaceSource(code, 'rounded-[8px] px-2 text-[13px] font-semibold text-[#bcdbdb] transition-colors hover:bg-white/5', 'studio-feed-write-label px-3 text-[13px]');
             code = replaceSource(code, 'rounded-[23px] bg-[#262626] py-[13px] text-left hover:bg-[#2a2a2a]', 'studio-feed-write-trigger py-[13px] text-left');
             return replaceSource(code, 'shrink-0 rounded-[8px] border border-[#83adb5] bg-[#222] py-2 text-[13px] font-black text-[#e5e5e5]', 'studio-feed-write-label shrink-0 py-2 text-[13px]');
+        case 'WorkFeedPostActions.jsx':
+            return removePostEditButtons(code);
         case 'WorkFeedComments.jsx':
-            code = replaceSource(code, dateOptions, dateWithYear);
+            code = editCommentValue(code).replaceAll(dateOptions, dateWithYear);
             return replaceSource(code, '<div className="mt-4"><CommentInput mobileMode={mobileMode} label="댓글 작성"', '<div className="studio-feed-comment-form mt-4"><CommentInput mobileMode={mobileMode} label="댓글 작성"');
         case 'WorkFeedReactions.jsx':
             code = replaceSource(code, "size = 13, active = false, strokeWidth = 2", "size = 13, strokeWidth = 2");

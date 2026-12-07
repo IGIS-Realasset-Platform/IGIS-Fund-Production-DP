@@ -114,14 +114,17 @@ const App=(()=>{
  A.tabs=(v,tabs)=>{A.tabContracts[v]=tabs.map(x=>x[0]);if(!ui.tabs[v])ui.tabs[v]=tabs[0][0];if(!A.tabContracts[v].includes(ui.tabs[v]))throw Error('존재하지 않는 탭: '+v+'/'+ui.tabs[v]);return `<nav class="subtabs" aria-label="하위 메뉴">${tabs.map(([id,label])=>A.btn(label,'tab',{view:v,tab:id},'subtab '+(ui.tabs[v]===id?'active':''))).join('')}</nav>`};
  const inlineHandlers={},inlineTypeEditors=new Map();
  A.registerInlineEditor=(type,editor)=>{if(typeof type!=='string'||!type||!editor||typeof editor.mount!=='function'||typeof editor.parse!=='function')throw Error('입력 영역의 연결을 확인해 주세요.');inlineTypeEditors.set(type,editor);};
- A.recordEditTrigger=({label,action,data={},className=''})=>{if(typeof label!=='string'||!label.trim()||typeof action!=='string'||!action.trim()||!data||typeof data!=='object'||Array.isArray(data))throw TypeError('수정할 항목을 확인해 주세요.');return A.btn(label,action,data,'text record-edit-trigger'+(className?' '+className:'')).replace('<button ','<button aria-label="'+esc(label)+'" ');};
+ A.recordEditTrigger=({label,action,data={},className=''})=>{
+  if(typeof label!=='string'||typeof action!=='string'||!action.trim()||!data||typeof data!=='object'||Array.isArray(data))throw TypeError('수정할 항목을 확인해 주세요.');
+  const value=label.trim()?label:'—';
+  return A.btn(value,action,data,'text record-edit-trigger'+(className?' '+className:''))||esc(value);
+ };
  A.onInline=(entity,fn)=>inlineHandlers[entity]=fn;
  A.canEditProject=projectId=>!A.isSampleViewer()&&(!cloudMode||cloudAdapter?.capabilities?.manageAccess===true||['editor','approver'].includes(cloudAdapter?.projectRoles?.[projectId]));
- const inlineEditTrigger=label=>'<button type="button" class="cell-edit-trigger" data-inline-command="edit" aria-label="'+esc(label)+' 수정">수정</button>';
  const inlineValueTrigger=(content,label)=>'<button type="button" class="cell-edit-trigger cell-value-trigger" data-inline-command="edit" aria-description="'+esc(label)+' 수정">'+content+'</button>';
- A.editable=({entity,id,field,value,type='text',projectId=A.current()?.id,options=[],display,label=field,scale=1,activation='button',toolsPlacement='floating',showEditButton=true,commitLabel='저장',instance='',editScope='field',capabilityBasis=null})=>{
+ A.editable=({entity,id,field,value,type='text',projectId=A.current()?.id,options=[],display,label=field,scale=1,toolsPlacement='floating',commitLabel='저장',instance='',editScope='field',capabilityBasis=null})=>{
   const content=display??esc(value==null||value===''?'—':value);if(editScope==='record'||!A.canEditProject(projectId))return '<span class="readonly-value" data-value-type="'+esc(type)+'" aria-label="'+esc(label)+'">'+content+'</span>';
-  const trigger=activation==='value'?inlineValueTrigger(content,label):content+inlineEditTrigger(label);
+  const trigger=inlineValueTrigger(content||'—',label);
   return '<span class="cell-editable" tabindex="-1" data-inline-activation="button" data-inline-entity="'+esc(entity)+'" data-inline-id="'+esc(id||projectId)+'" data-inline-field="'+esc(field)+'" data-inline-type="'+esc(type)+'" data-inline-scale="'+esc(scale)+'" data-inline-value="'+esc(value??'')+'" data-inline-options="'+esc(JSON.stringify(options))+'" data-inline-project="'+esc(projectId)+'" data-inline-tools-placement="'+(toolsPlacement==='cell'?'cell':'floating')+'" data-inline-commit-label="'+esc(commitLabel)+'"'+(capabilityBasis?' data-inline-capability-basis="'+esc(JSON.stringify(capabilityBasis))+'"':'')+(instance?' data-inline-instance="'+esc(instance)+'"':'')+' aria-label="'+esc(label)+'">'+trigger+'</span>';
  };
  A.commitInline=({entity,id,field,value,projectId,capabilityBasis=null})=>{const project=state.projects.find(x=>x.id===projectId&&!x.deletedAt&&x.active!==false);if(!project)throw Error('프로젝트를 찾을 수 없습니다.');if(!A.canEditProject(projectId))throw Error('이 프로젝트를 수정할 권한이 없습니다.');const fn=inlineHandlers[entity];if(!fn)throw Error('편집할 수 없는 항목입니다.');return A.transaction(()=>fn({project,id,field,value,capabilityBasis}))};
@@ -183,7 +186,15 @@ const App=(()=>{
   if(saved&&context.refreshBody){const body=dialog.querySelector('.dialog-body');if(body)body.innerHTML=context.refreshBody();}
   else if(saved?.identity.entity==='contract'&&A.contracts?.showContract)A.contracts.showContract(saved.identity.id);
   else if(saved?.identity.entity==='loan'&&actions['loan-detail'])actions['loan-detail']({dataset:{id:saved.identity.id,action:'loan-detail'}});
-  else if(saved){const cell=findInline(saved.identity,context);if(cell){cell.dataset.inlineValue=String(saved.value??'');const valueTrigger=!!cell.querySelector('.cell-value-trigger'),content=saved.identity.type==='money'?saved.identity.scale===1?A.money(saved.value):A.num(saved.value/saved.identity.scale,8):esc(valueTrigger&&(saved.value==null||saved.value==='')?'—':saved.value??'');cell.innerHTML=A.canEditProject(saved.identity.projectId)?valueTrigger?inlineValueTrigger(content,saved.identity.label):content+inlineEditTrigger(saved.identity.label):content;}}
+  else if(saved){
+   const cell=findInline(saved.identity,context);
+   if(cell){
+    const {identity,value}=saved;
+    cell.dataset.inlineValue=String(value??'');
+    const content=value==null||value===''?'—':identity.type==='money'?identity.scale===1?A.money(value):A.num(value/identity.scale,8):esc(value);
+    cell.innerHTML=A.canEditProject(identity.projectId)?inlineValueTrigger(content,identity.label):content;
+   }
+  }
   if(saved){context.html=dialog.innerHTML;context.saved=null;}
   if(context.refreshBody){const body=dialog.querySelector('.dialog-body'),table=dialog.querySelector('.table-wrap');if(body)body.scrollTop=context.scroll.top;if(table)table.scrollLeft=context.scroll.left;}
  }

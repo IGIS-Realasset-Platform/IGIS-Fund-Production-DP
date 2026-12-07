@@ -121,10 +121,12 @@
   const result=text(action.result)
    ? `<dl class="process-record-result"><dt>처리 결과</dt><dd>${E(action.result)}</dd></dl>` : '';
   const controls=editable
-   ? A.btn('조치 수정','process-action-edit',data,'small')+A.btn('조치 삭제','process-action-delete',data,'small') : '';
+   ? A.btn('조치 삭제','process-action-delete',data,'small') : '';
+  const content=editable
+   ? A.recordEditTrigger({label:action.content||'조치내용 미입력',action:'process-action-edit',data}) : E(action.content);
   return `<li class="process-record-action" data-process-record-action="${E(action.id)}">
    <div class="process-record-heading">
-    <strong>${E(action.content)}</strong><span class="process-record-state">${action.completed===true?'완료':'미완료'}</span>
+    <strong>${content}</strong><span class="process-record-state">${action.completed===true?'완료':'미완료'}</span>
    </div>
    <dl class="process-record-action-facts">
     <div><dt>담당자</dt><dd>${readValue(action.owner)}</dd></div>
@@ -137,7 +139,9 @@
   const data={projectId:p.id,id:row.id,recordId:record.id},items=live(record.actions);
   const add=editable?A.btn('조치 추가','process-action-add',data,'small'):'';
   const controls=editable
-   ? A.btn('기록 수정','process-record-edit',data,'small')+A.btn('기록 삭제','process-record-delete',data,'small') : '';
+   ? A.btn('기록 삭제','process-record-delete',data,'small') : '';
+  const content=editable
+   ? A.recordEditTrigger({label:record.content||'진행내용 미입력',action:'process-record-edit',data}) : E(record.content);
   const actions=items.length
    ? `<div class="process-record-heading process-action-heading"><h5>조치 ${items.length}건</h5>${add}</div>
       <ul class="process-record-actions">${items.map(action=>actionHTML(p,row,record,action,editable)).join('')}</ul>`
@@ -147,7 +151,7 @@
     <h4><time datetime="${E(record.date)}">${E(date(record.date))}</time></h4>
     ${controls?`<div class="process-record-tools">${controls}</div>`:''}
    </div>
-   <p class="process-record-content">${E(record.content)}</p>${actions}
+   <p class="process-record-content">${content}</p>${actions}
   </article>`;
  }
  function detailBody(p,row){

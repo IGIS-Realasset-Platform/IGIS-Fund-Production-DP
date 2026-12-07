@@ -3,7 +3,7 @@
   "revision": 70,
   "baselineSha256": "87f107978a5ae9b76dc9f698d456163b02982fdb95a43b12d0a647b18cf8534c",
   "workspaceSha256": "681afe84c3483cdd2b4ace7e79075d5c3c62155c9b565f33450ffbdc372aba8f",
-  "seedHash": "a0f23e379f8e2baeac6fa8ac811c772fd9f5bae9c6bb355056eb37c265950d36",
+  "seedHash": "f7df5d5c803f2ef6f270f7c93339c44eb5b447b8ac43b1d13aec357f3ba9a5c3",
   "files": {
     "workspace.json": {
       "sha256": "681afe84c3483cdd2b4ace7e79075d5c3c62155c9b565f33450ffbdc372aba8f",
@@ -46,8 +46,8 @@
       "bytes": 3340
     },
     "feed/app.js": {
-      "sha256": "9659def285696ed0ec4e1e27ec83619d4d7c1cd82ab543c6a40324d274d15474",
-      "bytes": 561475
+      "sha256": "486f5f1ac7d620e66e36a14522bd6a13247413938344a15658d415c05fa73c8a",
+      "bytes": 561574
     },
     "feed/app.css": {
       "sha256": "d990a3fe75fbe7f5346b79bd97bf2c83a7b96d61c9aa17a906e69eb7eb35a956",
@@ -56,7 +56,7 @@
   },
   "feed": {
     "mode": "verified-local-bundle",
-    "sourceFingerprint": "2385e5ff48c11aa4e45f6eaff8dbe229aa6d7f909e145454849ac08e7edd114e",
+    "sourceFingerprint": "0b74c699ddcc947ddd7262b660b8d4b26267b9aab56a2b5caf4e78d02f56e62d",
     "sourceFiles": {
       "scripts/local-preview/feed/adapter.js": "21100c55fb7d0b9146421fe54e5b3df1ea5b39a82bc998348f850a6a3e512fa3",
       "scripts/local-preview/feed/build.mjs": "85e2478d70eb8e223ae8f9b31794160278e0fb5397cb22498154a8b77029fdbb",
@@ -64,11 +64,11 @@
       "scripts/local-preview/feed/entry.jsx": "6706e755c533f48e5b6b9dcd15024e0b92d99f23dcfbccdc0c372edde0b8459d",
       "scripts/local-preview/feed/index.html": "69257a470bc4df83543bd1003083e086aaae2c66acea28ee722ab37cabd37673",
       "scripts/local-preview/feed/location.js": "2d881e923a20ad2d8ee4ddf7cb42a6a7a2b445c257a3b99d4cc3ca65267e1122",
-      "scripts/local-preview/feed/presentation.mjs": "b7cbaaf7c142dfc8cbcb035fbc6e3394c43d6f2ff5bf02579c3a22837c7971ab",
+      "scripts/local-preview/feed/presentation.mjs": "4f2440c04a6a0d9fccf76e810eae07ce7ccebeb046ffaeb7eed668f3e9e792bf",
       "scripts/local-preview/feed/profile.js": "6654ff6595acd8556bb030220ca7477bf34ab1496654b67f21ca66a7cde7233a",
       "scripts/local-preview/feed/projects.jsx": "11530651fc2d25593190425d3dad82ed865d86f6ae006e974a6a377008515120",
       "scripts/local-preview/feed/shared-directory.mjs": "edd3d6060b48df3352618ce36873d43be6ddeee143c1f6a0f432b14508bb7ed6",
-      "scripts/local-preview/feed/theme.css": "dc483f06bef8eccdde5dc8867736782f7dae44c8a2791f5805413b99db727af0",
+      "scripts/local-preview/feed/theme.css": "f4436caf16eccac828b5673b7a6f5947b2f4b8e710ddfca8f2d0cda3e46011c4",
       "scripts/local-preview/feed/visuals.jsx": "68d95d5109470ac37c38e17a62e99a470596acdbe270bff6beeede5477dffda0"
     },
     "seed": "feed/seed.mjs",

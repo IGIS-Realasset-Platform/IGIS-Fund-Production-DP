@@ -184,3 +184,7 @@ select[aria-label="프로젝트"] {
     max-width: 100%;
     text-overflow: ellipsis;
 }
+
+.studio-feed-edit-value {color:#253985;text-align:left;cursor:pointer;border-radius:4px}
+.studio-feed-edit-value:hover {text-decoration:underline}
+.studio-feed-edit-value:focus-visible {outline:2px solid #253985;outline-offset:2px}

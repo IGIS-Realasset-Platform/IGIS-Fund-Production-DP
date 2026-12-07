@@ -17,6 +17,7 @@ const A={state:{projects:[p,q],auditEvents:[]},current:()=>current,permitViews:{
  modal:(title,body,footer,options)=>{modal={title,body,footer,options};calls.push(modal);},form:(...args)=>forms.push(args),
  formParentOptions:returnTo=>({returnTo}),modalReturnContext:()=>null,closeModal:()=>{modal=null;},toast:message=>calls.push(message)};
 const source=fs.readFileSync('src/process-records.js','utf8');
+A.recordEditTrigger=({label,action,data})=>A.btn(label,action,data);
 A.processMap={scheduleField:(project,item,key,display)=>{
  const labels={group:'구분',owner:'담당자',detail:'기존 진행내용',name:'일정명',status:'상태',plannedStart:'계획시작일',actualStart:'실제시작일',plannedEnd:'계획완료일',actualEnd:'실제완료일'};
  scheduleFields.push({projectId:project.id,id:item.id,key});
@@ -53,6 +54,9 @@ api.open(p,row());assert(!modal.body.includes('process-record-add'));assert(!mod
 editable=true;current=q;assert.throws(()=>api.saveRecord('P','D',baseline(),null,{date:'2026-11-03',content:'다른사업'}));current=p;
 scheduleFields.length=0;
 api.open(p,row());assert(modal.body.includes('data-process-record-detail="D"'));assert(modal.body.includes('기존 진행내용'));assert(modal.body.includes('첫 검토'));assert(!modal.footer.includes('process-item-edit'));
+assert.match(modal.body,/data-action="process-record-edit"[^>]*>첫 검토<\/button>/);
+assert.match(modal.body,/data-action="process-action-edit"[^>]*>도면 보완<\/button>/);
+assert(!modal.body.includes('>기록 수정</button>'));assert(!modal.body.includes('>조치 수정</button>'));
 assert.equal(modal.title,'일정 상세');
 assert.deepEqual(scheduleFields.map(item=>item.key),['name','group','status','owner','plannedStart','actualStart','plannedEnd','actualEnd','detail']);
 assert(scheduleFields.every(item=>item.projectId==='P'&&item.id==='D'));

@@ -141,13 +141,13 @@ const {chromium} = require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primar
   const storedWithTask = await readRow(legacy.id);
   const pendingAction = storedWithTask.progressRecords.find(record=>record.content===latest).actions[0];
   assert.deepEqual([pendingAction.content,pendingAction.owner,pendingAction.dueDate],[task,owner,due]);
-  await button(recent,'조치 수정').click();
+  await recent.locator('[data-action="process-action-edit"]').filter({hasText:task}).click();
   await dialog.locator('[name=result]').fill('저장하지 않을 내용');
   await page.keyboard.press('Escape');
   await dialog.locator('[data-action="draft-close"]').click();
   await detail.waitFor();
   assert.deepEqual(await readRow(legacy.id),storedWithTask);
-  await button(recent,'조치 수정').click();
+  await recent.locator('[data-action="process-action-edit"]').filter({hasText:task}).click();
   await dialog.locator('[name=result]').fill(result);
   await dialog.locator('[name=completed]').selectOption('yes');
   await save();

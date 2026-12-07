@@ -275,7 +275,8 @@
 
 /* LOCAL-UI-167: edit the selected column where the metrics are read. */
 .studio-stage-column-heading {display:flex;align-items:center;justify-content:space-between;gap:10px}
-.studio-stage-column-heading .btn {padding:4px 9px;min-height:28px;font-size:12px;flex:none}
+.studio-stage-column-heading .record-edit-trigger {padding:0;min-height:0;border:0;background:transparent;font:inherit;color:inherit;text-align:inherit;cursor:pointer}
+.studio-stage-column-heading .record-edit-trigger:hover {text-decoration:underline}
 .studio-stage-input-label {display:grid;gap:5px;font-size:12px;color:var(--muted);margin-bottom:8px}
 .studio-cost-bases [data-stage-editor] :is(input,textarea) {box-sizing:border-box;width:100%;min-width:0;padding:8px 10px;border:1px solid #d4dae5;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
 .studio-cost-bases [data-stage-editor] textarea {display:block;margin-top:9px;resize:vertical;font-size:13px;font-weight:400;line-height:1.5}
