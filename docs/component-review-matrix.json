@@ -816564,6 +816564,7 @@
 "LOCAL-UI-370":{"component":"설계·시공 착공·준공 일정 카드 위치","browser":"local-process-owner-tabs.cjs"},
 "LOCAL-UI-371":{"component":"공식 착공·준공 부모 행과 세부 시공 일정","browser":"local-process-owner-tabs.cjs, local-process-order-browser.mjs"},
 "LOCAL-UI-372":{"component":"설계·시공 일정표 날짜 열과 행 버튼","browser":"local-process-owner-tabs.cjs"},
+"LOCAL-UI-382":{"component":"개발업 등록 명단의 값 직접 편집과 전문인력 상세","scope":"최근 교육일·이수기한·재직·이름 상세·권한·저장·취소","browser":"local-registration-roster-browser.cjs"},
 "LOCAL-UI-381":{"component":"일정 상세 제목·구분 변경·편집 가능 표시·진행내용","browser":"local-process-map-ui.cjs, local-process-records-browser.cjs"},
 "LOCAL-UI-380":{"component":"설계·시공 일정 등록·본표·상세 담당자","browser":"local-process-records-browser.cjs, local-process-owner-tabs.cjs"},
 "LOCAL-UI-379":{"component":"일정 상세 기존 진행내용 상자·본문 직접 편집","browser":"local-process-records-browser.cjs"},

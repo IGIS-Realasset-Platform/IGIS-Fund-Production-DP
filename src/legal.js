@@ -371,14 +371,58 @@
   // Keep the review copy's existing project-scoped registration permissions.
   const canEditRegistrationEntity=entityId=>{const p=A.current();return !!p&&p.entityId===entityId&&!p.deletedAt&&p.active!==false&&A.canEditProject(p.id)&&!!A.state.entities?.some(e=>e.id===entityId&&!e.deletedAt&&e.active!==false);};
   const registrationFieldDefs=[['status','등록 상태','select',registrationStatuses],['name','시행 법인'],['representativeName','대표자'],['legalForm','법적 형태','select',legalForms],['businessRegistration','사업자등록번호'],['corporationRegistration','법인등록번호'],['office','사무실'],['phone','연락처','tel'],['route','등록 구분','select',['일반법인','개인',spcRegistrationRoute,'별도 법률 검토']],['registrationNumber','부동산개발업 등록번호'],['registrationDate','등록일','date'],['agency','관할기관'],['agencyContactName','기관 담당자'],['agencyContactPhone','기관 담당자 연락처','tel'],['lastChangeReportDate','최근 변경신고 제출일','date'],['capital','자본금·영업용자산 (원)','money'],['professionals','전문인력 등록 인원(수동)','number'],['evidencePath','등록 증빙 경로'],['manager','자산관리회사 등 상호'],['managerOffice','자산관리회사 등 소재지'],['managerPhone','자산관리회사 등 전화번호','tel'],['contractPath','업무위탁계약 경로']];
-  function registrationValue(p,entity,row,key,label,type='text',options=[],display,activation='value'){return A.editable({activation,entity,id:row.id,projectId:p.id,field:key,value:row[key]??'',type,label,options,display,editScope:canEditRegistrationEntity(p.entityId)?'field':'record',capabilityBasis:{entityId:p.entityId,before:row[key]??''}});}
+  function registrationValue(p,entity,row,key,label,type='text',options=[],display){return A.editable({activation:'value',entity,id:row.id,projectId:p.id,field:key,value:row[key]??'',type,label,options,display,editScope:canEditRegistrationEntity(p.entityId)?'field':'record',capabilityBasis:{entityId:p.entityId,before:row[key]??''}});}
   function registrationCellTarget(project,id,field,basis,kind){if(!project||project.id!==A.current()?.id||!A.canEditProject(project.id)||!canEditRegistrationEntity(project.entityId)||basis?.entityId!==project.entityId)throw Error('사업·법인 또는 수정 권한이 변경되어 저장하지 않았습니다.');const e=entityFor(project),row=kind==='professional'?e?.professionalRecords?.find(x=>x.id===id&&!x.deletedAt&&x.active!==false):e;if(!row||row.id!==id||targetFingerprint(row[field]??'')!==targetFingerprint(basis.before))throw Error('수정할 값이 변경되거나 삭제되었습니다. 입력값을 확인해 주세요.');return row;}
   A.onInline('registrationEntity',({project,id,field,value,capabilityBasis})=>{const entity=registrationCellTarget(project,id,field,capabilityBasis);if(!registrationEditableKeys.includes(field)&&!['identityState','identityNote','identitySourcePath'].includes(field))throw Error('수정할 등록정보 항목을 확인해 주세요.');const next={...entity,[field]:value};if(['businessRegistration','corporationRegistration'].includes(field))next[field]=registrationId(value,field==='businessRegistration'?'business':'corporation');if(['capital','professionals'].includes(field))next[field]=number(value,field==='capital'?'자본금':'전문인력 수',true);try{validateRegistrationRecord(next)}catch(error){if(field==='status'||!error.fieldErrors)throw error;const changed=error.fieldErrors[field];if(changed)throw inputError({[field]:changed});}if(next.identityState==='확인'&&['identityState','businessRegistration','corporationRegistration','legalForm','identitySourcePath'].includes(field)){required(next.businessRegistration,'사업자등록번호');required(next.identitySourcePath,'근거 경로');if(next.legalForm==='미확인')throw Error('실제 법적 형태를 확인해 주세요.');if(['일반법인','PFV','리츠','투자회사'].includes(next.legalForm))required(next.corporationRegistration,'법인등록번호');required(project.registrationReview?.permitHolder,'인허가 명의자');required(project.registrationReview?.supplyEntity,'개발·공급 주체');}const before=clone(entity);Object.assign(entity,next);A.syncEntityProjects(entity);record('update','entity',entity,before,project,`${entity.name} ${registrationFieldDefs.find(x=>x[0]===field)?.[1]||({identityState:'정보 확인',identityNote:'확인 내용',identitySourcePath:'식별정보 근거 경로'}[field])} 값이 변경되었습니다`);return entity;});
   A.onInline('registrationProfessional',({project,id,field,value,capabilityBasis})=>{const row=registrationCellTarget(project,id,field,capabilityBasis,'professional');if(!professionalEditableKeys.includes(field)||['employmentEndDate','registrationEndDate'].includes(field))throw Error('퇴사 처리는 명단의 퇴사 처리에서 확인해 주세요.');return saveProfessionalRecord(project,{[field]:value},id);});
-  function professionalDetail(p,id){const row=entityFor(p)?.professionalRecords?.find(x=>x.id===id&&!x.deletedAt);if(!row)return A.toast('전문인력을 찾을 수 없습니다.');const defs=[['name','이름'],['company','소속회사'],['sourceOrganization','소속'],['qualification','자격'],['career','경력','textarea'],...professionalDateFields.filter(x=>x[0]!=='employmentEndDate').map(([key,label])=>[key,label,'date']),['employmentStatus','재직 상태','select',professionalEditableEmploymentStatuses],['registrationStatus','등록 명단 반영','select',professionalRegistrationStatuses],['evidencePath','근거 경로']];A.modal('전문인력 정보','<section data-registration-professional="'+E(id)+'">'+A.table(['항목','내용'],defs.map(([key,label,type='text',options=[]])=>[E(label),key==='sourceOrganization'?value(text(row.sourceOrganization)):registrationValue(p,'registrationProfessional',row,key,label,type,options)]))+'</section>','',A.formParentOptions?.(()=>A.modal('개발업 등록',renderRegistrationDetails(p)))||{});}
+  function professionalDetail(p,id){
+    const projectId=p.id,entityId=p.entityId;
+    const currentRow=()=>{
+      const project=A.current();
+      if(project?.id!==projectId||project.entityId!==entityId)return null;
+      return entityFor(project)?.professionalRecords?.find(row=>row.id===id&&!row.deletedAt);
+    };
+    if(!currentRow())return A.toast('전문인력을 찾을 수 없습니다.');
+    const defs=[
+      ['name','이름'],['company','소속회사'],['sourceOrganization','소속'],
+      ['qualification','자격'],['career','경력','textarea'],
+      ...professionalDateFields.filter(([key])=>key!=='employmentEndDate').map(([key,label])=>[key,label,'date']),
+      ['employmentStatus','재직 상태','select',professionalEditableEmploymentStatuses],
+      ['registrationStatus','등록 명단 반영','select',professionalRegistrationStatuses],
+      ['evidencePath','근거 경로']
+    ];
+    const body=()=>{
+      const row=currentRow();
+      if(!row)return A.empty('전문인력을 찾을 수 없습니다.');
+      const fields=defs.map(([key,label,type='text',options=[]])=>[
+        E(label),key==='sourceOrganization'?value(text(row[key])):registrationValue(A.current(),'registrationProfessional',row,key,label,type,options)
+      ]);
+      return `<section data-registration-professional="${E(id)}">${A.table(['항목','내용'],fields)}</section>`;
+    };
+    A.modal('전문인력 정보',body(),'',{...A.formParentOptions?.(()=>A.modal('개발업 등록',renderRegistrationDetails(p))),refreshInlineBody:body});
+  }
   A.on('legal-professional-detail',b=>professionalDetail(A.current(),b.dataset.id));
   function registrationRows(e){if(!e)return [['등록 상태','미확인'],['시행 법인','—']];const p=A.current();return registrationFieldDefs.filter(([key])=>e.route===spcRegistrationRoute||!['manager','managerOffice','managerPhone','contractPath'].includes(key)).map(([key,label,type='text',options=[]])=>[E(label),registrationValue(p,'registrationEntity',e,key,label,type,options,key==='status'?E(registrationStatusLabel(e[key])):key==='capital'?e[key]==null?'—':A.money(e[key]):undefined)]);}
-  function professionalPanel(p){const e=entityFor(p),editable=!!e&&!p.deletedAt&&p.active!==false&&A.canEditProject(p.id)&&canEditRegistrationEntity(p.entityId),rows=live(e?.professionalRecords),retired=(e?.professionalRecords||[]).filter(row=>row.deletedAt),cell=row=>[(A.btn(row.name||'—','legal-professional-detail',{id:row.id},'text')||E(row.name||'—'))+(row.company?`<small>${E(row.company)}</small>`:''),value(text(row.sourceOrganization)),registrationValue(p,'registrationProfessional',row,row.recentTrainingDate?'recentTrainingDate':'preEducationDate',row.recentTrainingDate?'최근 연수교육 수료일':'사전교육 수료일','date',[],undefined,'button'),registrationValue(p,'registrationProfessional',row,'trainingDueDate','연수교육 이수기한','date',[],undefined,'button'),registrationValue(p,'registrationProfessional',row,'employmentStatus','재직 상태','select',professionalEditableEmploymentStatuses,undefined,'button'),editable?A.btn('수정','legal-professional-edit',{id:row.id},'quiet')+A.btn('퇴사 처리','legal-professional-retire',{id:row.id},'quiet'):''],active=A.table(['이름·소속회사','소속','최근 교육일','연수교육 이수기한','재직',''],rows.map(cell),'registration-professional-table'),history=retired.length?`<details class="registration-professional-history"><summary>퇴사 이력 ${retired.length}명</summary>${A.table(['이름','실제 퇴사일',''],retired.map(row=>[E(row.name),value(row.employmentEndDate),editable?A.btn('복구','legal-professional-restore',{id:row.id},'text'):'']))}</details>`:'';return A.panel('전문인력 명단',active+history,editable?A.btn('전문인력 추가','legal-professional-add',{},'primary'):'');}
+  function professionalPanel(p){
+    const entity=entityFor(p),editable=!!entity&&A.current()?.id===p.id&&canEditRegistrationEntity(p.entityId);
+    const activeRows=live(entity?.professionalRecords).map(row=>{
+      const dateKey=row.recentTrainingDate?'recentTrainingDate':'preEducationDate';
+      const dateLabel=row.recentTrainingDate?'최근 연수교육 수료일':'사전교육 수료일';
+      const name=A.btn(row.name||'—','legal-professional-detail',{id:row.id},'text')||E(row.name||'—');
+      return [
+        name+(row.company?`<small>${E(row.company)}</small>`:''),
+        value(text(row.sourceOrganization)),
+        registrationValue(p,'registrationProfessional',row,dateKey,dateLabel,'date'),
+        registrationValue(p,'registrationProfessional',row,'trainingDueDate','연수교육 이수기한','date'),
+        registrationValue(p,'registrationProfessional',row,'employmentStatus','재직 상태','select',professionalEditableEmploymentStatuses),
+        editable?A.btn('퇴사 처리','legal-professional-retire',{id:row.id},'quiet'):''
+      ];
+    });
+    const active=A.table(['이름·소속회사','소속','최근 교육일','연수교육 이수기한','재직',''],activeRows,'registration-professional-table');
+    const retired=(entity?.professionalRecords||[]).filter(row=>row.deletedAt);
+    const history=retired.length?`<details class="registration-professional-history"><summary>퇴사 이력 ${retired.length}명</summary>${A.table(['이름','실제 퇴사일',''],retired.map(row=>[E(row.name),value(row.employmentEndDate),editable?A.btn('복구','legal-professional-restore',{id:row.id},'text'):'']))}</details>`:'';
+    return A.panel('전문인력 명단',active+history,editable?A.btn('전문인력 추가','legal-professional-add',{},'primary'):'');
+  }
   function renderRegistrationDetails(p){const e=entityFor(p);return professionalPanel(p)+A.panel('등록정보',A.table(['항목','내용'],registrationRows(e)),e&&canEditRegistrationEntity(p.entityId)?A.btn('등록정보 수정','legal-entity-edit'):'');}
   function renderRegistration(p){const e=entityFor(p);return professionalPanel(p)+A.panel('등록정보',A.table(['항목','내용'],registrationRows(e)),e&&canEditRegistrationEntity(p.entityId)?A.btn('등록정보 수정','legal-entity-edit'):!e&&A.canEditProject(p.id)?A.btn('법인 연결','legal-entity-link',{},'primary'):'');}
   function datesForNotice(v){return isDate(v);}
