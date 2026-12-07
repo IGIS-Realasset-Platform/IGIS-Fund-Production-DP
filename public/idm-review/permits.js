@@ -201,12 +201,11 @@ function openLandPayments(A,projectId,scroll=0) {
   const date=value=>landValidDate(value)?E(value.replaceAll('-','.')):'—';
   const html=groups.map(group=>{
     const rows=group.rows.map(({record:r,current,complete,status,tone},i)=>`<tr class="${current?'lp-payment-current':''}" ${current?'aria-current="step"':''}>
-      <td><span class="lp-payment-step ${complete?'is-complete':''}">${complete?'✓':i+1}</span><span class="lp-payment-name">${E(r.category||'회차명 미입력')}${current?'<small>현재 처리할 회차</small>':''}</span></td>
+      <td><span class="lp-payment-step ${complete?'is-complete':''}">${complete?'✓':i+1}</span><span class="lp-payment-name">${editable?A.recordEditTrigger({label:r.category||'회차명 미입력',action:'studio-land-payment-edit',data:{id:r.id,projectId}}):E(r.category||'회차명 미입력')}${current?'<small>현재 처리할 회차</small>':''}</span></td>
       <td class="lp-payment-money">${money(r.amount)}</td><td>${date(r.plannedDate)}</td><td>${date(r.actualDate)}</td>
-      <td><span class="lp-payment-status ${tone}">${E(status)}</span></td>
-      <td>${editable?A.btn('수정','studio-land-payment-edit',{id:r.id,projectId},'quiet'):''}</td></tr>`).join('');
+      <td><span class="lp-payment-status ${tone}">${E(status)}</span></td></tr>`).join('');
     return `<section class="lp-payment-contract"><header><h3>${E(group.name)}</h3><span>${group.next?.kind==='complete'?'<strong>전체 지급 완료</strong>':''}${group.amount!=null?' 계약금액 '+money(group.amount):''}</span></header>
-    ${rows?`<div class="lp-payment-table-wrap"><table class="lp-payment-table"><colgroup><col style="width:29%"><col style="width:18%"><col style="width:14%"><col style="width:14%"><col style="width:17%"><col style="width:8%"></colgroup><thead><tr><th>지급회차</th><th class="lp-payment-money">금액</th><th>예정일</th><th>실제 지급일</th><th>지급 상태</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="lp-payment-empty">등록된 지급회차가 없습니다.</p>'}
+    ${rows?`<div class="lp-payment-table-wrap"><table class="lp-payment-table"><colgroup><col style="width:34%"><col style="width:18%"><col style="width:15%"><col style="width:15%"><col style="width:18%"></colgroup><thead><tr><th>지급회차</th><th class="lp-payment-money">금액</th><th>예정일</th><th>실제 지급일</th><th>지급 상태</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="lp-payment-empty">등록된 지급회차가 없습니다.</p>'}
     ${group.next?.kind==='check'?`<p class="lp-payment-warning">${E(group.next.detail||group.next.title)}</p>`:''}</section>`;
   }).join('');
   A.modal('토지대금 지급현황',`<div class="lp-payment-dialog" data-land-payment-project="${E(projectId)}">${html||'<p class="lp-payment-empty">등록된 토지매매계약과 지급회차가 없습니다.</p>'}</div>`);

@@ -63,7 +63,6 @@
 .lp-payment-table td {background:#f8f9fb;color:#1d1d1f}
 .lp-payment-table tr:last-child td {border-bottom:0}
 .lp-payment-table .lp-payment-money {text-align:right;white-space:nowrap}
-.lp-payment-table td:last-child {text-align:right}
 .lp-payment-table .lp-payment-current td {background:#edf0fa}
 .lp-payment-table .lp-payment-current td:first-child {box-shadow:inset 3px 0 #253985}
 .lp-payment-step {display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;background:#e4e8ef;border-radius:50%;font-size:12px;margin-right:10px;vertical-align:middle;color:#626c7d}

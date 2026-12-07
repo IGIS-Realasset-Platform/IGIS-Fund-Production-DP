@@ -35,7 +35,14 @@ export function renderStageTable(A,project,rows,selected,draft){
  const columns=rows.map(row=>({row,editor:!!draft&&draft.kind==='edit'&&draft.basisId===row.id}));
  if(draft?.kind==='create')columns.push({row:{id:'draft',name:'새 단계',...preview},editor:true});
  const cellAttrs=column=>`${column.editor?' data-stage-editor':''} data-selected="${column.editor||column.row===selected}"`;
- const head=column=>column.editor?input(A,'name','단계명',draft.name)+input(A,'date','기준일',draft.date,'date'):`<div class="studio-stage-column-heading"><strong>${A.esc(column.row.name)}</strong><button class="btn" type="button" data-stage-inline-edit="${A.esc(column.row.id)}"${draft?' disabled':''}>수정</button></div>${column.row.date?`<small>${A.esc(column.row.date.replaceAll('-','.'))}</small>`:''}`;
+ const head=column=>{
+  if(column.editor)return input(A,'name','단계명',draft.name)+input(A,'date','기준일',draft.date,'date');
+  const {id,name,date}=column.row;
+  const heading=A.canEditProject?.(project.id)===false
+   ?A.esc(name)
+   :`<button class="record-edit-trigger" type="button" data-stage-inline-edit="${A.esc(id)}"${draft?' disabled':''}>${A.esc(name)}</button>`;
+  return `<div class="studio-stage-column-heading"><strong>${heading}</strong></div>${date?`<small>${A.esc(date.replaceAll('-','.'))}</small>`:''}`;
+ };
  const metric=(column,field)=>{
   const {key}=field,row=column.row,value=column.editor?preview.values[key]:row.values[key];
   const base=baseline?.values[key];
