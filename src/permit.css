@@ -170,3 +170,5 @@
 .process-record-form>.field{min-width:0;margin:0}
 .process-record-form :is(input,textarea,select){width:100%;min-width:0}
 @media(max-width:600px){.process-record-action-facts{grid-template-columns:minmax(0,1fr)}.process-progress-record{padding:12px}.process-record-heading{flex-wrap:wrap}.process-record-tools{gap:4px}.process-record-detail .process-record-dates :is(th,td){font-size:12px;padding-inline:5px}}
+
+:is(.registration-professional-table,.registration-professional-history table) :is(th,td).table-align-right { padding-inline:6px; text-align:right; }

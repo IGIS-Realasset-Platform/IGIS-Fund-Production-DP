@@ -404,6 +404,12 @@
   function registrationRows(e){if(!e)return [['등록 상태','미확인'],['시행 법인','—']];const p=A.current();return registrationFieldDefs.filter(([key])=>e.route===spcRegistrationRoute||!['manager','managerOffice','managerPhone','contractPath'].includes(key)).map(([key,label,type='text',options=[]])=>[E(label),registrationValue(p,'registrationEntity',e,key,label,type,options,key==='status'?E(registrationStatusLabel(e[key])):key==='capital'?e[key]==null?'—':A.money(e[key]):undefined)]);}
   function professionalPanel(p){
     const entity=entityFor(p),editable=!!entity&&A.current()?.id===p.id&&canEditRegistrationEntity(p.entityId);
+    function rosterTable(headings,rows,className=''){
+      if(!editable)return A.table(headings,rows,className);
+      const columns=headings.map(()=>({}));
+      columns.push({width:48,minWidth:48,align:'right',nowrap:true});
+      return A.table([...headings,''],rows,className,{columns});
+    }
     const activeRows=live(entity?.professionalRecords).map(row=>{
       const dateKey=row.recentTrainingDate?'recentTrainingDate':'preEducationDate';
       const dateLabel=row.recentTrainingDate?'최근 연수교육 수료일':'사전교육 수료일';
@@ -415,12 +421,12 @@
         registrationValue(p,'registrationProfessional',row,dateKey,dateLabel,'date'),
         registrationValue(p,'registrationProfessional',row,'trainingDueDate','연수교육 이수기한','date'),
         registrationValue(p,'registrationProfessional',row,'employmentStatus','재직 상태','select',professionalEditableEmploymentStatuses),
-        editable?A.btn('퇴사 처리','legal-professional-retire',{id:row.id},'quiet'):''
+        ...(editable?[A.btn('퇴사 처리','legal-professional-retire',{id:row.id},'quiet')]:[])
       ];
     });
-    const active=A.table(['이름','소속','소속회사','최근 교육일','연수교육 이수기한','재직',''],activeRows,'registration-professional-table');
+    const active=rosterTable(['이름','소속','소속회사','최근 교육일','연수교육 이수기한','재직'],activeRows,'registration-professional-table');
     const retired=(entity?.professionalRecords||[]).filter(row=>row.deletedAt);
-    const history=retired.length?`<details class="registration-professional-history"><summary>퇴사 이력 ${retired.length}명</summary>${A.table(['이름','실제 퇴사일',''],retired.map(row=>[E(row.name),value(row.employmentEndDate),editable?A.btn('복구','legal-professional-restore',{id:row.id},'text'):'']))}</details>`:'';
+    const history=retired.length?`<details class="registration-professional-history"><summary>퇴사 이력 ${retired.length}명</summary>${rosterTable(['이름','실제 퇴사일'],retired.map(row=>[E(row.name),value(row.employmentEndDate),...(editable?[A.btn('복구','legal-professional-restore',{id:row.id},'text')]:[])]))}</details>`:'';
     return A.panel('전문인력 명단',active+history,editable?A.btn('전문인력 추가','legal-professional-add',{},'primary'):'');
   }
   function renderRegistrationDetails(p){const e=entityFor(p);return professionalPanel(p)+A.panel('등록정보',A.table(['항목','내용'],registrationRows(e)),e&&canEditRegistrationEntity(p.entityId)?A.btn('등록정보 수정','legal-entity-edit'):'');}

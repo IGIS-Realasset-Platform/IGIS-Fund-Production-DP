@@ -29,6 +29,20 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
   const table=page.locator('table.registration-professional-table');
   await table.waitFor();
   assert.equal(await table.getByRole('button',{name:'수정',exact:true}).count(),0,'전문인력 표에 반복되는 수정 버튼');
+  const history=page.locator('details.registration-professional-history');
+  await history.locator('summary').click();
+  for(const width of [1920,768,1440]){
+   await page.setViewportSize({width,height:900});
+   for(const action of ['legal-professional-retire','legal-professional-restore']){
+    const button=page.locator('[data-action="'+action+'"]').first();
+    const metrics=await button.evaluate(el=>{
+     const cell=el.closest('td').getBoundingClientRect(),rect=el.getBoundingClientRect();
+     return {extra:cell.width-rect.width,end:cell.right-rect.right};
+    });
+    assert.ok(metrics.extra<=20&&metrics.end<=10&&metrics.end>=0,action+' '+width+' '+JSON.stringify(metrics));
+   }
+  }
+  await history.locator('summary').click();
   const dialog=page.locator('#app-dialog[open]'),detail=dialog.locator('[data-registration-professional]');
   const recordRow=id=>table.locator('tr').filter({has:page.locator('[data-action="legal-professional-detail"][data-id="'+id+'"]')});
   const field=(root,key)=>root.locator('[data-inline-field="'+key+'"]');
@@ -124,6 +138,8 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
   });
   await page.reload();await table.waitFor();
   assert.equal(await page.evaluate(()=>App.canEditProject(App.current().id)),false);
+  assert.equal(await table.locator('th').count(),6);
+  assert.equal(await history.locator('th').count(),2);
   assert.equal(await table.locator('[data-inline-command], [data-action="legal-professional-retire"]').count(),0);
   assert.equal(await page.locator('[data-action="legal-entity-edit"],[data-action="legal-professional-restore"]').count(),0);
   await oldRow.locator('[data-action="legal-professional-detail"]').click();
