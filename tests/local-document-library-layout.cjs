@@ -86,6 +86,9 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
   for(const width of [1024,1280,1440,1920]) {
    await page.setViewportSize({width,height:780});
    await settle();
+   const pathInsets = await wrap.locator('tr > :nth-child(6)').evaluateAll(cells =>
+    [...new Set(cells.map(cell => getComputedStyle(cell).paddingInlineStart))]);
+   assert.deepEqual(pathInsets, ['16px'], width+'px 원본 경로 머리글과 본문의 시작 여백');
    const metrics=await wrap.evaluate(el=>({overflow:el.scrollWidth-el.clientWidth,tableWidth:el.querySelector('table').getBoundingClientRect().width,available:el.clientWidth,last:el.querySelector('tbody tr').lastElementChild.getBoundingClientRect().right-el.getBoundingClientRect().right,layout:getComputedStyle(el.querySelector('table')).tableLayout}));
    if(metrics.overflow>1||metrics.last>1)violations.push({width,...metrics});
    const insets=await wrap.evaluate(el=>{

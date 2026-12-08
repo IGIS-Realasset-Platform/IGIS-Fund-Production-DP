@@ -33,6 +33,7 @@
 .dp-documents .library-table th:nth-child(4){width:100px}
 .dp-documents .library-table th:nth-child(5){width:136px}
 .dp-documents .library-table th:nth-child(6){width:23%}
+.dp-documents .library-table :is(th,td):nth-child(6){padding-inline-start:16px}
 .dp-documents .library-table th:nth-child(7){width:92px}
 .dp-documents .library-table th{white-space:nowrap}
 .dp-documents .library-table td:is(:nth-child(3),:nth-child(4)){font-size:13px}
