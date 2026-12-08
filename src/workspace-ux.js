@@ -3,9 +3,7 @@
  'use strict';
  const tableRules=[
   {view:'cost',tab:'detail',selector:'.cost-detail-simple>.table-wrap',container:'.cost-detail-simple'},
-  {view:'document',selector:'.document-list>.table-wrap',container:'.document-list'},
   {view:'company',group:'directory',selector:'.dp-partners>.panel .table-wrap',container:'.dp-partners>.panel'},
-  {view:'company',selector:'.dp-ranking-wrap',container:'.dp-partners>.panel'},
   {view:'law',tab:'catalog',selector:'.law-workspace>.panel .table-wrap',container:'.law-workspace>.panel'},
   {view:'law',tab:'history',selector:'.law-workspace>.panel .table-wrap',container:'.law-workspace>.panel'},
   {view:'law',tab:'recent',selector:'.law-workspace>.panel .table-wrap',container:'.law-workspace>.panel'},

@@ -32,6 +32,12 @@ for(const scope of ['current','past']){
 }
 test('current 정렬 첫기사의 원래index로 같은제목의 정확본문·원문팝업을 연다',async()=>{const f=await fixture(mixed),html=await f.render('current'),first=buttons(html)[0];assert.equal(Number(first.index),4,'표시index0을 원본index로 잘못 쓰지 않는다');f.actions['partner-news']({dataset:first});const popup=f.modal().body;assert(popup.includes('원문 본문 4 &lt;보존&gt;'));assert(popup.includes('https://example.invalid/news/4'));assert(!popup.includes('원문 본문 0 &lt;보존&gt;'));f.assertPreserved();});
 test('current 뉴스팝업도 날짜만 통일하며 같은날 원래index를 유지한다',async()=>{const f=await fixture(mixed),html=await f.render('current'),button=buttons(html).find(b=>Number(b.index)===1);f.actions['partner-news']({dataset:button});const meta=f.modal().body.match(/<div class="dp-source-meta">([\s\S]*?)<\/div>/)?.[1]||'';assert(meta.includes('2026-10-14'));assert(!meta.includes('T15:30'));assert(!meta.includes('.000Z'));assert(f.modal().body.includes('https://example.invalid/news/1'));f.assertPreserved();});
+test('순위표 상단의 기준일·건수·원출처 줄을 생략한다',async()=>{
+ const f=await fixture([],{meta:{}}), html=f.A.partners.rankingTable('cak-rows');
+ assert(!html.includes('dp-source-meta'));
+ assert(!html.includes('원출처'));
+ f.assertPreserved();
+});
 test('CAK 전기기준 미제공/공백문구는 생략하되 전기순위/변동 원문을 보존한다',async()=>{for(const input of [{},{previous_year:' ',previous_label:'  '}]){const f=await fixture([],{meta:input}),before=JSON.stringify(f.current.groups[0]),html=f.A.partners.rankingTable('cak-rows'),meta=html.match(/<div class="dp-source-meta">([\s\S]*?)<\/div>/)?.[1]||'';assert(!meta.includes('전기 '));assert(!meta.includes('2025'),'원문에 없는 전년을 추정하지 않는다');assert(html.includes('전기순위'));assert(html.includes('▲1'));assert.equal(JSON.stringify(f.current.groups[0]),before);f.assertPreserved();}});
 test('CAK 명시 previous_year/previous_label은 기존 우선순위로 그대로 표시한다',async()=>{for(const [meta,expected] of [[{previous_year:2024},'전기 2024'],[{previous_label:'2025년 3분기'},'전기 2025년 3분기'],[{previous_year:2024,previous_label:'원문 별도기준'},'전기 2024'],[{previous_year:' ',previous_label:'원문 별도기준'},'전기 원문 별도기준'],[{previous_year:0,previous_label:'원문 별도기준'},'전기 원문 별도기준']]){const f=await fixture([],{meta}),before=JSON.stringify(f.current.groups[0]),html=f.A.partners.rankingTable('cak-rows'),shownMeta=html.match(/<div class="dp-source-meta">([\s\S]*?)<\/div>/)?.[1]||'';assert(shownMeta.includes(expected));assert.equal(JSON.stringify(f.current.groups[0]),before);f.assertPreserved();}});
 const attempt=fn=>{try{fn();}catch{/* A stale target may be rejected with a local error; no modal is the invariant. */}};
