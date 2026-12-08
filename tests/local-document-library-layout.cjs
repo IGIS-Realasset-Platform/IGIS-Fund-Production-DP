@@ -23,6 +23,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
   await page.goto(origin+'/documents/?project='+project.id);
   const wrap=page.locator('.document-library > .table-wrap');
   await wrap.waitFor();
+  assert.equal(await page.locator('.document-library > .table-toolbar').evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px','검색 도구와 표 사이 구분선 제거');
   const headers=wrap.locator('thead th');
   const defects=[];
   const headerFonts=await headers.evaluateAll(els=>els.slice(0,6).map(el=>getComputedStyle(el).fontSize));
