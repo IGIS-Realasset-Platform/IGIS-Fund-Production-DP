@@ -488,13 +488,45 @@
     const payment=live(p.fundPayments).find(x=>x.id===id&&!x.movedToContractId),c=currentContracts(p).find(x=>x.id===v.contractId),o=c&&confirmedObligations(c).find(x=>x.id===v.obligationId);if(!payment||!c||v.obligationId&&!o)throw Error('지급과 연결할 계약·회차를 확인해 주세요.');if(!contractIds(c).some(key=>itemSourceIds(p,payment.cbsId).has(key)))throw Error('같은 사업비 항목의 계약을 선택해 주세요.');
     return A.transaction(()=>{const before={payment:clone(payment),contract:clone(c)},r=moveItemPayment(p,payment,c,o);mutate(p,'fundPaymentLink',id,before,{payment,contract:c},c.name+'에 기존 지급이 연결되었습니다.','document','contracts');return r;});
   }
-  function libraryPath(kind,id,path){return '<span class="library-path-actions"><span class="library-origin-path" tabindex="0" title="'+A.esc(path||'미입력')+'">'+A.esc(path||'미입력')+'</span>'+(path?button('복사',kind==='contract'?'contract-copy-path':'document-copy',id):'')+'</span>';}
+  function libraryPath(path) {
+    const label = A.esc(path || '미입력');
+    return '<span class="library-origin-path" tabindex="0" title="'+label+'">'+label+'</span>';
+  }
+  function libraryActions(item) {
+    const copy = item.path ? button('복사', item.kind === 'contract' ? 'contract-copy-path' : 'document-copy', item.id) : '';
+    return '<span class="library-row-actions">'+copy+button('삭제', item.kind+'-delete', item.id)+'</span>';
+  }
   function libraryRows(p){const query=String(A.ui.librarySearch??(A.ui.tabs.document==='documents'?A.ui.documentSearch:A.ui.contractSearch)??'').toLowerCase(),kind=A.ui.libraryKind||'all',rows=[...currentContracts(p).map(c=>({kind:'contract',id:c.id,record:c,date:latest(c).date||'',title:c.name,party:c.counterparty||'',path:latest(c).file||c.file||'',category:c.type||''})),...live(p.documents).map(d=>({kind:'document',id:d.id,record:d,date:d.date||'',title:d.title,party:[d.issuer,d.recipient].filter(Boolean).join(' / '),path:d.location||'',category:d.category||''}))];return rows.filter(x=>(kind==='all'||kind===x.kind)&&(!query||[x.title,x.party,x.path,x.category,x.record.number].join(' ').toLowerCase().includes(query))).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(a.title||'').localeCompare(String(b.title||''),'ko'));}
+  function libraryDate(value) {
+    if (!value) return '—';
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(value);
+    return iso ? '<time datetime="'+A.esc(value)+'">'+value.slice(2).replaceAll('-','.')+'</time>' : A.esc(value);
+  }
   function renderDocuments(p){
     const records=libraryRows(p),query=A.ui.librarySearch??(A.ui.tabs.document==='documents'?A.ui.documentSearch:A.ui.contractSearch)??'',kind=A.ui.libraryKind||'all';
     const controls='<div class="table-toolbar"><div class="table-toolbar-left"><input class="control" id="librarySearch" aria-label="계약·문서 검색" placeholder="계약·문서 검색" value="'+A.esc(query)+'"><label class="library-kind-label">구분 <select id="libraryKind" class="control" aria-label="계약·문서 구분">'+[['all','전체'],['contract','계약'],['document','문서']].map(([value,label])=>'<option value="'+value+'" '+(kind===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+A.btn('입력자료 확인','setup-records')+'</div><div class="table-toolbar-right">'+createButton('계약 추가','contract-add')+createButton('문서 추가','document-add')+'</div></div>';
-    const rows=records.map(item=>{const x=item.record,contract=item.kind==='contract',r=contract?latest(x):null;return ['<span class="library-kind-text" title="'+A.esc(item.category)+'">'+editValue(p,(contract?'계약':'문서')+(item.category?' · '+item.category:''),contract?'contract-edit':'document-edit',x.id)+'</span>','<span class="library-title-text" title="'+A.esc(item.title||'')+'">'+tableLink(item.title,contract?'contract-detail':'document-select',x.id)+'</span>','<span class="library-party-text" title="'+A.esc(item.party||'—')+'">'+(contract?inline(p,'contract',x.id,'counterparty',x.counterparty):A.esc(item.party||'—'))+'</span>',contract?inline(p,'contract',x.id,'date',r.date,'date'):A.esc(x.date||'—'),contract?inline(p,'contract',x.id,'total',r.total,'money'):'—',libraryPath(item.kind,x.id,item.path),'<span class="library-row-actions">'+button('삭제',contract?'contract-delete':'document-delete',x.id)+'</span>'];});
-    const listing='<section class="document-list document-library"><h2 class="library-title">계약·문서</h2>'+controls+A.table(['구분','제목','상대방·발신/수신','일자','계약금액','원본 경로',''],rows,'dp-document-table library-table',{rowAttrs:index=>({'data-library-kind':records[index].kind,'data-library-id':records[index].id,...(records[index].kind==='document'?{'data-action':'document-select','data-id':records[index].id}:{})})})+'</section>';
+    const rows = records.map(item => {
+      const {kind, id, record, category, title, party, date, path} = item;
+      const contract = kind === 'contract';
+      const typeLabel = (contract ? '계약' : '문서') + (category ? ' · '+category : '');
+      return [
+        '<span class="library-kind-text" title="'+A.esc(category)+'">'+editValue(p,typeLabel,kind+'-edit',id)+'</span>',
+        '<span class="library-title-text" title="'+A.esc(title||'')+'">'+tableLink(title,contract?'contract-detail':'document-select',id)+'</span>',
+        '<span class="library-party-text" title="'+A.esc(party||'—')+'">'+(contract?inline(p,kind,id,'counterparty',record.counterparty):A.esc(party||'—'))+'</span>',
+        libraryDate(date),
+        contract ? inline(p,kind,id,'total',latest(record).total,'money') : '—',
+        libraryPath(path),
+        libraryActions(item)
+      ];
+    });
+    const table = A.table(['구분','제목','상대방','일자','계약금액','원본 경로',''],rows,'dp-document-table library-table',{
+      resizable:false,
+      rowAttrs:index => {
+        const {kind,id} = records[index];
+        return {'data-library-kind':kind,'data-library-id':id,...(kind==='document'?{'data-action':'document-select','data-id':id}:{})};
+      }
+    });
+    const listing = '<section class="document-list document-library"><h2 class="library-title">계약·문서</h2>'+controls+table+'</section>';
     return '<div data-document-library="unified" class="document-layout document-library-layout">'+listing+'</div>';
   }
   A.register('document',p=>'<div class="dp-documents">'+renderDocuments(p)+'</div>');

@@ -25,45 +25,46 @@
 .library-title{font-size:16px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line)}
 .library-kind-label{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .dp-documents #librarySearch{width:260px;max-width:100%}
-.dp-documents .library-table{width:100%;min-width:740px;table-layout:fixed}
+.dp-documents .library-table{width:100%;min-width:700px;table-layout:fixed}
 .dp-documents .library-table th:nth-child(1){width:12%}
 .dp-documents .library-table th:nth-child(2){width:auto}
-.dp-documents .library-table th:nth-child(3){width:17%}
-.dp-documents .library-table th:nth-child(4){width:112px}
+.dp-documents .library-table th:nth-child(3){width:13%}
+.dp-documents .library-table th:nth-child(4){width:100px}
 .dp-documents .library-table th:nth-child(5){width:136px}
 .dp-documents .library-table th:nth-child(6){width:23%}
-.dp-documents .library-table th:nth-child(7){width:72px}
+.dp-documents .library-table th:nth-child(7){width:92px}
 .dp-documents .library-table th{white-space:nowrap}
+.dp-documents .library-table td:is(:nth-child(3),:nth-child(4)){font-size:13px}
+.dp-documents .library-table :is(th,td):last-child{padding-inline:8px;text-align:right}
 .dp-documents .library-table td{height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;padding-top:6px;padding-bottom:6px}
 .dp-documents .library-kind-text,.dp-documents .library-title-text,.dp-documents .library-party-text{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dp-documents .library-table .table-link{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dp-documents .library-kind-text .record-edit-trigger{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.library-row-actions{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;white-space:nowrap}
-.library-path-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;max-width:100%}
-.library-table :is(.library-path-actions,.library-row-actions) > .btn {
+.library-row-actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
+.library-table .library-row-actions > .btn {
   flex: none;
   height: 24px;
-  padding: 0 6px;
+  padding: 0 4px;
   font-size: 12px;
   font-weight: 400;
   color: var(--muted);
   background: transparent;
-  border-color: transparent;
+  border-color: var(--line-strong);
   border-radius: 5px;
 }
-.library-table :is(.library-path-actions,.library-row-actions) > .btn:is(:hover,:focus-visible) {
+.library-table .library-row-actions > .btn:is(:hover,:focus-visible) {
   color: var(--ink);
   background: var(--surface-soft);
   border-color: var(--line-strong);
 }
-.library-origin-path{display:block;flex:1 1 0;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:20px}
+.library-origin-path{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:20px}
 .contract-origin-path{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;padding:12px 0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .contract-origin-path>span:first-child{font-weight:600;flex:none}
 .contract-origin-path .cell-editable{min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 .dp-documents #contractSearch{width:240px}.dp-documents #documentSearch{width:200px}
 .dp-documents .document-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .dp-documents .document-list{min-width:0;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.dp-documents .document-list>.table-wrap{max-height:calc(100dvh - 270px)}
+.dp-documents .document-list>.table-wrap{width:auto;min-width:0;margin:0 18px 18px;max-height:none}
 .dp-document-table{min-width:640px;table-layout:fixed}
 .dp-document-table th:nth-child(1){width:66px}.dp-document-table th:nth-child(2){width:110px}
 .dp-document-table th:nth-child(3){width:auto}.dp-document-table th:nth-child(4){width:48px}
