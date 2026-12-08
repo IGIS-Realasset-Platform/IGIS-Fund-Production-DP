@@ -72,7 +72,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     const edge=el.lastElementChild.getBoundingClientRect().right;
     return {shared:!!el.lastElementChild.querySelector('[data-action$="copy-path"],[data-action="document-copy"]'),gap:del.left-copy.right,upper:Math.abs(del.top-copy.top),right:edge-del.right};
    });
-   if(!actions.shared || actions.gap<0 || actions.gap>8 || actions.upper>1 || actions.right>17)defects.push([kind,'우측 버튼 배치',actions]);
+   if(!actions.shared || actions.gap!==8 || actions.upper>1 || actions.right>17)defects.push([kind,'우측 버튼 배치',actions]);
    await row.getByRole('button', {name:'삭제', exact:true}).press('Enter');
    const dialog = page.locator('#app-dialog[open]');
    await dialog.getByText('정말 삭제하시겠습니까?').waitFor();

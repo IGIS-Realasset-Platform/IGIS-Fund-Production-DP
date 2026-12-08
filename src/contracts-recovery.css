@@ -41,7 +41,7 @@
 .dp-documents .library-kind-text,.dp-documents .library-title-text,.dp-documents .library-party-text{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dp-documents .library-table .table-link{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dp-documents .library-kind-text .record-edit-trigger{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.library-row-actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
+.library-row-actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
 .library-table .library-row-actions > .btn {
   flex: none;
   height: 24px;
