@@ -23,6 +23,26 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
   await page.goto(origin+'/documents/?project='+project.id);
   const wrap=page.locator('.document-library > .table-wrap');
   await wrap.waitFor();
+  for (const kind of ['contract', 'document']) {
+   const id = kind === 'document' ? document.id : project.contracts.find(c =>
+    !c.deletedAt && !c.payments?.length && !project.fundForecasts?.some(f => f.replacedBy?.contractId === c.id)
+   ).id;
+   const row = wrap.locator('tr[data-library-kind="'+kind+'"][data-library-id="'+id+'"]');
+   for (const label of ['복사','삭제']) {
+    const button = row.getByRole('button', {name:label, exact:true});
+    const size = await button.evaluate(el => {
+     const rect = el.getBoundingClientRect();
+     return {height:rect.height, width:rect.width, font:getComputedStyle(el).fontSize};
+    });
+    assert.ok(size.height === 24 && size.width <= 40 && size.font === '12px', kind+' '+label+' '+JSON.stringify(size));
+   }
+   await row.getByRole('button', {name:'삭제', exact:true}).press('Enter');
+   const dialog = page.locator('#app-dialog[open]');
+   await dialog.getByText('정말 삭제하시겠습니까?').waitFor();
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   assert.ok(await row.isVisible());
+  }
   const settle=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
   const violations=[];
   for(const width of [1024,1280,1440,1920]) {

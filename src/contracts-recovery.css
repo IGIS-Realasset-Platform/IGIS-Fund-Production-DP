@@ -40,7 +40,22 @@
 .dp-documents .library-kind-text .record-edit-trigger{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .library-row-actions{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;white-space:nowrap}
 .library-path-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;max-width:100%}
-.library-path-actions>.btn,.library-row-actions>.btn{flex:none}
+.library-table :is(.library-path-actions,.library-row-actions) > .btn {
+  flex: none;
+  height: 24px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  border-radius: 5px;
+}
+.library-table :is(.library-path-actions,.library-row-actions) > .btn:is(:hover,:focus-visible) {
+  color: var(--ink);
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+}
 .library-origin-path{display:block;flex:1 1 0;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:20px}
 .contract-origin-path{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;padding:12px 0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .contract-origin-path>span:first-child{font-weight:600;flex:none}
