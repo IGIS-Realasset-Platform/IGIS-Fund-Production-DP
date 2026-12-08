@@ -70,7 +70,7 @@
  .report-edit-owner { align-items:flex-start; flex-direction:column; }
 }
 /* REPORT128 compact workspace controls. Official report pages and print stay unchanged. */
-.report-workspace-main { max-width:1040px; container:report-controls / inline-size; }
+.report-workspace-main { container:report-controls / inline-size; }
 .report-workspace-main>.panel-header { align-items:center; flex-wrap:wrap; gap:10px 20px; padding:12px 16px; }
 .report-workspace-main>.panel-body { padding:16px; }
 .report-workspace-main .form-grid.report-selectors { grid-template-columns:minmax(180px,1fr) minmax(160px,.75fr) minmax(220px,1.35fr); gap:12px; align-items:end; margin:0; max-width:960px; }
