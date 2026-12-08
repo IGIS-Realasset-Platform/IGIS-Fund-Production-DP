@@ -228,11 +228,6 @@
   & > :is(.panel,.table-panel){margin-block-end:0}
  }
  .dp-app #content .dp-documents .document-layout{gap:var(--studio-card-gap)}
- @container (width > 971px) {
-  .dp-app #content .dp-documents .document-layout.document-library-layout.is-detail-open {
-   grid-template-columns:minmax(min(640px,calc(100% - 320px - var(--studio-card-gap))),1fr) minmax(320px,400px);
-  }
- }
  [data-local-screen="overview"] .panel-header>.inline>.btn.text[data-action="go"]{
   /* Move the right-side button space to the left to keep the hit area. */
   padding-inline:25px 0;

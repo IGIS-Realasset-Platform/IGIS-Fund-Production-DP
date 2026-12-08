@@ -70,8 +70,8 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
     assert.deepEqual(await detached(dialog),[]);
     await close();
    }else{
-    await page.locator('#document-detail-panel').waitFor();
-    await action(page,'document-detail-close').click();
+    await dialog.locator('[data-action="document-edit"][data-id="'+id+'"]').waitFor();
+    await action(dialog,'modal-close').first().click();
    }
   }
   const paidContractId=await page.evaluate(()=>App.current().contracts.find(c=>c.payments?.length&&c.certifications?.length&&c.obligations?.length)?.id);
@@ -149,6 +149,10 @@ const {chromium}=require('/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-
   await action(content,'contract-detail').first().click();
   await dialog.locator('.dp-contract-modal').waitFor();
   assert.equal(await dialog.locator('[data-inline-command="edit"]').count(),0);
+  await close();
+  await content.locator('.library-title-text button[data-action="document-select"]').first().click();
+  await dialog.locator('.document-version-row').first().waitFor();
+  assert.equal(await dialog.locator('[data-action="document-edit"],[data-action="document-new-version"],[data-action="document-delete"]').count(),0);
   await close();
   await visit('overview');
   assert.equal(await action(content,'issue-edit').count(),0);

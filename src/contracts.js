@@ -161,7 +161,7 @@
     return A.editable({editScope:onValue&&projectCanWrite(p)?'field':'record',activation:onValue?'value':'button',projectId:p.id,entity,id,field,value:inputValue,type:type==='percent'?'number':type,options:entity==='loan'&&['rank','type'].includes(field)?loanChoices(value,options):options,display,label:inlineLabels[entity]?.[field]||field});
   }
   const panelTable = (title, headers, rows, actions = '', toolbar = '', table = {}) => '<section class="table-panel"><div class="table-toolbar"><div class="table-toolbar-left">' + (toolbar || '<strong>' + A.esc(title) + '</strong>') + '</div><div class="table-toolbar-right">' + actions + '</div></div>' + A.table(headers, rows, table.className, table) + '</section>';
-  const tableLink = (label, action, id, data = {}) => '<button type="button" class="table-link" data-action="' + action + '" data-id="' + A.esc(id) + '" '+(action==='document-select'?'aria-controls="document-detail-panel" ':'') + Object.entries(data).map(([k, v]) => 'data-' + k + '="' + A.esc(v) + '"').join(' ') + '>' + A.esc(label) + '</button>';
+  const tableLink = (label, action, id, data = {}) => '<button type="button" class="table-link" data-action="' + action + '" data-id="' + A.esc(id) + '" '+(action==='document-select'?'aria-haspopup="dialog" aria-controls="app-dialog" ':'') + Object.entries(data).map(([k, v]) => 'data-' + k + '="' + A.esc(v) + '"').join(' ') + '>' + A.esc(label) + '</button>';
   const summaryStrip = items => '<section class="execution-summary recovery-summary">' + items.map(([k, v]) => '<div><span>' + A.esc(k) + '</span><b>' + v + '</b></div>').join('') + '</section>';
   function formContract(c) {
     const r = c ? latest(c) : {};
@@ -491,29 +491,116 @@
   function libraryPath(kind,id,path){return '<span class="library-path-actions"><span class="library-origin-path" tabindex="0" title="'+A.esc(path||'미입력')+'">'+A.esc(path||'미입력')+'</span>'+(path?button('복사',kind==='contract'?'contract-copy-path':'document-copy',id):'')+'</span>';}
   function libraryRows(p){const query=String(A.ui.librarySearch??(A.ui.tabs.document==='documents'?A.ui.documentSearch:A.ui.contractSearch)??'').toLowerCase(),kind=A.ui.libraryKind||'all',rows=[...currentContracts(p).map(c=>({kind:'contract',id:c.id,record:c,date:latest(c).date||'',title:c.name,party:c.counterparty||'',path:latest(c).file||c.file||'',category:c.type||''})),...live(p.documents).map(d=>({kind:'document',id:d.id,record:d,date:d.date||'',title:d.title,party:[d.issuer,d.recipient].filter(Boolean).join(' / '),path:d.location||'',category:d.category||''}))];return rows.filter(x=>(kind==='all'||kind===x.kind)&&(!query||[x.title,x.party,x.path,x.category,x.record.number].join(' ').toLowerCase().includes(query))).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(a.title||'').localeCompare(String(b.title||''),'ko'));}
   function renderDocuments(p){
-    const records=libraryRows(p),query=A.ui.librarySearch??(A.ui.tabs.document==='documents'?A.ui.documentSearch:A.ui.contractSearch)??'',kind=A.ui.libraryKind||'all',docs=records.filter(x=>x.kind==='document').map(x=>x.record),selected=(A.ui.documentSelectedFromVersion?live(p.documents):docs).find(d=>d.id===A.ui.selectedDocumentId)||docs[0];
+    const records=libraryRows(p),query=A.ui.librarySearch??(A.ui.tabs.document==='documents'?A.ui.documentSearch:A.ui.contractSearch)??'',kind=A.ui.libraryKind||'all';
     const controls='<div class="table-toolbar"><div class="table-toolbar-left"><input class="control" id="librarySearch" aria-label="계약·문서 검색" placeholder="계약·문서 검색" value="'+A.esc(query)+'"><label class="library-kind-label">구분 <select id="libraryKind" class="control" aria-label="계약·문서 구분">'+[['all','전체'],['contract','계약'],['document','문서']].map(([value,label])=>'<option value="'+value+'" '+(kind===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+A.btn('입력자료 확인','setup-records')+'</div><div class="table-toolbar-right">'+createButton('계약 추가','contract-add')+createButton('문서 추가','document-add')+'</div></div>';
     const rows=records.map(item=>{const x=item.record,contract=item.kind==='contract',r=contract?latest(x):null;return ['<span class="library-kind-text" title="'+A.esc(item.category)+'">'+editValue(p,(contract?'계약':'문서')+(item.category?' · '+item.category:''),contract?'contract-edit':'document-edit',x.id)+'</span>','<span class="library-title-text" title="'+A.esc(item.title||'')+'">'+tableLink(item.title,contract?'contract-detail':'document-select',x.id)+'</span>','<span class="library-party-text" title="'+A.esc(item.party||'—')+'">'+(contract?inline(p,'contract',x.id,'counterparty',x.counterparty):A.esc(item.party||'—'))+'</span>',contract?inline(p,'contract',x.id,'date',r.date,'date'):A.esc(x.date||'—'),contract?inline(p,'contract',x.id,'total',r.total,'money'):'—',libraryPath(item.kind,x.id,item.path),'<span class="library-row-actions">'+button('삭제',contract?'contract-delete':'document-delete',x.id)+'</span>'];});
-    const listing='<section class="document-list document-library"><h2 class="library-title">계약·문서</h2>'+controls+A.table(['구분','제목','상대방·발신/수신','일자','계약금액','원본 경로',''],rows,'dp-document-table library-table',{rowAttrs:index=>({'data-library-kind':records[index].kind,'data-library-id':records[index].id,'class':records[index].kind==='document'&&records[index].id===selected?.id&&A.ui.documentDetailOpen?'selected-row':'',...(records[index].kind==='document'?{'data-action':'document-select','data-id':records[index].id}:{}),'aria-selected':String(records[index].kind==='document'&&records[index].id===selected?.id&&!!A.ui.documentDetailOpen)})})+'</section>';
-    let preview='<section id="document-detail-panel" class="document-preview" hidden aria-labelledby="document-detail-title"><h3 id="document-detail-title" tabindex="-1">문서 상세</h3></section>';
-    if(A.ui.documentDetailOpen&&selected){const versions=live(p.documents).filter(d=>d.id===selected.id||(selected.versionGroup&&d.versionGroup===selected.versionGroup)).sort((a,b)=>String(b.revision).localeCompare(String(a.revision),undefined,{numeric:true}));const detail='<h3 id="document-detail-title" tabindex="-1">'+inline(p,'document',selected.id,'title',selected.title)+'</h3>'+A.table(['항목','내용'],[['문서번호',inline(p,'document',selected.id,'number',selected.number)],['구분',inline(p,'document',selected.id,'category',selected.category)],['발행일',inline(p,'document',selected.id,'date',selected.date,'date')],['발신',inline(p,'document',selected.id,'issuer',selected.issuer)],['수신',inline(p,'document',selected.id,'recipient',selected.recipient)],['원본 경로',inline(p,'document',selected.id,'location',selected.location)],['관련 업무',inline(p,'document',selected.id,'related',selected.related)]])+'<div class="document-version-box"><h3>버전 이력</h3><div class="document-version-list">'+versions.map(v=>'<div class="document-version-row">'+tableLink('v'+v.revision,'document-select',v.id,{version:true})+'<span>'+A.esc(v.date)+'</span><span>'+A.esc(v.status)+' '+(v.isCurrent?'· 최신본':'')+'</span></div>').join('')+'</div></div><div class="recovery-detail-actions">'+button('원본 경로 복사','document-copy',selected.id)+button('문서 수정','document-edit',selected.id)+button('새 버전','document-new-version',selected.id)+button('삭제','document-delete',selected.id)+'</div>';
-      preview='<section id="document-detail-panel" class="document-preview" aria-labelledby="document-detail-title"><div class="dp-document-preview-head"><strong>문서 상세</strong>'+A.btn('닫기','document-detail-close',{},'text')+'</div><div class="recovery-document-detail">'+detail+'</div></section>';
-    }
-    return '<div data-document-library="unified" class="document-layout document-library-layout '+(A.ui.documentDetailOpen&&selected?'is-detail-open':'')+'">'+listing+preview+'</div>';
+    const listing='<section class="document-list document-library"><h2 class="library-title">계약·문서</h2>'+controls+A.table(['구분','제목','상대방·발신/수신','일자','계약금액','원본 경로',''],rows,'dp-document-table library-table',{rowAttrs:index=>({'data-library-kind':records[index].kind,'data-library-id':records[index].id,...(records[index].kind==='document'?{'data-action':'document-select','data-id':records[index].id}:{})})})+'</section>';
+    return '<div data-document-library="unified" class="document-layout document-library-layout">'+listing+'</div>';
   }
   A.register('document',p=>'<div class="dp-documents">'+renderDocuments(p)+'</div>');
-  function preserveDocumentScroll(){const wrap=document.querySelector('.document-list>.table-wrap');return {top:wrap?.scrollTop||0,left:wrap?.scrollLeft||0};}
-  function restoreDocumentScroll(position){requestAnimationFrame(()=>{const wrap=document.querySelector('.document-list>.table-wrap');if(wrap){wrap.scrollTop=position.top;wrap.scrollLeft=position.left;}});}
-  A.on('document-select',b=>{cancelDocumentSearch();const next=()=>{const pos=preserveDocumentScroll(),projectId=A.ui.projectId,id=b.dataset.id;A.ui.selectedDocumentId=id;A.ui.documentSelectedFromVersion=b.dataset.version==='true';if(!A.ui.documentSelectedFromVersion)A.ui.documentReturnId=id;A.ui.documentDetailOpen=true;A.render();restoreDocumentScroll(pos);requestAnimationFrame(()=>{if(A.ui.view==='document'&&A.ui.projectId===projectId&&A.ui.selectedDocumentId===id){const title=document.getElementById('document-detail-title');title?.scrollIntoView?.({block:'nearest',inline:'nearest'});title?.focus({preventScroll:true});}});};if(A.leaveDraft)A.leaveDraft(next);else next();});
-  function closeDocument(){cancelDocumentSearch();const next=()=>{const pos=preserveDocumentScroll(),projectId=A.ui.projectId;A.ui.documentDetailOpen=false;A.ui.documentSelectedFromVersion=false;if(A.ui.documentReturnId)A.ui.selectedDocumentId=A.ui.documentReturnId;A.render();restoreDocumentScroll(pos);requestAnimationFrame(()=>{if(A.ui.view==='document'&&A.ui.projectId===projectId){const rows=[...document.querySelectorAll('[data-action="document-select"]')].filter(x=>x.tagName==='BUTTON'&&x.dataset.version!=='true'),target=rows.find(x=>x.dataset.id===A.ui.documentReturnId)||rows[0]||document.getElementById('librarySearch');target?.focus({preventScroll:true});}});};if(A.leaveDraft)A.leaveDraft(next);else next();}
-  A.on('document-detail-close',closeDocument);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&A.ui.view==='document'&&A.ui.documentDetailOpen&&!document.getElementById('app-dialog')?.open&&!e.target.closest?.('input,textarea,select'))closeDocument();});
-  A.on('document-new-version',b=>{if(!requireProjectWrite())return false;let p=A.current(),d=uniqueRecord(p.documents,b.dataset.id);if(!d)return;const id=d.id,boundary=projectWriteBoundary(p,owner=>uniqueRecord(owner.documents,id),'title');A.form('문서 새 버전',A.field('revision','버전',String(Number(d.revision||0)+1))+A.field('date','발행일',A.today,'date')+A.field('location','원본 경로',d.location),v=>{const current=boundary();p=current.project;d=current.record;const group=d.versionGroup||('document-group-'+d.id),rows=live(p.documents).filter(x=>x.versionGroup===group||x.id===d.id);if(rows.some(x=>String(x.revision)===String(v.revision)))throw Error('이미 사용하는 버전입니다.');const before=clone(p.documents);const x={...clone(d),id:A.uid('document'),revision:required(v.revision,'버전'),date:date(v.date),location:required(v.location,'원본 경로'),versionGroup:group,isCurrent:true};rows.forEach(y=>{y.versionGroup=group;y.isCurrent=false;});p.documents.push(x);mutate(p,'document-version',x.id,before,p.documents,x.title+' 새 버전이 등록되었습니다.','document','documents');A.ui.selectedDocumentId=x.id;},'저장',{draftContext:'document-version:'+d.id});});
+
+  function showDocument(projectId, id) {
+    const project = A.current();
+    const record = project?.id === projectId && uniqueRecord(project.documents, id);
+    if (!record) {
+      A.closeModal();
+      return;
+    }
+    const value = text => A.esc(text == null || text === '' ? '—' : text);
+    const fields = [
+      ['문서번호', record.number], ['분류', record.category],
+      ['발행일', record.date], ['상태', record.status],
+      ['발신', record.issuer], ['수신', record.recipient],
+      ['관련 업무', record.related], ['원본 경로', record.location]
+    ];
+    const facts = fields.map(([label, text]) => {
+      const copy = label === '원본 경로' && text
+        ? button('원본 경로 복사','document-copy',id) : '';
+      return '<div><dt>'+label+'</dt><dd><span>'+value(text)+'</span>'+copy+'</dd></div>';
+    }).join('');
+    const versions = live(project.documents)
+      .filter(d => d.id === id || (record.versionGroup && d.versionGroup === record.versionGroup))
+      .sort((a, b) => String(b.revision).localeCompare(String(a.revision), 'ko', {numeric:true}));
+    const history = versions.map(d => {
+      const label = d.revision == null || d.revision === '' ? '—' : 'v'+d.revision;
+      return '<li class="document-version-row"'+(d.id === id ? ' aria-current="true"' : '')+'>'+
+        tableLink(label, 'document-select', d.id, {version:true})+
+        '<span>'+value(d.date)+'</span><span>'+value(d.status)+(d.isCurrent ? ' · 최신본' : '')+'</span></li>';
+    }).join('');
+    const body = '<section class="document-details" data-document-id="'+A.esc(id)+'">'+
+      '<h3 id="document-detail-title" tabindex="-1">'+value(record.title)+'</h3>'+
+      '<dl class="document-facts">'+facts+'</dl><section class="document-history"><header><h3>버전 이력</h3>'+
+      button('새 버전','document-new-version',id)+'</header>'+
+      '<ul>'+history+'</ul></section></section>';
+    const actions = button('삭제','document-delete',id)+
+      projectButton('문서 수정','document-edit',{id},'primary');
+    A.modal('문서 상세',body,actions);
+    document.getElementById('document-detail-title')?.focus({preventScroll:true});
+  }
+
+  function documentParentOptions(projectId, id, selectedId = () => id) {
+    const detail = document.querySelector('#app-dialog[open] .document-details');
+    return detail && detail.dataset.documentId === id
+      ? {returnTo:() => showDocument(projectId, selectedId())}
+      : {};
+  }
+
+  A.on('document-select', b => {
+    cancelDocumentSearch();
+    const project = A.current(), id = b.dataset.id;
+    if (!uniqueRecord(project.documents, id)) return;
+    A.leaveDraft(() => {
+      if (b.dataset.version !== 'true') {
+        const wrap = document.querySelector('.document-list > .table-wrap');
+        const titles = () => [...document.querySelectorAll('.document-list button[data-action="document-select"]')];
+        const index = titles().findIndex(button => button.dataset.id === id);
+        const pos = {top:wrap?.scrollTop || 0, left:wrap?.scrollLeft || 0};
+        document.getElementById('app-dialog').addEventListener('close', () => {
+          if (A.ui.view !== 'document' || A.current()?.id !== project.id) return;
+          const list = document.querySelector('.document-list > .table-wrap');
+          if (list) { list.scrollTop = pos.top; list.scrollLeft = pos.left; }
+          const buttons = titles();
+          const target = buttons.find(button => button.dataset.id === id)
+            || buttons[Math.min(index, buttons.length - 1)] || document.getElementById('librarySearch');
+          target?.focus({preventScroll:true});
+        }, {once:true});
+      }
+      showDocument(project.id, id);
+    });
+  });
+  A.on('document-new-version', b => {
+    if (!requireProjectWrite()) return false;
+    const project = A.current(), id = b.dataset.id;
+    const original = uniqueRecord(project.documents, id);
+    if (!original) return;
+    const boundary = projectWriteBoundary(project, owner => uniqueRecord(owner.documents, id), 'title');
+    const group = original.versionGroup || ('document-group-'+id);
+    const related = owner => live(owner.documents).filter(d => d.id === id || d.versionGroup === group);
+    const revisions = related(project).map(d => String(d.revision ?? '')).filter(n => /^\d+$/.test(n));
+    const nextRevision = revisions.length ? Math.max(...revisions.map(Number)) + 1 : 1;
+    let selectedId = id;
+    const parent = documentParentOptions(project.id, id, () => selectedId);
+    const fields = A.field('revision','버전',String(nextRevision))+
+      A.field('date','발행일',A.today,'date')+A.field('location','원본 경로',original.location);
+    A.form('문서 새 버전', fields, values => {
+      const {project:owner, record} = boundary();
+      const rows = related(owner);
+      const revision = required(values.revision,'버전');
+      if (rows.some(d => String(d.revision) === revision)) throw Error('이미 사용하는 버전입니다.');
+      const before = clone(owner.documents);
+      const next = {...clone(record), id:A.uid('document'), revision, date:date(values.date),
+        location:required(values.location,'원본 경로'), versionGroup:group, isCurrent:true};
+      rows.forEach(d => { d.versionGroup = group; d.isCurrent = false; });
+      owner.documents.push(next);
+      mutate(owner,'document-version',next.id,before,owner.documents,next.title+' 새 버전이 등록되었습니다.','document','documents');
+      selectedId = next.id;
+    }, '저장', {...parent, draftContext:'document-version:'+id});
+  });
   let searchTimer,documentSearchToken=0;
   function cancelDocumentSearch(){clearTimeout(searchTimer);searchTimer=null;documentSearchToken++;}
-  function documentSearchContext(){return JSON.stringify({view:A.ui.view,project:A.ui.projectId,tab:A.ui.tabs.document,generation:A.renderGeneration||0,contractSearch:A.ui.contractSearch||'',documentSearch:A.ui.documentSearch||'',librarySearch:A.ui.librarySearch??'',libraryKind:A.ui.libraryKind||'all',selected:A.ui.selectedDocumentId||'',detail:!!A.ui.documentDetailOpen,dialog:!!document.getElementById('app-dialog')?.open});}
-  function queueDocumentSearch(el){const fields={contractSearch:'contractSearch',documentSearch:'documentSearch',librarySearch:'librarySearch'};if(A.ui.view!=='document'||!fields[el.id])return;cancelDocumentSearch();const id=el.id,value=el.value,start=el.selectionStart,token=documentSearchToken,context=documentSearchContext();searchTimer=setTimeout(()=>{if(token!==documentSearchToken||context!==documentSearchContext()||!document.getElementById(id))return;cancelDocumentSearch();A.ui[fields[id]]=value;if(id==='librarySearch'){A.ui.contractSearch=value;A.ui.documentSearch=value;}if(id!=='contractSearch')A.ui.documentSelectedFromVersion=false;A.render();const next=document.getElementById(id);if(next){next.focus();next.setSelectionRange?.(start,start);}},140);}
-  document.addEventListener('change',e=>{if(e.target.id!=='libraryKind')return;const value=e.target.value,previous=A.ui.libraryKind||'all';cancelDocumentSearch();const applied=A.leaveDraft(()=>{A.ui.libraryKind=['all','contract','document'].includes(value)?value:'all';if(value==='contract')A.ui.documentDetailOpen=false;A.persistUI?.();A.render();});if(!applied)e.target.value=previous;});
+  function documentSearchContext(){return JSON.stringify({view:A.ui.view,project:A.ui.projectId,tab:A.ui.tabs.document,generation:A.renderGeneration||0,contractSearch:A.ui.contractSearch||'',documentSearch:A.ui.documentSearch||'',librarySearch:A.ui.librarySearch??'',libraryKind:A.ui.libraryKind||'all',dialog:!!document.getElementById('app-dialog')?.open});}
+  function queueDocumentSearch(el){const fields={contractSearch:'contractSearch',documentSearch:'documentSearch',librarySearch:'librarySearch'};if(A.ui.view!=='document'||!fields[el.id])return;cancelDocumentSearch();const id=el.id,value=el.value,start=el.selectionStart,token=documentSearchToken,context=documentSearchContext();searchTimer=setTimeout(()=>{if(token!==documentSearchToken||context!==documentSearchContext()||!document.getElementById(id))return;cancelDocumentSearch();A.ui[fields[id]]=value;if(id==='librarySearch'){A.ui.contractSearch=value;A.ui.documentSearch=value;}A.render();const next=document.getElementById(id);if(next){next.focus();next.setSelectionRange?.(start,start);}},140);}
+  document.addEventListener('change',e=>{if(e.target.id!=='libraryKind')return;const value=e.target.value,previous=A.ui.libraryKind||'all';cancelDocumentSearch();const applied=A.leaveDraft(()=>{A.ui.libraryKind=['all','contract','document'].includes(value)?value:'all';A.persistUI?.();A.render();});if(!applied)e.target.value=previous;});
   document.addEventListener('input',e=>{if(!e.isComposing)queueDocumentSearch(e.target);});
   document.addEventListener('compositionend',e=>queueDocumentSearch(e.target));
   function documentForm(b) {
@@ -523,11 +610,11 @@
       const before = d ? clone(d) : null, x = { ...v, id: d?.id || A.uid('document'), title: required(v.title, '문서명'), date: d&&String(v.date??'')===String(d.date??'')?d.date:date(v.date), location: required(v.location, '원본 경로') };
       if(d){for(const key of Object.keys(v)){if(Object.prototype.hasOwnProperty.call(d,key)&&String(v[key]??'')===String(d[key]??''))x[key]=d[key];else if(!Object.prototype.hasOwnProperty.call(d,key)&&v[key]==='')delete x[key];}if(JSON.stringify({...d,...x})===JSON.stringify(d))return;}
       if (d) Object.assign(d, x); else p.documents.push(x); mutate(p, 'document', x.id, before, x, x.title + ' 문서가 저장되었습니다.', 'document', 'documents');
-    },'저장',{draftContext:'document:'+(d?.id||'new')});
+    },'저장',{...documentParentOptions(p.id,id),draftContext:'document:'+(d?.id||'new')});
   }
   A.on('document-add', documentForm); A.on('document-edit', documentForm);
   A.on('document-copy', b => { const d = A.current().documents.find(x => x.id === b.dataset.id); if (d) A.copy(d.location); });
-  A.on('document-delete',b=>{if(!requireProjectWrite())return false;let p=A.current(),d=uniqueRecord(p.documents,b.dataset.id);if(!d)return;const id=d.id,boundary=projectWriteBoundary(p,owner=>uniqueRecord(owner.documents,id),'title');A.confirmDelete(d.title,()=>{const current=boundary();p=current.project;d=current.record;const before=clone(d);d.deletedAt=A.today;A.audit('delete','document',d.id,before,d,d.title+' 문서가 삭제되었습니다.',{view:'document',tab:'documents',projectId:p.id});const restore=projectWriteBoundary(p,owner=>uniqueRecord(owner.documents,id,true),'title',{includeDeleted:true});A.toast('문서를 삭제했습니다.',()=>{const current=restore(),row=current.record,deleted=clone(row);row.deletedAt=null;A.audit('restore','document',row.id,deleted,row,row.title+' 문서가 복구되었습니다.',{projectId:current.project.id});A.render();});});});
+  A.on('document-delete',b=>{if(!requireProjectWrite())return false;let p=A.current(),d=uniqueRecord(p.documents,b.dataset.id);if(!d)return;const id=d.id,boundary=projectWriteBoundary(p,owner=>uniqueRecord(owner.documents,id),'title');A.confirmDelete(d.title,()=>{const current=boundary();p=current.project;d=current.record;const before=clone(d);d.deletedAt=A.today;A.audit('delete','document',d.id,before,d,d.title+' 문서가 삭제되었습니다.',{view:'document',tab:'documents',projectId:p.id});const restore=projectWriteBoundary(p,owner=>uniqueRecord(owner.documents,id,true),'title',{includeDeleted:true});A.toast('문서를 삭제했습니다.',()=>{const current=restore(),row=current.record,deleted=clone(row);row.deletedAt=null;A.audit('restore','document',row.id,deleted,row,row.title+' 문서가 복구되었습니다.',{projectId:current.project.id});A.render();});},documentParentOptions(p.id,id));});
   function loanChoices(value,options){return [{value:'',label:'—'},...options.map(value=>({value,label:value})),...(value!=null&&value!==''&&!options.includes(value)?[{value,label:String(value)}]:[])];}
   function loanForm(l) {
     return A.field('institution','금융기관',l?.institution||'')+A.field('type','금융 유형',l?l.type??'':'본PF','select',loanChoices(l?.type,['브릿지론','본PF','기타 대출']))+A.field('rank','상환순위',l?l.rank??'':'선순위','select',loanChoices(l?.rank,['선순위','중순위','후순위']))+A.field('commitment','약정액 (원)',loanEditorNumber(l?.commitment,amount),'number')+A.field('executed','누적 실행액 (원)',loanEditorNumber(l?.executed,amount),'number')+A.field('balance','대출잔액 (원)',loanEditorNumber(l?.balance,amount),'number')+A.field('interestRate','금리 (연 %)',loanEditorNumber(loanNominalRate(l),loanPercent),'number')+A.field('upfrontFeeRate','선취·취급 수수료 (%)',loanEditorNumber(l?.upfrontFeeRate,loanPercent),'number')+A.field('advisoryFeeRate','금융자문 수수료 (%)',loanEditorNumber(l?.advisoryFeeRate,loanPercent),'number')+A.field('allIn','ALL-IN (연 %)',loanEditorNumber(l?.allIn,loanPercent),'number')+A.field('allInAdvisoryBasis','ALL-IN 기준',l?.allInAdvisoryBasis||'','select',[{value:'',label:'선택'},{value:'included',label:'금융자문수수료 포함'},{value:'excluded',label:'금융자문수수료 제외'}])+A.field('ltv','LTV (%)',loanEditorNumber(l?.ltv,loanRatio),'number')+A.field('ltc','LTC (%)',loanEditorNumber(l?.ltc,loanRatio),'number')+A.field('interestTerms','금리·이자지급 조건',l?.interestTerms||'','textarea')+A.field('otherFees','그 밖의 수수료',l?.otherFees||'','textarea')+A.field('start','약정 시작일',l?.start||'','date')+A.field('maturity','최종 만기일',l?.finalMaturity||l?.maturity||'','date')+A.field('repaymentTerms','상환 조건',l?.repaymentTerms||'','textarea')+A.field('collateral','담보·신용보강',l?.collateral||'','textarea')+A.field('note','변경 사유','','textarea');
