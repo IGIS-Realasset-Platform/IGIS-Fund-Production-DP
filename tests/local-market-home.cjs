@@ -58,7 +58,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     }
     await checkAssetCategory(inside);
     assert.deepEqual(await marketGroup.getByRole('button').evaluateAll(items=>items.map(item=>item.dataset.view)),
-      ['market-overview','market','company','law']);
+      ['market','company','law']);
     assert.equal(await sidebar.locator('.studio-market-nav + [data-view="feed"]').count(),1);
     async function checkBounds() {
       const bounds = await host.boundingBox();

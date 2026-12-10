@@ -183,7 +183,8 @@ try {
  const rail=page.locator('#sidebar');
  await rail.getByRole('button',{name:'메뉴 펼치기',exact:true}).waitFor();
  await page.waitForFunction(()=>document.getElementById('sidebar').getBoundingClientRect().width===56);
- assert.equal(await rail.locator('.nav-btn').count(),15);
+ assert.equal(await rail.locator('.nav-btn').count(),14);
+ assert.equal(await rail.locator('.studio-market-nav h2').isHidden(),true);
  assert.equal(await rail.locator('.studio-market-nav + [data-view="feed"]').count(),1);
  const firstMenu=rail.getByRole('button',{name:'IGIS 프로젝트 관리',exact:true});
  await firstMenu.focus();
