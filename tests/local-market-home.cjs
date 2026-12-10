@@ -15,6 +15,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
     const page = await browser.newPage({viewport:{width:1440,height:900}});
     const base = process.env.MARKET_TEST_BASE || origin;
+    assert.equal((await page.request.get(base + '/project-map-preview.mjs')).status(),404,'프로젝트 데이터를 MAP으로 보내는 모듈은 제공하지 않음');
     const authorizations = [];
     page.on('response', response => { if (/oapi\.map\.naver\.com\/v3\/auth\?/.test(response.url())) authorizations.push(response.status()); });
     await page.goto(base + '/projects/');
@@ -39,6 +40,23 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       return source;
     }
     const sourceAddress=await checkInitialFilter();
+    async function checkAssetCategory(scope, openList) {
+      const toggle = scope.getByRole('button',{name:'이지스 자산 보기',exact:true});
+      await toggle.click();
+      if(openList) await openList();
+      const heading = scope.locator('.results-heading');
+      const type = heading.getByRole('button',{name:'이지스 자산 유형: 전체',exact:true});
+      await type.waitFor();
+      assert.equal(await type.count(),1,'이지스 유형은 오피스 목록 상단의 기존 유형 선택 자리에 표시');
+      assert.equal(await scope.locator('.toolbar').getByRole('button',{name:/^이지스 자산 유형:/}).count(),0,'지도 우측에는 유형 선택기가 중복되지 않음');
+      await type.click();
+      const option = scope.getByRole('menuitemradio',{name:'오피스',exact:true});
+      await option.click();
+      await heading.getByRole('button',{name:'이지스 자산 유형: 오피스',exact:true}).waitFor();
+      await toggle.click();
+      await heading.getByRole('button',{name:'자산 유형: OFFICE',exact:true}).waitFor();
+    }
+    await checkAssetCategory(inside);
     assert.deepEqual(await marketGroup.getByRole('button').evaluateAll(items=>items.map(item=>item.dataset.view)),
       ['market-overview','market','company','law']);
     assert.equal(await sidebar.locator('.studio-market-nav + [data-view="feed"]').count(),1);
@@ -132,7 +150,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     const phoneMarket = phone.frameLocator('.workplace-market-frame');
     const list = phoneMarket.getByRole('button',{name:'목록 보기',exact:true});
     await phoneMarket.locator('.building-card').first().waitFor({state:'attached'});
-    await list.tap();
+    await checkAssetCategory(phoneMarket, () => list.tap());
     await phoneMarket.locator('.building-card').first().waitFor();
     assert.equal(await phoneMarket.locator('.building-card:not(.is-development)').count(),0);
     const phoneCard=phoneMarket.locator('.building-card').first();
@@ -149,6 +167,11 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     sourceAddress.search='';
     sourceAddress.searchParams.set('q','파크원');
     await direct.goto(sourceAddress.href);
+    const originalIgis = direct.getByRole('button',{name:'이지스 자산 보기',exact:true});
+    await originalIgis.click();
+    await direct.locator('.toolbar').getByRole('button',{name:'이지스 자산 유형: 전체',exact:true}).waitFor();
+    assert.equal(await direct.locator('.results-heading').getByRole('button',{name:/^이지스 자산 유형:/}).count(),0);
+    await originalIgis.click();
     await direct.locator('.building-card').filter({hasText:'파크원'}).first().locator('.card-main').click();
     const originalValue=direct.locator('button.review-value:visible').first();
     await originalValue.hover();

@@ -26,6 +26,7 @@ for(const {path} of pageRoutes)assert(version.files[path+'/index.html'],'페이�
 for(const name of ['market.js','market.css'])assert(version.files[name],'시장정보 리소스 누락: '+name);
 assert((await read('market.js')).toString().includes('https://this8369.github.io/workplace-seoul/'),'시장정보 원본 주소 누락');
 assert(!(await read('index.html')).toString().includes('data-workplace-map='),'공유본에 로컬 지도 주소가 포함됨');
+assert(!version.files['project-map-preview.mjs'] && !(await read('index.html')).toString().includes('project-map-preview.mjs'),'공유본에 로컬 더미 자산 전송기가 포함됨');
 const frameSources=(await read('index.html')).toString().match(/frame-src ([^;"]+)/)?.[1];
 assert.equal(frameSources,"'self' blob: https://this8369.github.io/workplace-seoul/");
 assert(!Object.keys(version.files).some(name=>name.startsWith('workplace-market/')),'공식 페이지 대신 사용할 로컬 지도 복사본이 남아 있습니다.');
