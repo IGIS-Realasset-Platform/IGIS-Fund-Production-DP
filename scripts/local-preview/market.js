@@ -1,4 +1,4 @@
-const workplace = 'https://this8369.github.io/workplace-seoul/';
+export const workplace = 'https://this8369.github.io/workplace-seoul/';
 
 // The source has a 190px desktop navigation rail and a 56px mobile rail.
 // Its mobile layout starts at an iframe viewport of 760px (704px of visible content).
@@ -17,10 +17,12 @@ export function renderMarket(app, content) {
   // Isolate the rail preference from separate visits to the Workplace site.
   frame.setAttribute('credentialless', '');
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  const entry = new URL(document.documentElement.dataset.workplaceMap || workplace, document.baseURI);
+  entry.searchParams.set('status', 'development');
 
   function mount(mobile) {
     host.dataset.layout = mobile ? 'mobile' : 'desktop';
-    frame.src = workplace;
+    frame.src = entry.href;
   }
 
   mount(host.clientWidth <= mobileContentWidth);

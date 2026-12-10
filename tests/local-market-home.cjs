@@ -28,10 +28,15 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     await frame.waitFor({timeout:5000});
     const inside = frame.contentFrame();
     const status = inside.getByRole('button',{name:/^건물 상태:/});
-    await inside.getByRole('button',{name:'건물 상태: 실물+개발'}).waitFor();
-    assert.equal(new URL(await frame.getAttribute('src')).origin,'https://this8369.github.io');
-    await status.click();
-    await inside.getByRole('menuitemradio',{name:'개발중',exact:true}).click();
+    async function checkInitialFilter() {
+      await status.waitFor();
+      assert.equal(await status.getAttribute('aria-label'),'건물 상태: 개발중','Project MAP 첫 화면에서 개발중이어야 합니다.');
+      const document = await (await frame.elementHandle()).contentFrame();
+      const source = new URL(document.url());
+      assert(['http://127.0.0.1:5173/','https://this8369.github.io/workplace-seoul/'].includes(source.origin+source.pathname));
+      assert.equal(source.searchParams.get('status'),'development');
+    }
+    await checkInitialFilter();
     assert.deepEqual(await marketGroup.getByRole('button').evaluateAll(items=>items.map(item=>item.dataset.view)),
       ['market-overview','market','company','law']);
     assert.equal(await sidebar.locator('.studio-market-nav + [data-view="feed"]').count(),1);
@@ -56,6 +61,10 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       image.complete && image.naturalWidth >= 128 && !image.src.includes('auth_fail')), null, {timeout:20000}).then(() => true, () => false);
     await status.click();
     await inside.getByRole('menuitemradio',{name:'실물',exact:true}).click();
+    await inside.getByRole('button',{name:'건물 상태: 실물',exact:true}).waitFor();
+    await inside.getByRole('button',{name:'권역: 권역 전체',exact:true}).click();
+    await inside.getByRole('menuitemradio',{name:'YBD',exact:true}).click();
+    await inside.getByRole('button',{name:'권역: YBD',exact:true}).waitFor();
     const search = inside.getByRole('textbox',{name:'건물 검색'});
     await search.fill('파크원');
     const office = cards.filter({hasText:'파크원'}).first();
@@ -65,6 +74,13 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     await sidebar.locator('[data-action="sidebar-toggle"]').click();
     assert.equal(await search.inputValue({timeout:4500}),'파크원');
     const renderedTiles = await tilesLoaded;
+    await sidebar.getByRole('button',{name:'홈',exact:true}).click();
+    await page.waitForURL('**/home/**');
+    assert.equal(await frame.count(),0);
+    await marketButton.click();
+    await checkInitialFilter();
+    assert.equal(await search.inputValue(),'');
+    await inside.getByRole('button',{name:'권역: 권역 전체',exact:true}).waitFor();
     await page.setViewportSize({width:390,height:844});
     await page.locator('.workplace-market-host[data-layout="mobile"]').waitFor();
     await inside.locator('aside.is-collapsed').waitFor({state:'attached'});
@@ -90,9 +106,10 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     await phoneMarket.locator('.building-card').first().waitFor({state:'attached'});
     await list.tap();
     await phoneMarket.locator('.building-card').first().waitFor();
+    assert.equal(await phoneMarket.locator('.building-card:not(.is-development)').count(),0);
     await phoneMarket.locator('.mobile-list-handle').tap();
     await list.waitFor();
-    console.log('시장정보 원본 지도 · 개발/실물 · 검색 · 상세 · 모바일 · 메뉴 복귀 통과');
+    console.log('시장정보 개발중 기본값 · 실물 전환 · 권역/검색 · 상세 · 모바일 · 메뉴 재진입 통과');
   } finally {
     await browser?.close();
     if(server) await new Promise(resolve=>server.close(resolve));

@@ -29,7 +29,8 @@ try {
  }});
  let directoryDown=false;
  const readStakeholders=()=>directoryDown?Promise.reject(Error('directory unavailable')):reader();
- const start=async()=>{server=await startPreview({port:0,directory:dir,readStakeholders});return 'http://127.0.0.1:'+server.address().port};
+ let localMapAvailable=true;
+ const start=async()=>{server=await startPreview({port:0,directory:dir,readStakeholders,isLocalWorkplaceAvailable:async()=>localMapAvailable});return 'http://127.0.0.1:'+server.address().port};
  let origin=await start();
  const get=async()=> (await fetch(origin+'/api/workspace')).json();
  const put=(data,from=origin)=>fetch(origin+'/api/workspace',{method:'PUT',headers:{origin:from,'content-type':'application/json'},body:JSON.stringify(data)});
@@ -97,8 +98,18 @@ try {
  const html=await fetch(origin);
  assert.match(html.headers.get('Content-Security-Policy'),/connect-src 'self'/);
  assert.doesNotMatch(html.headers.get('Content-Security-Policy'),/supabase|naver|pstatic/);
- assert.equal(html.headers.get('Content-Security-Policy').match(/frame-src ([^;]+)/)?.[1],
-  "'self' blob: https://this8369.github.io/workplace-seoul/");
+ const frameSources=html.headers.get('Content-Security-Policy').match(/frame-src ([^;]+)/)?.[1].split(' ');
+ assert.deepEqual(new Set(frameSources),new Set(["'self'",'blob:','https://this8369.github.io/workplace-seoul/','http://127.0.0.1:5173']));
+ const mapEntry=origin+'/workplace-map/?status=development';
+ for(const [available,destination] of [
+  [true,'http://127.0.0.1:5173/?status=development'],
+  [false,'https://this8369.github.io/workplace-seoul/?status=development'],
+ ]){
+  localMapAvailable=available;
+  const redirect=await fetch(mapEntry,{redirect:'manual'});
+  assert.equal(redirect.status,302);
+  assert.equal(redirect.headers.get('location'),destination);
+ }
  assert.equal((await fetch(origin+'/workplace-market/')).status,404);
  const page=await html.text();
  assert.match(page,/로컬 디자인 작업실/);

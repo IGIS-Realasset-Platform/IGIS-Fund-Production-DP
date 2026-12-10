@@ -10,20 +10,28 @@ import {auxiliaryRead} from './aux.mjs';
 import {createSharedDirectoryReader} from './feed/shared-directory.mjs';
 import {openFinanceStageStore} from './finance-stage-store.mjs';
 import {pageRouteAt} from './page-routes.js';
+import {workplace} from './market.js';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const asset=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const feedBuild=join(root,'.build/local-preview/work-feed');
 const identity={id:'local-designer',email:'design.preview@igisam.com'};
+const localWorkplace='http://127.0.0.1:5173';
+async function localWorkplaceAvailable(){
+ try{
+  const response=await fetch(localWorkplace,{redirect:'error',signal:AbortSignal.timeout(750)});
+  return response.ok && (await response.text()).includes('<title>Workplace Seoul</title>');
+ }catch{return false;}
+}
 function render(){
  const out='.build/local-preview/platform-'+process.pid+'.html';
  execFileSync(process.execPath,['scripts/build-deployment.mjs','--cloud','--local-qa','--out',out,'--icons','src/assets/nav-icons.json'],{cwd:root,stdio:'pipe'});
  const html=readFileSync(join(root,out),'utf8');
- return html.replace('<title>','<title>로컬 디자인 작업실 · ').replace('</head>','<link rel="stylesheet" href="/design.css"></head>').replace(/<\/body><\/html>$/, '<script type="module" src="/studio.js"></script></body></html>');
+ return html.replace('<html ','<html data-workplace-map="/workplace-map/" ').replace('<title>','<title>로컬 디자인 작업실 · ').replace('</head>','<link rel="stylesheet" href="/design.css"></head>').replace(/<\/body><\/html>$/, '<script type="module" src="/studio.js"></script></body></html>');
 }
 
-export async function startPreview({port=4178,directory=join(root,'.build/local-preview'),readStakeholders=createSharedDirectoryReader()}={}){
+export async function startPreview({port=4178,directory=join(root,'.build/local-preview'),readStakeholders=createSharedDirectoryReader(),isLocalWorkplaceAvailable=localWorkplaceAvailable}={}){
  if(process.env.VERCEL)throw Error('로컬 전용 서버입니다.');
  mkdirSync(directory,{recursive:true});
  const baseline=join(directory,'original-workspace.json');
@@ -86,8 +94,14 @@ export async function startPreview({port=4178,directory=join(root,'.build/local-
    }
    if(req.method==='GET'){
     if(pathname==='/'||pathname==='/index.html'||pageRouteAt(pathname)){
-     res.setHeader('Content-Security-Policy',csp.replace("frame-src 'self' blob:","frame-src 'self' blob: https://this8369.github.io/workplace-seoul/"));
+     res.setHeader('Content-Security-Policy',csp.replace("frame-src 'self' blob:","frame-src 'self' blob: "+workplace+" "+localWorkplace));
      return send(200,render(),'text/html; charset=utf-8');
+    }
+    if(pathname==='/workplace-map/'){
+     const destination=new URL(await isLocalWorkplaceAvailable()?localWorkplace:workplace);
+     if(searchParams.get('status')==='development')destination.searchParams.set('status','development');
+     res.writeHead(302,{Location:destination.href});
+     return res.end();
     }
     if(pathname==='/work-feed/'){
      res.setHeader('Content-Security-Policy',csp.replace("connect-src 'self'","connect-src 'self' blob:").replace("frame-ancestors 'none'","frame-ancestors 'self'"));
