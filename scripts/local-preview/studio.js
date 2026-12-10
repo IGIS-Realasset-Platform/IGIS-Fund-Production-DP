@@ -9,8 +9,7 @@ import {pageAt,pageFor} from './page-routes.js';
 import('./finance-milestones.js').then(({installMilestoneCapture})=>installMilestoneCapture(App)).catch(error=>console.error('단계 입력 연결:',error));
 
 const screens={
- 'home':{view:'home',title:'홈',decorate:()=>{}},
- 'portfolio':{view:'portfolio',tab:'',title:'IGIS 프로젝트 현황',navLabel:'IGIS 프로젝트 관리',decorate:(app,content)=>{decoratePortfolio(app,content);decorateIssues(app,content);}},
+ 'portfolio':{view:'portfolio',tab:'',title:'IGIS 프로젝트 현황',navLabel:'IGIS 프로젝트',decorate:(app,content)=>{decoratePortfolio(app,content);decorateIssues(app,content);}},
  'overview':{view:'overview',tab:'',decorate:decorateOverview},
  'cost-overview':{view:'cost',tab:'overview',decorate:decorateCostOverview},
  'cost-detail':{view:'cost',tab:'detail',decorate:decorateCostDetail},
@@ -108,7 +107,6 @@ function showPaymentList(projectId){
 let feedHost;
 // Keep the board mounted during shell-only renders, including sidebar motion.
 const dashboardPlaceholder=()=>'<div class="studio-home-placeholder">구축중</div>';
-App.register('home',dashboardPlaceholder);
 App.register('market-overview',dashboardPlaceholder);
 App.register('feed',()=>'');
 App.register('market',()=>'<div data-market-root></div>');
@@ -368,7 +366,6 @@ window.addEventListener('popstate',()=>{
 const navSymbols={
  project:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h1m4 0h1m-6 4h1m4 0h1m-5 9v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4"/>',
  portfolio:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M8 6V4h8v2M3 11h18m-11 0v2h4v-2"/>',
- home:'<path class="nav-icon-fill" d="m3.5 10.5 7.2-6.1a2 2 0 0 1 2.6 0l7.2 6.1H19V18a2 2 0 0 1-2 2h-2.8v-4a2.2 2.2 0 0 0-4.4 0v4H7a2 2 0 0 1-2-2v-7.5Z"/>',
  overview:'<circle cx="12" cy="12" r="8.5"/><path class="nav-icon-fill" d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5 5.5-2.1Z"/>',
  cost:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 8h7m-7 4h1m5 0h1m-7 4.5h1m5 0h1"/>',
  finance:'<path d="M20 10V8.5A2.5 2.5 0 0 0 17.5 6H6a2.5 2.5 0 0 0 0 5h11.5m-14-2.5v8A2.5 2.5 0 0 0 6 19h11.5a2.5 2.5 0 0 0 2.5-2.5V16"/><path class="nav-icon-fill" d="M17 11h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-3a2 2 0 1 1 0-4Z"/>',
@@ -503,10 +500,6 @@ function decorateNavigation(){
   nav.insertAdjacentHTML('beforeend',`<button type="button" class="nav-btn${active}" data-action="go" data-view="settings"><span class="nav-text">권한 관리</span></button>`);
  }
  if(nav)organizeNavigation(nav,document.getElementById('project-select'));
- if(nav&&!nav.querySelector('[data-view="home"]')){
-  const active=App.ui.view==='home'?' active':'';
-  nav.insertAdjacentHTML('afterbegin',`<button type="button" class="nav-btn${active}" data-action="go" data-view="home"><span class="nav-text">${screens.home.title}</span></button>`);
- }
  for(const button of document.querySelectorAll('#sidebar .nav-btn')){
   const label=button.querySelector('.nav-text');
   button.setAttribute('aria-label',label.textContent);

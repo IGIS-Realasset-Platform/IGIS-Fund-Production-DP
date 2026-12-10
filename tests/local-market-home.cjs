@@ -131,8 +131,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     await sidebar.locator('[data-action="sidebar-toggle"]').click();
     assert.equal(await search.inputValue({timeout:4500}),'파크원');
     const renderedTiles = await tilesLoaded;
-    await sidebar.getByRole('button',{name:'홈',exact:true}).click();
-    await page.waitForURL('**/home/**');
+    await sidebar.getByRole('button',{name:'IGIS 프로젝트',exact:true}).click();
+    await page.waitForURL('**/projects/**');
     assert.equal(await frame.count(),0);
     await marketButton.click();
     await checkInitialFilter();
@@ -147,8 +147,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       image.complete && image.naturalWidth >=128 && !image.src.includes('auth_fail')));
     await checkBounds();
     await page.locator('#topbar [data-action="sidebar-toggle"]').click();
-    await sidebar.getByRole('button',{name:'홈',exact:true}).click();
-    await page.waitForURL('**/home/**');
+    await sidebar.getByRole('button',{name:'IGIS 프로젝트',exact:true}).click();
+    await page.waitForURL('**/projects/**');
     assert.equal(await frame.count(),0);
     await page.goBack();
     await frame.waitFor();

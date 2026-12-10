@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
+const {pageAt,pageFor}=await import('../scripts/local-preview/page-routes.js');
+const base=new URL('https://example.test/idm-review/');
+for(const entry of ['', 'home/', 'home/index.html', '?page=home', '?screen=home']){
+  const page=pageAt(new URL(entry,base),base);
+  assert.equal(page?.route,pageFor('portfolio'),entry+' 첫 화면은 프로젝트 목록');
+}
+
 const expected = ['home', 'projects', 'overview', 'cost', 'cost/detail', 'cost/benchmark', 'financing',
   'process', 'process/land', 'process/permits', 'process/permits/map', 'process/permits/actions',
   'process/design-construction', 'process/sales', 'process/registration', 'documents', 'reports', 'market/overview', 'market', 'partners', 'laws',

@@ -20,7 +20,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const id='TEST-20261016-B';
 const routes=[
- ['home','home'],['projects','portfolio'],['overview','overview','',true],['cost','cost','overview',true],
+ ['projects','portfolio'],['overview','overview','',true],['cost','cost','overview',true],
  ['cost/detail','cost','detail',true],['cost/benchmark','cost','benchmark',true],
  ['financing','finance','loans',true],['process','permit','construction',true],
  ['process/land','permit','land',true],['process/permits','permit','permits',true,'list'],
@@ -58,11 +58,13 @@ try{
  }
 
  await page.goto(base);
- await matches(page,'home/','home');
+ await matches(page,'projects/','portfolio');
  const rail=page.locator('#sidebar .nav');
- const home=rail.getByRole('button',{name:'홈',exact:true});
- assert.equal(await rail.locator(':scope > :first-child').getAttribute('data-view'),'home');
- assert.equal(await home.getAttribute('aria-current'),'page');
+ const projects=rail.getByRole('button',{name:'IGIS 프로젝트',exact:true});
+ assert.equal(await rail.getByRole('button',{name:'홈',exact:true}).count(),0);
+ assert.equal(await rail.locator('.nav-btn').first().getAttribute('data-view'),'portfolio');
+ assert.equal(await projects.getAttribute('aria-current'),'page');
+ await page.getByRole('heading',{name:'프로젝트 목록',exact:true}).waitFor();
  const placeholder=page.getByText('구축중',{exact:true});
  async function checkDashboard(){
   await placeholder.waitFor();
@@ -78,12 +80,11 @@ try{
   assert(Math.abs(layout.x)<=1&&Math.abs(layout.y)<=1,'대시보드 본문 중앙 정렬 '+JSON.stringify(layout));
   assert.equal(await page.locator('iframe.workplace-market-frame').count(),0);
  }
- await checkDashboard();
  const marketTitle=rail.getByRole('heading',{name:'시장 & 섹터',exact:true});
  assert.equal(await marketTitle.count(),1,'시장 & 섹터는 메뉴 묶음 제목');
  const groups=rail.locator('.studio-project-nav, .studio-market-nav');
  assert.deepEqual(await groups.evaluateAll(items=>items.map(group=>group.getAttribute('aria-label'))),
-  ['IGIS 프로젝트 관리','시장 & 섹터'],'두 대메뉴의 접근성 이름');
+  ['IGIS 프로젝트','시장 & 섹터'],'두 대메뉴의 접근성 이름');
  async function checkMenuTextSizes(){
   const rows=await groups.evaluateAll(items=>items.map(group=>
    Array.from(group.querySelectorAll(':scope > .nav-btn .nav-text, :scope > h2'),label=>({
@@ -97,7 +98,7 @@ try{
   }
  }
  await checkMenuTextSizes();
- await rail.getByRole('button',{name:'IGIS 프로젝트 관리',exact:true}).click();
+ await rail.getByRole('button',{name:'IGIS 프로젝트',exact:true}).click();
  await matches(page,'projects/','portfolio');
  await page.getByRole('heading',{name:'IGIS 프로젝트 현황',exact:true}).waitFor();
  assert.deepEqual(await rail.locator('.studio-project-nav [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
@@ -151,12 +152,12 @@ try{
  await page.goBack();
  await matches(page,'projects/','portfolio');
 
- await home.click();
- await matches(page,'home/','home');
- await page.reload();
- await placeholder.waitFor();
- await page.goBack();
+ await page.goto(base+'home/');
  await matches(page,'projects/','portfolio');
+ await page.reload();
+ await matches(page,'projects/','portfolio');
+ await projects.click();
+ assert.equal(await projects.getAttribute('aria-current'),'page');
 
  for(const [path,view,tab,project,layout] of routes){
   const query=project?'?project='+id:view==='feed'?'?screen=feed':'';

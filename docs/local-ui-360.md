@@ -219,3 +219,7 @@ Project MAP의 수정 가능한 값에 마우스를 올리면 플랫폼 가이�
 ## LOCAL-UI-403 Project MAP 일반 부동산 유형의 DC 표기
 
 Project MAP의 일반 부동산 유형 메뉴에서 DataCenter를 ‘DC’로 줄여 표시하고 ‘준비중’을 같은 줄에 둔다. Workplace Seoul에 직접 진입했을 때의 표기, 원자료의 유형명, 준비중 항목의 기존 선택 상태는 유지한다. [검수대장](component-review-matrix.md#local-ui-403-project-map-일반-부동산-유형의-dc-표기)
+
+## LOCAL-UI-404 IGIS 프로젝트 첫 화면
+
+플랫폼 기본 주소와 이전 `/home/` 주소는 `/projects/`의 ‘IGIS 프로젝트 현황’으로 연결한다. 사이드바에서 ‘홈’ 항목을 제거하고 프로젝트 메뉴는 ‘IGIS 프로젝트’로 표기한다. 시장 대시보드 `/market/overview/`와 다른 하위 주소는 원래 화면을 열어야 한다. [검수대장](component-review-matrix.md#local-ui-404-igis-프로젝트-첫-화면)
