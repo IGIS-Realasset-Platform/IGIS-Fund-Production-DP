@@ -19,6 +19,7 @@ export function renderMarket(app, content) {
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   const entry = new URL(document.documentElement.dataset.workplaceMap || workplace, document.baseURI);
   entry.searchParams.set('status', 'development');
+  entry.searchParams.set('embed', 'project-map');
 
   function mount(mobile) {
     host.dataset.layout = mobile ? 'mobile' : 'desktop';

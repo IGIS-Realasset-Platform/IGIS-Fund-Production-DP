@@ -100,6 +100,7 @@ export async function startPreview({port=4178,directory=join(root,'.build/local-
     if(pathname==='/workplace-map/'){
      const destination=new URL(await isLocalWorkplaceAvailable()?localWorkplace:workplace);
      if(searchParams.get('status')==='development')destination.searchParams.set('status','development');
+     if(searchParams.get('embed')==='project-map')destination.searchParams.set('embed','project-map');
      res.writeHead(302,{Location:destination.href});
      return res.end();
     }

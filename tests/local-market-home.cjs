@@ -35,8 +35,10 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       const source = new URL(document.url());
       assert(['http://127.0.0.1:5173/','https://this8369.github.io/workplace-seoul/'].includes(source.origin+source.pathname));
       assert.equal(source.searchParams.get('status'),'development');
+      assert.equal(source.searchParams.get('embed'),'project-map');
+      return source;
     }
-    await checkInitialFilter();
+    const sourceAddress=await checkInitialFilter();
     assert.deepEqual(await marketGroup.getByRole('button').evaluateAll(items=>items.map(item=>item.dataset.view)),
       ['market-overview','market','company','law']);
     assert.equal(await sidebar.locator('.studio-market-nav + [data-view="feed"]').count(),1);
@@ -70,6 +72,32 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     const office = cards.filter({hasText:'파크원'}).first();
     await office.locator('.card-main').click();
     await inside.getByRole('button',{name:'상세 닫기',exact:true}).first().waitFor();
+    const editable=inside.locator('button.review-value:visible').first();
+    const readOnly=inside.locator('.overview-fact dd:not(:has(button,a,input)):visible').first();
+    await readOnly.hover();
+    assert.doesNotMatch(await readOnly.evaluate(value=>getComputedStyle(value).cursor),/url\(/,'조회 전용 값에는 펜 커서 없음');
+    await editable.hover();
+    const mapEditCursor=await editable.evaluate(button=>decodeURIComponent(getComputedStyle(button).cursor));
+    assert.match(mapEditCursor,/url\(.*\) 3 21,\s*pointer$/,'편집 텍스트의 연필 펜촉 좌표');
+    assert.match(mapEditCursor,/width=['"]24['"] height=['"]24['"]/);
+    assert.match(mapEditCursor,/stroke=['"]#253985['"]/);
+    const pencil=editable.locator('.review-pencil');
+    assert.equal(await pencil.evaluate(icon=>Number(getComputedStyle(icon).opacity)),0,'마우스 hover에 중복된 우측 연필');
+    async function dismissEditEntry(scope){
+      const dialog=scope.locator('dialog.igis-login[open], dialog.data-review-dialog[open]');
+      await dialog.waitFor();
+      await dialog.getByRole('button',{name:/^(로그인 닫기|정보 관리 닫기)$/}).click();
+      await dialog.waitFor({state:'hidden'});
+    }
+    await editable.click();
+    await dismissEditEntry(inside);
+    await editable.focus();
+    await editable.press('Tab');
+    await inside.locator('body').press('Shift+Tab');
+    assert(await editable.evaluate(button=>button===document.activeElement&&button.matches(':focus-visible')),'편집 가능 값의 키보드 포커스');
+    assert.equal(await pencil.evaluate(icon=>Number(getComputedStyle(icon).opacity)),1,'키보드 포커스의 편집 단서');
+    await editable.press('Enter');
+    await dismissEditEntry(inside);
     await inside.locator('body').press('Escape');
     await sidebar.locator('[data-action="sidebar-toggle"]').click();
     assert.equal(await search.inputValue({timeout:4500}),'파크원');
@@ -107,9 +135,26 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     await list.tap();
     await phoneMarket.locator('.building-card').first().waitFor();
     assert.equal(await phoneMarket.locator('.building-card:not(.is-development)').count(),0);
+    const phoneCard=phoneMarket.locator('.building-card').first();
+    await phoneCard.locator('.card-main').tap();
+    const touchEdit=phoneMarket.locator('button.review-value:visible').first();
+    await touchEdit.waitFor();
+    assert.doesNotMatch(await touchEdit.evaluate(button=>getComputedStyle(button).cursor),/url\(/);
+    await touchEdit.tap();
+    await dismissEditEntry(phoneMarket);
+    await phoneMarket.getByRole('button',{name:'상세 닫기',exact:true}).first().tap();
     await phoneMarket.locator('.mobile-list-handle').tap();
     await list.waitFor();
-    console.log('시장정보 개발중 기본값 · 실물 전환 · 권역/검색 · 상세 · 모바일 · 메뉴 재진입 통과');
+    const direct=await browser.newPage();
+    sourceAddress.search='';
+    sourceAddress.searchParams.set('q','파크원');
+    await direct.goto(sourceAddress.href);
+    await direct.locator('.building-card').filter({hasText:'파크원'}).first().locator('.card-main').click();
+    const originalValue=direct.locator('button.review-value:visible').first();
+    await originalValue.hover();
+    assert.equal(await originalValue.evaluate(button=>getComputedStyle(button).cursor),'pointer');
+    assert.equal(await originalValue.locator('.review-pencil').evaluate(icon=>Number(getComputedStyle(icon).opacity)),1);
+    console.log('Project MAP 필터·지도·메뉴 복귀, 편집값 펜 커서·클릭·키보드·터치, 조회 전용 값과 원본 단독 접속 확인');
   } finally {
     await browser?.close();
     if(server) await new Promise(resolve=>server.close(resolve));

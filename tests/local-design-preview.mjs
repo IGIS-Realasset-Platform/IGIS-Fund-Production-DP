@@ -100,10 +100,10 @@ try {
  assert.doesNotMatch(html.headers.get('Content-Security-Policy'),/supabase|naver|pstatic/);
  const frameSources=html.headers.get('Content-Security-Policy').match(/frame-src ([^;]+)/)?.[1].split(' ');
  assert.deepEqual(new Set(frameSources),new Set(["'self'",'blob:','https://this8369.github.io/workplace-seoul/','http://127.0.0.1:5173']));
- const mapEntry=origin+'/workplace-map/?status=development';
+ const mapEntry=origin+'/workplace-map/?status=development&embed=project-map';
  for(const [available,destination] of [
-  [true,'http://127.0.0.1:5173/?status=development'],
-  [false,'https://this8369.github.io/workplace-seoul/?status=development'],
+  [true,'http://127.0.0.1:5173/?status=development&embed=project-map'],
+  [false,'https://this8369.github.io/workplace-seoul/?status=development&embed=project-map'],
  ]){
   localMapAvailable=available;
   const redirect=await fetch(mapEntry,{redirect:'manual'});
