@@ -54,7 +54,18 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       await option.click();
       await heading.getByRole('button',{name:'이지스 자산 유형: 오피스',exact:true}).waitFor();
       await toggle.click();
-      await heading.getByRole('button',{name:'자산 유형: OFFICE',exact:true}).waitFor();
+      const office = heading.getByRole('button',{name:'자산 유형: OFFICE',exact:true});
+      await office.click();
+      const dc = heading.getByRole('menuitemradio',{name:'DC 준비중',exact:true});
+      assert.equal(await dc.count(),1,'데이터센터의 표시 이름은 DC');
+      assert(await dc.isDisabled());
+      const sameLine = await dc.evaluate(row=>{
+        const [label,badge] = [...row.children].map(item=>item.getBoundingClientRect());
+        return label.right<=badge.left && Math.abs((label.top+label.bottom)-(badge.top+badge.bottom))<=2
+          && badge.right<=row.getBoundingClientRect().right;
+      });
+      assert(sameLine,'DC와 준비중은 같은 줄에 들어가야 함');
+      await office.press('Escape');
     }
     await checkAssetCategory(inside);
     assert.deepEqual(await marketGroup.getByRole('button').evaluateAll(items=>items.map(item=>item.dataset.view)),

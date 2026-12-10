@@ -215,3 +215,7 @@ Project MAP의 수정 가능한 값에 마우스를 올리면 플랫폼 가이�
 ## LOCAL-UI-402 사이드바 시장 그룹 제목
 
 사이드바를 펼치면 ‘시장 & 섹터’를 아이콘 없이 왼쪽에 정렬한 그룹 제목으로 표시한다. 제목은 포인터 클릭이나 키보드 탭 이동의 대상에서 제외한다. 아이콘만 표시하는 접힌 사이드바에서는 이 제목을 숨긴다. Project MAP, 시공사·협력사, 법령 변경 내역은 각각 기존 주소로 이동한다. 시장 대시보드 직접 주소와 ‘IGIS 프로젝트 관리’의 동작을 유지한다. LOCAL-UI-396·400의 제목 클릭은 이번 지시로 대체한다. [검수대장](component-review-matrix.md#local-ui-402-사이드바-시장-그룹-제목)
+
+## LOCAL-UI-403 Project MAP 일반 부동산 유형의 DC 표기
+
+Project MAP의 일반 부동산 유형 메뉴에서 DataCenter를 ‘DC’로 줄여 표시하고 ‘준비중’을 같은 줄에 둔다. Workplace Seoul에 직접 진입했을 때의 표기, 원자료의 유형명, 준비중 항목의 기존 선택 상태는 유지한다. [검수대장](component-review-matrix.md#local-ui-403-project-map-일반-부동산-유형의-dc-표기)
