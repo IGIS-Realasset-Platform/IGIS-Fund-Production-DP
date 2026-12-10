@@ -65,7 +65,7 @@ export async function startPreview({port=4178,directory=join(root,'.build/local-
   res.setHeader('Content-Security-Policy',csp);
   const send=(status,value,type='application/json; charset=utf-8')=>{res.writeHead(status,{'Content-Type':type});res.end(type.startsWith('application/json')?JSON.stringify(value):value)};
   try {
-   const landing=req.method==='GET' && (req.url==='/' || req.url==='/home/' || req.url==='/market/') && req.headers['sec-fetch-mode']==='navigate';
+   const landing=req.method==='GET' && (req.url==='/' || req.url==='/home/' || req.url==='/market/' || req.url==='/market/overview/') && req.headers['sec-fetch-mode']==='navigate';
    if(req.headers.host!==authority || (req.headers.origin&&req.headers.origin!==origin) || (req.headers['sec-fetch-site']==='cross-site'&&!landing))return send(403,{error:'LOCAL_ONLY'});
    const {pathname,searchParams}=new URL(req.url,origin);
    if(pathname==='/api/local-finance-stages'){

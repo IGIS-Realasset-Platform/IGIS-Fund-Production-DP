@@ -27,7 +27,7 @@ const routes=[
  ['process/permits/map','permit','permits',true,'map'],['process/permits/actions','permit','permits',true,'actions'],
  ['process/design-construction','permit','design-construction',true],
  ['process/sales','permit','sales',true],['process/registration','permit','registration',true],
- ['documents','document','contracts',true],['reports','report','generate',true],['market','market'],['partners','company'],
+ ['documents','document','contracts',true],['reports','report','generate',true],['market/overview','market-overview'],['market','market'],['partners','company'],
  ['laws','law','recent'],['laws/catalog','law','catalog'],['laws/search','law','search'],['feed','feed'],
  ['spec','spec','design'],['spec/menus','spec','menus'],['spec/handoff','spec','handoff'],['spec/history','spec','history'],
  ['access','settings','people'],['access/organizations','settings','organizations'],['access/projects','settings','projects'],
@@ -64,25 +64,50 @@ try{
  assert.equal(await rail.locator(':scope > :first-child').getAttribute('data-view'),'home');
  assert.equal(await home.getAttribute('aria-current'),'page');
  const placeholder=page.getByText('구축중',{exact:true});
- await placeholder.waitFor();
- assert.equal((await page.locator('#content').innerText()).trim(),'구축중');
- const offset=await placeholder.evaluate(element=>{
-  const marker=element.getBoundingClientRect(),parent=element.closest('.main-scroll');
-  const area=parent.getBoundingClientRect();
-  return [marker.left+marker.width/2-area.left-parent.clientWidth/2,marker.top+marker.height/2-area.top-parent.clientHeight/2];
- });
- assert(offset.every(value=>Math.abs(value)<=1),'홈 본문 가운데 정렬 '+offset);
+ async function checkDashboard(){
+  await placeholder.waitFor();
+  assert.equal((await page.locator('#content').innerText()).trim(),'구축중');
+  const layout=await placeholder.evaluate(element=>{
+   const marker=element.getBoundingClientRect(),parent=element.closest('.main-scroll');
+   const area=parent.getBoundingClientRect();
+   return {size:getComputedStyle(element).fontSize,
+    x:marker.left+marker.width/2-area.left-parent.clientWidth/2,
+    y:marker.top+marker.height/2-area.top-parent.clientHeight/2};
+  });
+  assert.equal(layout.size,'28px','대시보드 안내 글자 크기');
+  assert(Math.abs(layout.x)<=1&&Math.abs(layout.y)<=1,'대시보드 본문 중앙 정렬 '+JSON.stringify(layout));
+  assert.equal(await page.locator('iframe.workplace-market-frame').count(),0);
+ }
+ await checkDashboard();
  await rail.getByRole('button',{name:'IGIS 프로젝트 현황',exact:true}).click();
  await matches(page,'projects/','portfolio');
  await page.getByRole('heading',{name:'IGIS 프로젝트 현황',exact:true}).waitFor();
  assert.deepEqual(await rail.locator('.studio-project-nav [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
   ['portfolio','overview','cost','finance','permit','document','report']);
- assert.deepEqual(await rail.locator(':scope > [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
-  ['home','market','company','law','feed']);
- await rail.getByRole('button',{name:'시장정보',exact:true}).click();
+ const marketGroup=rail.getByRole('group',{name:'시장·섹터 정보',exact:true});
+ assert.deepEqual(await marketGroup.locator(':scope > [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
+  ['market-overview','market','company','law']);
+ assert.equal(await rail.locator('.studio-market-nav + [data-view="feed"]').count(),1);
+ const marketDashboard=marketGroup.getByRole('button',{name:'시장·섹터 정보',exact:true});
+ await marketDashboard.click();
+ await matches(page,'market/overview/','market-overview');
+ assert.equal(await marketDashboard.getAttribute('aria-current'),'page');
+ await checkDashboard();
+ await page.reload();
+ await matches(page,'market/overview/','market-overview');
+ const originalSize=page.viewportSize();
+ await page.setViewportSize({width:390,height:844});
+ await checkDashboard();
+ await page.setViewportSize(originalSize);
+ const mapButton=marketGroup.getByRole('button',{name:'Project MAP',exact:true});
+ await mapButton.click();
  await matches(page,'market/','market');
+ assert.equal(await mapButton.getAttribute('aria-current'),'page');
  await page.reload();
  await matches(page,'market/','market');
+ await page.goBack();
+ await matches(page,'market/overview/','market-overview');
+ await checkDashboard();
  await page.goBack();
  await matches(page,'projects/','portfolio');
 
@@ -163,6 +188,7 @@ try{
   assert.equal(response.status,200);
   assert.match(await response.text(),/src="\/studio\.js"/);
   assert.equal((await fetch(local+'/page-routes.js')).status,200);
+  assert.equal((await fetch(local+'/market/overview/')).status,200);
   assert.equal((await fetch(local+'/process/invalid/')).status,404);
  }finally{
   if(localServer)await new Promise(resolve=>localServer.close(resolve));

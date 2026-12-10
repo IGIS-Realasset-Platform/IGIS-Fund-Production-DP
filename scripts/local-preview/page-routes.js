@@ -16,6 +16,7 @@ export const pageRoutes = [
  {path:'process/registration',view:'permit',tab:'registration',project:true},
  {path:'documents',view:'document',project:true},
  {path:'reports',view:'report',project:true},
+ {path:'market/overview',view:'market-overview'},
  {path:'market',view:'market'},
  {path:'partners',view:'company'},
  {path:'laws',view:'law',tab:'recent'},

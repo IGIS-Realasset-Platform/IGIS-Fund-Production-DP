@@ -19,7 +19,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     page.on('response', response => { if (/oapi\.map\.naver\.com\/v3\/auth\?/.test(response.url())) authorizations.push(response.status()); });
     await page.goto(base + '/projects/');
     const sidebar = page.locator('#sidebar');
-    const marketButton = sidebar.getByRole('button',{name:'시장정보',exact:true});
+    const marketGroup = sidebar.getByRole('group',{name:'시장·섹터 정보',exact:true});
+    const marketButton = marketGroup.getByRole('button',{name:'Project MAP',exact:true});
     await marketButton.click();
     await page.waitForURL('**/market/**');
     const host = page.locator('.workplace-market-host');
@@ -31,10 +32,9 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     assert.equal(new URL(await frame.getAttribute('src')).origin,'https://this8369.github.io');
     await status.click();
     await inside.getByRole('menuitemradio',{name:'개발중',exact:true}).click();
-    const navLevels = await sidebar.locator('[data-view]').evaluateAll(items =>
-      ['market','company','law'].map(view => items.find(el => el.dataset.view===view)?.parentElement?.getAttribute('class')));
-    assert.ok(navLevels[0] && navLevels.every(level => level===navLevels[0]),'독립 메뉴의 깊이가 다릅니다');
-    assert.equal(await sidebar.getByRole('group',{name:'시장정보',exact:true}).count(),0);
+    assert.deepEqual(await marketGroup.getByRole('button').evaluateAll(items=>items.map(item=>item.dataset.view)),
+      ['market-overview','market','company','law']);
+    assert.equal(await sidebar.locator('.studio-market-nav + [data-view="feed"]').count(),1);
     async function checkBounds() {
       const bounds = await host.boundingBox();
       const sourceRail = await inside.locator('aside.sidebar').boundingBox();
