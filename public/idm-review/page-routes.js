@@ -1,4 +1,5 @@
 export const pageRoutes = [
+ {path:'home',view:'home'},
  {path:'projects',view:'portfolio'},
  {path:'overview',view:'overview',project:true},
  {path:'cost',view:'cost',tab:'overview',project:true},
@@ -15,6 +16,8 @@ export const pageRoutes = [
  {path:'process/registration',view:'permit',tab:'registration',project:true},
  {path:'documents',view:'document',project:true},
  {path:'reports',view:'report',project:true},
+ {path:'market/overview',view:'market-overview'},
+ {path:'market',view:'market'},
  {path:'partners',view:'company'},
  {path:'laws',view:'law',tab:'recent'},
  {path:'laws/catalog',view:'law',tab:'catalog'},

@@ -1,0 +1,58 @@
+/* The explorer owns scrolling, its toolbar and its mobile sheet. */
+.dp-app .workspace:has(#content[data-local-screen="market"]) {
+  grid-template-rows: minmax(0, 1fr);
+}
+.dp-app .workspace:has(#content[data-local-screen="market"]) > .topbar,
+.dp-app #content[data-local-screen="market"] {
+  display: none;
+}
+.dp-app .main-scroll:has(> #content[data-local-screen="market"]) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+.workplace-market-host {
+  --workplace-rail: 190px;
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  overflow: clip;
+}
+.workplace-market-host[data-layout="mobile"] { --workplace-rail: 56px; }
+.workplace-market-frame {
+  display: block;
+  border: 0;
+  width: calc(100% + var(--workplace-rail));
+  max-width: none;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  height: 100%;
+  background: white;
+}
+@media (max-width: 760px) {
+  /* Keep the host menu accessible over the map without displacing the source search bar. */
+  .dp-app.sidebar-collapsed .workspace:has(#content[data-local-screen="market"]) > .topbar {
+    position: absolute;
+    inset: 50% auto auto 4px;
+    z-index: 5;
+    display: flex;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .workspace:has(#content[data-local-screen="market"]) .topbar-right,
+  .workspace:has(#content[data-local-screen="market"]) .topbar-left > :not(.sidebar-toggle) {
+    display: none;
+  }
+  .workspace:has(#content[data-local-screen="market"]) .topbar-left .sidebar-toggle {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: white;
+  }
+}
