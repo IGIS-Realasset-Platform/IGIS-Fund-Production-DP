@@ -88,6 +88,14 @@ try{
  assert.deepEqual(await marketGroup.locator(':scope > [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
   ['market-overview','market','company','law']);
  assert.equal(await rail.locator('.studio-market-nav + [data-view="feed"]').count(),1);
+ async function checkMarketMenuAlignment(){
+  const positions=await marketGroup.locator('.nav-btn').evaluateAll(buttons=>buttons.map(button=>({
+   icon:button.querySelector('.local-nav-icon').getBoundingClientRect().left,
+   text:button.querySelector('.nav-text').getBoundingClientRect().left,
+  })));
+  for(const position of positions.slice(1))assert.deepEqual(position,positions[0],'시장 메뉴의 아이콘과 텍스트 시작 위치');
+ }
+ await checkMarketMenuAlignment();
  const marketDashboard=marketGroup.getByRole('button',{name:'시장·섹터 정보',exact:true});
  await marketDashboard.click();
  await matches(page,'market/overview/','market-overview');

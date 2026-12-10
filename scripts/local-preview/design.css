@@ -73,7 +73,8 @@
  .dp-app .nav-btn.active{background:var(--studio-nav-active);color:var(--ink);font-weight:600}
  .dp-app .nav-text{min-width:0}
  .dp-app :is(.studio-project-nav,.studio-market-nav){display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-block:6px;padding:6px;border-radius:12px;background:#dfe2e8}
- .dp-app :is(.studio-project-nav,.studio-market-nav) .nav-btn{padding-inline-start:20px}
+ .dp-app .studio-project-nav .nav-btn{padding-inline-start:20px}
+ .dp-app .studio-market-nav .nav-btn{padding-inline-start:8px}
  .dp-app:not(.studio-icon-rail) :is(.studio-project-nav,.studio-market-nav) > .nav-btn:first-child{padding-inline-start:8px;font-weight:700}
  .dp-app:not(.studio-icon-rail) :is(.studio-project-nav,.studio-market-nav) .nav-btn:hover{background:#d8dce5}
  .dp-app:not(.studio-icon-rail) :is(.studio-project-nav,.studio-market-nav) .nav-btn.active{background:#d2d7e2}
