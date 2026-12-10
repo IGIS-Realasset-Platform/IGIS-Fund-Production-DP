@@ -1,6 +1,6 @@
 export const pageRoutes = [
- {path:'home',view:'home'},
  {path:'projects',view:'portfolio'},
+ {path:'home',redirectTo:'projects'},
  {path:'overview',view:'overview',project:true},
  {path:'cost',view:'cost',tab:'overview',project:true},
  {path:'cost/detail',view:'cost',tab:'detail',project:true},
@@ -49,8 +49,9 @@ export function pageAt(url,base) {
  if(!path){
   const screen=url.searchParams.get('screen');
   const legacy=Object.hasOwn(legacyScreens,screen)?legacyScreens[screen]:'';
-  route=byPath.get(url.searchParams.get('page'))||byPath.get(legacy)||pageRoutes[0];
+  route=byPath.get(url.searchParams.get('page'))||byPath.get(legacy)||byPath.get('projects');
  }
+ if(route?.redirectTo)route=byPath.get(route.redirectTo);
  return route?{route,projectId:route.project?url.searchParams.get('project')||'':''}:null;
 }
 

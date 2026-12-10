@@ -616,10 +616,10 @@
 }
 
 @media screen {
- .dp-app #content:is([data-local-screen="home"],[data-local-screen="market-overview"]){
+ .dp-app #content[data-local-screen="market-overview"]{
   display:grid;place-items:center;min-height:100%;width:100%;max-width:none;margin:0;padding:0;
  }
- .dp-app #content:is([data-local-screen="home"],[data-local-screen="market-overview"])>.page-header{display:none}
+ .dp-app #content[data-local-screen="market-overview"]>.page-header{display:none}
  .studio-home-placeholder{color:var(--muted);font-size:28px;font-weight:600;line-height:1.3}
  .dp-app #content[data-local-screen="feed"]{display:none}
  .dp-app .studio-feed-host{padding-block-end:0}
