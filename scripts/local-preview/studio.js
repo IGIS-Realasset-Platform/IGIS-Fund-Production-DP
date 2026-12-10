@@ -9,7 +9,7 @@ import {pageAt,pageFor} from './page-routes.js';
 import('./finance-milestones.js').then(({installMilestoneCapture})=>installMilestoneCapture(App)).catch(error=>console.error('단계 입력 연결:',error));
 
 const screens={
- 'portfolio':{view:'portfolio',tab:'',title:'전체 프로젝트 현황',decorate:(app,content)=>{decoratePortfolio(app,content);decorateIssues(app,content);}},
+ 'portfolio':{view:'portfolio',tab:'',title:'IGIS 프로젝트 현황',decorate:(app,content)=>{decoratePortfolio(app,content);decorateIssues(app,content);}},
  'overview':{view:'overview',tab:'',decorate:decorateOverview},
  'cost-overview':{view:'cost',tab:'overview',decorate:decorateCostOverview},
  'cost-detail':{view:'cost',tab:'detail',decorate:decorateCostDetail},
@@ -17,6 +17,7 @@ const screens={
  'land':{view:'permit',tab:'land',decorate:decorateLand},
  'permits':{view:'permit',tab:'permits',decorate:decoratePermits},
  'finance':{view:'finance',tab:'loans',decorate:decorateFinanceScreen},
+ 'market':{view:'market',title:'시장정보',decorate:decorateMarket},
  'feed':{view:'feed',tab:'',title:'논의·협업 Feed',decorate:()=>{}},
 };
 const content=document.getElementById('content');
@@ -24,6 +25,16 @@ const mainScroll=document.querySelector('.main-scroll');
 let refreshScheduleToday=()=>{};
 setInterval(()=>refreshScheduleToday(),60_000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshScheduleToday();});
+function decorateMarket(app,container){
+ const host=container.querySelector('[data-market-root]');
+ if(!host)return;
+ import('./market.js').then(({renderMarket})=>{
+  if(host.isConnected)renderMarket(app,container);
+ }).catch(error=>{
+  if(host.isConnected)host.textContent='시장정보를 불러오지 못했습니다.';
+  console.error('시장정보 로드 오류',error);
+ });
+}
 function decorateFinanceScreen(app,container,project){
  const panel=container.querySelector('.dp-finance');
  if(!panel)return;
@@ -95,6 +106,7 @@ function showPaymentList(projectId){
 let feedHost;
 // Keep the board mounted during shell-only renders, including sidebar motion.
 App.register('feed',()=>'');
+App.register('market',()=>'<div data-market-root></div>');
 function syncFeed() {
  const open=App.ui.view==='feed';
  if(open){
@@ -357,6 +369,7 @@ const navSymbols={
  permit:'<path d="M8 5H6.5A2.5 2.5 0 0 0 4 7.5v11A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-11A2.5 2.5 0 0 0 17.5 5H16m-7.5 8 2.3 2.4 4.7-5"/><rect class="nav-icon-fill" x="8" y="3" width="8" height="4" rx="2"/>',
  document:'<path d="M8 6H5.5A2.5 2.5 0 0 0 3 8.5v9A2.5 2.5 0 0 0 5.5 20H14a2 2 0 0 0 2-2v-1"/><rect x="8" y="3" width="13" height="14" rx="3"/><path d="M12 8h5m-5 4h4"/>',
  report:'<rect x="4.5" y="3" width="15" height="18" rx="3"/><path d="M8.5 16v-3m3.5 3V8m3.5 8v-5"/>',
+ market:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16"/>',
  company:'<path d="M5 14v-1.5a7 7 0 0 1 14 0V14m-7-8.5v4m-3-3.2v4m6-4v4"/><rect class="nav-icon-fill" x="3" y="14" width="18" height="4" rx="2"/>',
  law:'<path d="M12 3v17m-4 0h8M5 7h14M6 7l-3 6h6L6 7Zm12 0-3 6h6l-3-6ZM3 13a3 3 0 0 0 6 0m6 0a3 3 0 0 0 6 0"/>',
  feed:'<path d="M15 15h-4.5L6 18v-3a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3Z"/><path d="M18 8h.5a2.5 2.5 0 0 1 2.5 2.5V15a3 3 0 0 1-3 3v2l-3.5-2h-3M7 9.5h.1m3.4 0h.1m3.4 0h.1"/>',
@@ -409,7 +422,7 @@ function organizeNavigation(nav,topbarSelect){
  const group=document.createElement('div');
  group.className='studio-project-nav';
  group.setAttribute('role','group');
- group.setAttribute('aria-label','선택한 프로젝트 메뉴');
+ group.setAttribute('aria-label',screens.portfolio.title);
  const select=topbarSelect.cloneNode(true);
  select.id='sidebar-project-select';
  select.className='studio-project-select';
@@ -440,7 +453,20 @@ function organizeNavigation(nav,topbarSelect){
   if(buttons.has(view))group.append(buttons.get(view));
  }
  const portfolio=buttons.get('portfolio');
- if(portfolio)portfolio.after(group);else nav.prepend(group);
+ if(portfolio)group.prepend(portfolio);
+ nav.prepend(group);
+ const market=buttons.get('market');
+ if(market){
+  const references=document.createElement('div');
+  references.className='studio-market-nav';
+  references.setAttribute('role','group');
+  references.setAttribute('aria-label',screens.market.title);
+  references.append(market);
+  for(const view of ['company','law']){
+   if(buttons.has(view))references.append(buttons.get(view));
+  }
+  group.after(references);
+ }
  const admin=document.createElement('nav');
  admin.className='studio-admin-nav';
  admin.setAttribute('aria-label','관리 메뉴');
@@ -454,6 +480,10 @@ function decorateNavigation(){
  const brand=document.querySelector('#sidebar .brand-name');
  if(brand)brand.textContent='IDM 개발사업관리';
  const nav=document.querySelector('#sidebar .nav');
+ if(nav&&App.canUseView('market')&&!nav.querySelector('[data-view="market"]')){
+  const active=App.ui.view==='market'?' active':'';
+  nav.insertAdjacentHTML('beforeend',`<button type="button" class="nav-btn${active}" data-action="go" data-view="market"><span class="nav-text">${screens.market.title}</span></button>`);
+ }
  const law=nav?.querySelector?.('[data-view="law"]');
  if(law?.insertAdjacentHTML&&!nav.querySelector('[data-view="feed"]')){
   const active=App.ui.view==='feed'?' active':'';

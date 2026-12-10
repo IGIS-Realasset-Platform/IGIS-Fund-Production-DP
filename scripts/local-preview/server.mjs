@@ -10,10 +10,11 @@ import {auxiliaryRead} from './aux.mjs';
 import {createSharedDirectoryReader} from './feed/shared-directory.mjs';
 import {openFinanceStageStore} from './finance-stage-store.mjs';
 import {pageRouteAt} from './page-routes.js';
+import {leafletFiles} from './market-assets.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const asset=name=>readFileSync(new URL(name,import.meta.url),'utf8');
-const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://hakttwxctqfxcqbwdavw.supabase.co/rest/v1/; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const feedBuild=join(root,'.build/local-preview/work-feed');
 const identity={id:'local-designer',email:'design.preview@igisam.com'};
 function render(){
@@ -65,7 +66,7 @@ export async function startPreview({port=4178,directory=join(root,'.build/local-
   res.setHeader('Content-Security-Policy',csp);
   const send=(status,value,type='application/json; charset=utf-8')=>{res.writeHead(status,{'Content-Type':type});res.end(type.startsWith('application/json')?JSON.stringify(value):value)};
   try {
-   const landing=req.method==='GET' && req.url==='/' && req.headers['sec-fetch-mode']==='navigate';
+   const landing=req.method==='GET' && (req.url==='/' || req.url==='/market/') && req.headers['sec-fetch-mode']==='navigate';
    if(req.headers.host!==authority || (req.headers.origin&&req.headers.origin!==origin) || (req.headers['sec-fetch-site']==='cross-site'&&!landing))return send(403,{error:'LOCAL_ONLY'});
    const {pathname,searchParams}=new URL(req.url,origin);
    if(pathname==='/api/local-finance-stages'){
@@ -110,7 +111,12 @@ export async function startPreview({port=4178,directory=join(root,'.build/local-
      if(pathname.endsWith('account-avatar')&&existsSync(photo))return send(200,readFileSync(photo),'image/png');
      return send(200,asset('feed/default_avatar.svg'),'image/svg+xml');
     }
-    if(['/review-spec.js','/review-spec.css','/design.css','/studio.js','/page-routes.js','/issues.js','/portfolio.js','/portfolio.css','/cost-detail.js','/cost-detail.css','/permits.js','/permits.css','/finance-overview.js','/finance-overview.css','/finance-stage-fields.js','/finance-milestones.js','/finance-capital.js','/finance-stage-editor-model.js','/finance-stage-editor-ui.js'].includes(pathname))return send(200,asset(pathname.slice(1)),pathname.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8');
+    const vendorKey=pathname.slice(1);
+    if(Object.hasOwn(leafletFiles,vendorKey)){
+     const [source,type]=leafletFiles[vendorKey];
+     return send(200,readFileSync(join(root,'node_modules/leaflet',source)),type);
+    }
+    if(['/market.js','/market-data.js','/market.css','/review-spec.js','/review-spec.css','/design.css','/studio.js','/page-routes.js','/issues.js','/portfolio.js','/portfolio.css','/cost-detail.js','/cost-detail.css','/permits.js','/permits.css','/finance-overview.js','/finance-overview.css','/finance-stage-fields.js','/finance-milestones.js','/finance-capital.js','/finance-stage-editor-model.js','/finance-stage-editor-ui.js'].includes(pathname))return send(200,asset(pathname.slice(1)),pathname.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8');
     if(pathname==='/InterVariable.woff2')return send(200,readFileSync(new URL('InterVariable.woff2',import.meta.url)),'font/woff2');
     if(pathname==='/api/workspace')return send(200,envelope());
     if(pathname==='/api/session')return send(200,{authenticated:true,email:identity.email,userId:identity.id,newAccountCreated:false});

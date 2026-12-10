@@ -10,6 +10,8 @@
 
 REVIEW-PREVIEW-04: 작업 저장소는 `IGIS-Realasset-Platform/IGIS-Fund-Production-DP`, 브랜치는 `codex/idm-ui-review`입니다. 에이전트는 최신 로컬 자료 포함·검증·커밋까지만 합니다. 사용자가 GitHub Desktop에서 작업 브랜치를 푸시하면 공유 검토본이 자동 빌드·배포됩니다. [배포 연결 및 검증](docs/review-publication.md).
 
+시장정보를 열면 Workplace Seoul의 ‘개발 중’ 자산이 먼저 표시됩니다. ‘준공 자산’으로 전환해 목록과 지도를 함께 볼 수 있습니다. [시장정보 검수](docs/local-ui-360.md#local-ui-394-시장정보의-개발중준공-자산)
+
 [전체공정 탭의 상단 너비와 검수](docs/local-ui-351.md)
 
 계약·문서 목록에서 긴 원본 경로는 한 줄로 줄여 표시하며, 복사 버튼을 누르면 전체 경로가 복사됩니다. 문서 제목을 누르면 상세와 버전 이력이 열리고, 닫으면 선택했던 목록 위치로 돌아갑니다. [계약·문서 목록과 상세 검수](docs/local-ui-360.md#local-ui-386-계약문서-목록과-문서-상세-팝업)

@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 
 const expected = ['projects', 'overview', 'cost', 'cost/detail', 'cost/benchmark', 'financing',
   'process', 'process/land', 'process/permits', 'process/permits/map', 'process/permits/actions',
-  'process/design-construction', 'process/sales', 'process/registration', 'documents', 'reports', 'partners', 'laws',
+  'process/design-construction', 'process/sales', 'process/registration', 'documents', 'reports', 'market', 'partners', 'laws',
   'laws/catalog', 'laws/search', 'feed', 'spec', 'spec/menus', 'spec/handoff', 'spec/history',
   'access', 'access/organizations', 'access/projects'];
 const directory = new URL('../dist/review/', import.meta.url);

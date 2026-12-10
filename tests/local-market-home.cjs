@@ -1,0 +1,74 @@
+const assert = require('node:assert/strict');
+const {mkdtemp, copyFile, rm} = require('node:fs/promises');
+const {join} = require('node:path');
+const {tmpdir} = require('node:os');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+
+(async () => {
+  const {startPreview} = await import('../scripts/local-preview/server.mjs');
+  const directory = await mkdtemp(join(tmpdir(), 'market-home-'));
+  let server, browser;
+  try {
+    await copyFile('deployment/review-data/workspace.json',join(directory,'original-workspace.json'));
+    server = await startPreview({port:0,directory});
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+    const page = await browser.newPage({viewport:{width:1440,height:900}});
+    // Tile requests are only for human map browsing. Exercise gestures without fetching tiles.
+    await page.route('https://tile.openstreetmap.org/**', route=>route.abort());
+    const base = process.env.MARKET_TEST_BASE || origin;
+    await page.goto(base + '/projects/');
+    const sidebar = page.locator('#sidebar');
+    await sidebar.getByRole('button',{name:'시장정보',exact:true}).click({timeout:5000});
+    await page.waitForURL('**/market/**');
+    assert.equal(await sidebar.getByRole('group',{name:'시장정보',exact:true}).getByRole('button').count(),3);
+    assert.equal(await sidebar.getByRole('group',{name:'IGIS 프로젝트 현황',exact:true}).getByRole('button',{name:'공정관리',exact:true}).count(),1);
+    const market = page.locator('.market-explorer');
+    const development = market.getByRole('button',{name:'개발 중',exact:true});
+    const completed = market.getByRole('button',{name:'준공 자산',exact:true});
+    assert.equal(await development.getAttribute('aria-pressed'),'true');
+    const rows = market.locator('.market-asset');
+    await rows.first().waitFor({timeout:30000});
+    const devCount = await rows.count();
+    assert.ok(devCount>0);
+    await rows.first().click();
+    assert.equal(await market.locator('.leaflet-popup').count(),1);
+    await completed.click();
+    await rows.filter({hasText:'파크원'}).first().waitFor();
+    const completedCount = await rows.count();
+    const search = market.getByRole('searchbox');
+    await search.fill('파크원');
+    assert.ok((await rows.allTextContents()).every(text=>text.includes('파크원')));
+    const collapse = sidebar.locator('[data-action="sidebar-toggle"]');
+    await collapse.click();
+    assert.equal(await completed.getAttribute('aria-pressed'),'true');
+    assert.equal(await search.inputValue(),'파크원');
+    await search.fill('없는사업xyz');
+    assert.equal(await rows.count(),0);
+    assert.equal(await market.locator('.leaflet-interactive').count(),0);
+    await search.fill('');
+    assert.equal(await rows.count(),completedCount);
+    await page.setViewportSize({width:390,height:844});
+    const overflow = await market.evaluate(el=>el.getBoundingClientRect().right-innerWidth);
+    assert.ok(overflow<=1,'시장정보 가로 넘침 '+overflow);
+    await page.goBack();
+    await page.waitForURL('**/projects/**');
+    await page.goto(base+'/market/');
+    await market.locator('.market-asset').first().waitFor();
+    assert.equal(await development.getAttribute('aria-pressed'),'true');
+    await page.route('**/rest/v1/**', route=>route.abort());
+    await page.reload();
+    const retry = market.getByRole('button',{name:'다시 불러오기'});
+    await retry.waitFor();
+    assert.equal(await rows.count(),0);
+    await page.unroute('**/rest/v1/**');
+    await retry.click();
+    await rows.first().waitFor({timeout:30000});
+    assert.equal(await rows.count(),devCount);
+    console.log({development:devCount,completed:completedCount,mobileOverflow:overflow});
+  } finally {
+    await browser?.close();
+    if(server) await new Promise(resolve=>server.close(resolve));
+    await rm(directory,{recursive:true,force:true});
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});

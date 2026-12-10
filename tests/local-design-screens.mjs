@@ -66,7 +66,7 @@ try {
   }
   assert.equal(await page.locator('.studio-bar,#studio-tools').count(),0);
  };
- await open('portfolio','전체 프로젝트 현황');
+ await open('portfolio','IGIS 프로젝트 현황');
  await page.getByRole('heading',{name:'프로젝트 목록',exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'검색조건 초기화',exact:true}).count(),1);
  await page.getByRole('button',{name:'+ 프로젝트 추가',exact:true}).click();
@@ -183,13 +183,13 @@ try {
  const rail=page.locator('#sidebar');
  await rail.getByRole('button',{name:'메뉴 펼치기',exact:true}).waitFor();
  await page.waitForFunction(()=>document.getElementById('sidebar').getBoundingClientRect().width===56);
- assert.equal(await rail.locator('.nav-btn').count(),12);
- assert.equal(await rail.locator('[data-view="law"] + [data-view="feed"]').count(),1);
- const firstMenu=rail.getByRole('button',{name:'전체 프로젝트 현황',exact:true});
+ assert.equal(await rail.locator('.nav-btn').count(),13);
+ assert.equal(await rail.locator('.studio-market-nav + [data-view="feed"]').count(),1);
+ const firstMenu=rail.getByRole('button',{name:'IGIS 프로젝트 현황',exact:true});
  await firstMenu.focus();
  const railTip=page.locator('.studio-rail-tooltip');
  await railTip.waitFor({state:'visible'});
- assert.equal(await railTip.innerText(),'전체 프로젝트 현황');
+ assert.equal(await railTip.innerText(),'IGIS 프로젝트 현황');
  assert.equal(await railTip.evaluate(el=>getComputedStyle(el).borderTopWidth),'4px');
  await page.keyboard.press('Escape');
  await railTip.waitFor({state:'hidden'});

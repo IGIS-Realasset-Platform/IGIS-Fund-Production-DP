@@ -27,7 +27,7 @@ const routes=[
  ['process/permits/map','permit','permits',true,'map'],['process/permits/actions','permit','permits',true,'actions'],
  ['process/design-construction','permit','design-construction',true],
  ['process/sales','permit','sales',true],['process/registration','permit','registration',true],
- ['documents','document','contracts',true],['reports','report','generate',true],['partners','company'],
+ ['documents','document','contracts',true],['reports','report','generate',true],['market','market'],['partners','company'],
  ['laws','law','recent'],['laws/catalog','law','catalog'],['laws/search','law','search'],['feed','feed'],
  ['spec','spec','design'],['spec/menus','spec','menus'],['spec/handoff','spec','handoff'],['spec/history','spec','history'],
  ['access','settings','people'],['access/organizations','settings','organizations'],['access/projects','settings','projects'],
@@ -59,6 +59,20 @@ try{
 
  await page.goto(base);
  await matches(page,'projects/','portfolio');
+ await page.getByRole('heading',{name:'IGIS 프로젝트 현황',exact:true}).waitFor();
+ const rail=page.locator('#sidebar .nav');
+ assert.deepEqual(await rail.locator('.studio-project-nav [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
+  ['portfolio','overview','cost','finance','permit','document','report']);
+ assert.deepEqual(await rail.locator('.studio-market-nav [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
+  ['market','company','law']);
+ assert.equal(await rail.locator('.studio-market-nav + [data-view="feed"]').count(),1);
+ await rail.getByRole('button',{name:'시장정보',exact:true}).click();
+ await matches(page,'market/','market');
+ await page.reload();
+ await page.getByRole('heading',{name:'시장정보',exact:true}).waitFor();
+ await page.goBack();
+ await matches(page,'projects/','portfolio');
+
  for(const [path,view,tab,project,layout] of routes){
   const query=project?'?project='+id:view==='feed'?'?screen=feed':'';
   await page.goto(base+path+'/'+query);
@@ -134,7 +148,7 @@ try{
   if(localServer)await new Promise(resolve=>localServer.close(resolve));
   await rm(fixture,{recursive:true,force:true});
  }
- console.log('28개 정적 주소, 사업·하위 탭 복원, 브라우저 이동·편집 보호, 이전 Feed 주소 및 로컬 직접 주소 확인');
+ console.log(routes.length+'개 정적 주소, 사업·하위 탭 복원, 브라우저 이동·편집 보호, 이전 Feed 주소 및 로컬 직접 주소 확인');
 }finally{
  await browser?.close();
  await new Promise(resolve=>server.close(resolve));
