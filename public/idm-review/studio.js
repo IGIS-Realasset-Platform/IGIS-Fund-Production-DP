@@ -375,7 +375,6 @@ const navSymbols={
  permit:'<path d="M8 5H6.5A2.5 2.5 0 0 0 4 7.5v11A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-11A2.5 2.5 0 0 0 17.5 5H16m-7.5 8 2.3 2.4 4.7-5"/><rect class="nav-icon-fill" x="8" y="3" width="8" height="4" rx="2"/>',
  document:'<path d="M8 6H5.5A2.5 2.5 0 0 0 3 8.5v9A2.5 2.5 0 0 0 5.5 20H14a2 2 0 0 0 2-2v-1"/><rect x="8" y="3" width="13" height="14" rx="3"/><path d="M12 8h5m-5 4h4"/>',
  report:'<rect x="4.5" y="3" width="15" height="18" rx="3"/><path d="M8.5 16v-3m3.5 3V8m3.5 8v-5"/>',
- 'market-overview':'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
  market:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16"/>',
  company:'<path d="M5 14v-1.5a7 7 0 0 1 14 0V14m-7-8.5v4m-3-3.2v4m6-4v4"/><rect class="nav-icon-fill" x="3" y="14" width="18" height="4" rx="2"/>',
  law:'<path d="M12 3v17m-4 0h8M5 7h14M6 7l-3 6h6L6 7Zm12 0-3 6h6l-3-6ZM3 13a3 3 0 0 0 6 0m6 0a3 3 0 0 0 6 0"/>',
@@ -462,13 +461,15 @@ function organizeNavigation(nav,topbarSelect){
  const portfolio=buttons.get('portfolio');
  if(portfolio)group.prepend(portfolio);
  nav.prepend(group);
- const marketHome=buttons.get('market-overview');
- if(marketHome){
+ if(buttons.has('market')){
   const marketGroup=document.createElement('div');
   marketGroup.className='studio-market-nav';
   marketGroup.setAttribute('role','group');
   marketGroup.setAttribute('aria-label',screens['market-overview'].navLabel);
-  marketGroup.append(marketHome);
+  const heading=document.createElement('h2');
+  heading.className='studio-market-heading';
+  heading.textContent=screens['market-overview'].navLabel;
+  marketGroup.append(heading);
   for(const view of ['market','company','law']){
    if(buttons.has(view))marketGroup.append(buttons.get(view));
   }
@@ -488,10 +489,9 @@ function decorateNavigation(){
  const brand=document.querySelector('#sidebar .brand-name');
  if(brand)brand.textContent='IDM 개발사업관리';
  const nav=document.querySelector('#sidebar .nav');
- for(const view of ['market-overview','market']){
-  if(!nav||!App.canUseView(view)||nav.querySelector(`[data-view="${view}"]`))continue;
-  const active=App.ui.view===view?' active':'';
-  nav.insertAdjacentHTML('beforeend',`<button type="button" class="nav-btn${active}" data-action="go" data-view="${view}"><span class="nav-text">${App.esc(screens[view].navLabel || screens[view].title)}</span></button>`);
+ if(nav&&App.canUseView('market')&&!nav.querySelector('[data-view="market"]')){
+  const active=App.ui.view==='market'?' active':'';
+  nav.insertAdjacentHTML('beforeend',`<button type="button" class="nav-btn${active}" data-action="go" data-view="market"><span class="nav-text">${App.esc(screens.market.title)}</span></button>`);
  }
  const law=nav?.querySelector?.('[data-view="law"]');
  if(law?.insertAdjacentHTML&&!nav.querySelector('[data-view="feed"]')){

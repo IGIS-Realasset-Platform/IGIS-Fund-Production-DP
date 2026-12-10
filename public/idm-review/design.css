@@ -74,8 +74,10 @@
  .dp-app .nav-text{min-width:0}
  .dp-app :is(.studio-project-nav,.studio-market-nav){display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-block:6px;padding:6px;border-radius:12px;background:#dfe2e8}
  .dp-app .studio-project-nav .nav-btn{padding-inline-start:20px}
- .dp-app .studio-market-nav .nav-btn{padding-inline-start:8px}
- .dp-app:not(.studio-icon-rail) :is(.studio-project-nav,.studio-market-nav) > .nav-btn:first-child{padding-inline-start:8px;font-weight:700}
+ .dp-app .studio-market-nav{--market-menu-inset:8px}
+ .dp-app .studio-market-nav .nav-btn{padding-inline-start:var(--market-menu-inset)}
+ .dp-app .studio-market-heading{margin:0;padding:6px var(--market-menu-inset);color:var(--ink);font-size:14px;font-weight:700;line-height:20px}
+ .dp-app:not(.studio-icon-rail) .studio-project-nav > .nav-btn:first-child{padding-inline-start:8px;font-weight:700}
  .dp-app:not(.studio-icon-rail) :is(.studio-project-nav,.studio-market-nav) .nav-btn:hover{background:#d8dce5}
  .dp-app:not(.studio-icon-rail) :is(.studio-project-nav,.studio-market-nav) .nav-btn.active{background:#d2d7e2}
  .dp-app .studio-project-picker{position:relative;min-width:0}
@@ -114,7 +116,7 @@
   .dp-app.studio-rail-ready{transition:grid-template-columns 180ms cubic-bezier(.2,.7,.2,1)}
  }
  .studio-icon-rail .brand{justify-content:center;padding-inline:0}
- .studio-icon-rail :is(.brand-name,.nav-text,.notification-label,.studio-project-picker){display:none}
+ .studio-icon-rail :is(.brand-name,.nav-text,.notification-label,.studio-project-picker,.studio-market-heading){display:none}
  .dp-app.studio-icon-rail .brand .sidebar-toggle::after{left:0;right:auto}
  .studio-icon-rail .nav{padding-top:0}
  .studio-icon-rail :is(.nav-btn,.notification-trigger){justify-content:center;padding-inline:0}
