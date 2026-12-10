@@ -1,4 +1,5 @@
 export const pageRoutes = [
+ {path:'home',view:'home'},
  {path:'projects',view:'portfolio'},
  {path:'overview',view:'overview',project:true},
  {path:'cost',view:'cost',tab:'overview',project:true},

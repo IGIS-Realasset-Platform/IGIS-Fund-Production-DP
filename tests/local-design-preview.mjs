@@ -96,6 +96,10 @@ try {
  assert.deepEqual(await get(),initial);
  const html=await fetch(origin);
  assert.match(html.headers.get('Content-Security-Policy'),/connect-src 'self'/);
+ assert.doesNotMatch(html.headers.get('Content-Security-Policy'),/supabase|naver|pstatic/);
+ assert.equal(html.headers.get('Content-Security-Policy').match(/frame-src ([^;]+)/)?.[1],
+  "'self' blob: https://this8369.github.io/workplace-seoul/");
+ assert.equal((await fetch(origin+'/workplace-market/')).status,404);
  const page=await html.text();
  assert.match(page,/로컬 디자인 작업실/);
  assert.doesNotMatch(page, /id="studio-tools"|class="studio-bar"/);

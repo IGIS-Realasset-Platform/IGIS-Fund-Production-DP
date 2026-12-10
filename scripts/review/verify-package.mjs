@@ -3,7 +3,6 @@ import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve,join,dirname,relative} from 'node:path';
 import {pageRoutes} from '../local-preview/page-routes.js';
-import {leafletFiles} from '../local-preview/market-assets.mjs';
 const directory=resolve(process.argv[2]||'dist/review');
 const read=name=>readFile(join(directory,name));
 const version=JSON.parse(await read('review-version.json'));
@@ -24,7 +23,11 @@ for(const name of await readdir(directory,{recursive:true})){
 }
 assert.equal(actual.length,Object.keys(version.files).length+1);
 for(const {path} of pageRoutes)assert(version.files[path+'/index.html'],'페이지 진입 파일 누락: '+path);
-for(const name of ['market.js','market-data.js','market.css',...Object.keys(leafletFiles)])assert(version.files[name],'시장정보 리소스 누락: '+name);
+for(const name of ['market.js','market.css'])assert(version.files[name],'시장정보 리소스 누락: '+name);
+assert((await read('market.js')).toString().includes('https://this8369.github.io/workplace-seoul/'),'시장정보 원본 주소 누락');
+const frameSources=(await read('index.html')).toString().match(/frame-src ([^;"]+)/)?.[1];
+assert.equal(frameSources,"'self' blob: https://this8369.github.io/workplace-seoul/");
+assert(!Object.keys(version.files).some(name=>name.startsWith('workplace-market/')),'공식 페이지 대신 사용할 로컬 지도 복사본이 남아 있습니다.');
 assert(version.files['page-routes.js'],'페이지 주소 모듈 누락');
 for(const name of ['index.html','review-config.js','review-client.js','studio.js','issues.js','finance-overview.js','finance-capital.js','finance-stage-fields.js','finance-milestones.js','finance-stage-editor-ui.js','finance-stage-editor-model.js','local-account-photo.png','work-feed/account-avatar.png','review-data/access-screen-capture.json','review-data/stakeholders.json'])assert(version.files[name],name);
 const workspace=await read('review-data/workspace.json');assert.equal(hash(workspace),version.workspaceSha256);

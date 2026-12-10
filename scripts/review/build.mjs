@@ -2,10 +2,9 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile,writeFile,mkdir,copyFile,readdir,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {resolve,join,dirname} from 'node:path';
+import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pageRoutes} from '../local-preview/page-routes.js';
-import {leafletFiles} from '../local-preview/market-assets.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const args=process.argv.slice(2),option=name=>{const n=args.indexOf(name);return n<0?null:args[n+1];};
 const output=resolve(option('--out')||join(root,'dist/review'));
@@ -31,9 +30,10 @@ await mkdir(output,{recursive:true});await mkdir(join(output,'review-data'),{rec
 try{
  const generated=join(work,'platform.html');
  execFileSync(process.execPath,['scripts/build-deployment.mjs','--cloud','--local-qa','--out',generated,'--icons','src/assets/nav-icons.json'],{cwd:root,stdio:'pipe'});
- const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' blob: https://hakttwxctqfxcqbwdavw.supabase.co/rest/v1/; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
+ const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
  const meta='<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="'+csp+'">';
- const html=(await read(generated)).replace('<head>','<head>'+meta).replace('<title>','<title>로컬 디자인 작업실 · ')
+ const appMeta=meta.replace("frame-src 'self' blob:","frame-src 'self' blob: https://this8369.github.io/workplace-seoul/");
+ const html=(await read(generated)).replace('<head>','<head>'+appMeta).replace('<title>','<title>로컬 디자인 작업실 · ')
   .replace('</head>','<link rel="stylesheet" href="./design.css"><script src="./review-config.js"></script><script src="./review-client.js"></script></head>')
   .replace(/<\/body><\/html>$/,'<script type="module" src="./studio.js"></script></body></html>');
  await writeFile(join(output,'index.html'),html);await writeFile(join(output,'.nojekyll'),'');
@@ -58,11 +58,6 @@ location.replace(url);
  await copyFile(join(root,'scripts/review/review-client.js'),join(output,'review-client.js'));
  for(const name of Object.keys(manifest.files).filter(name=>name.endsWith('.json')))await copyFile(join(data,name),join(output,'review-data',name));
  await copyFile(join(data,'account-photo.png'),join(output,'local-account-photo.png'));
- for(const [name,[source]] of Object.entries(leafletFiles)){
-  const destination=join(output,name);
-  await mkdir(dirname(destination),{recursive:true});
-  await copyFile(join(root,'node_modules/leaflet',source),destination);
- }
  for(const name of (await readdir(studio)).filter(name=>/\.(?:js|css|woff2)$/.test(name)||name==='Inter-OFL.txt')){
   if(name.endsWith('.woff2')||name==='Inter-OFL.txt'){await copyFile(join(studio,name),join(output,name));continue;}
   let text=await read(join(studio,name));
@@ -79,6 +74,11 @@ location.replace(url);
  feed=feed.replaceAll('igis-design-work-feed','igis-review-feed-'+manifest.seedHash)
   .replaceAll('"/work-feed/default_avatar.svg"','"./default_avatar.svg"').replaceAll('"/work-feed/account-avatar"','"./account-avatar.png"');
  await writeFile(join(output,'work-feed/app.js'),feed);await copyFile(join(data,'feed/app.css'),join(output,'work-feed/app.css'));
+ // Remove retired map assets left by incremental builds in the same output directory.
+ for(const name of ['market-data.js','market-leaflet.js','market-leaflet.css','leaflet-LICENSE.txt',
+  ...['layers.png','layers-2x.png','marker-icon.png','marker-icon-2x.png','marker-shadow.png'].map(file=>'images/'+file)]){
+  await rm(join(output,name),{force:true});
+ }
  const files={};for(const name of (await readdir(output,{recursive:true})).sort()){
   if(name==='review-version.json')continue;
   let bytes;try{bytes=await readFile(join(output,name));}catch(error){if(error.code==='EISDIR')continue;throw error;}

@@ -1,7 +1,5 @@
 (() => {
  const assetFetch=window.fetch.bind(window);
- const marketTables=new Set(['catalog_buildings','catalog_complexes','catalog_developments','districts']
-  .map(table=>'/rest/v1/'+table));
  const base=new URL('.',document.currentScript.src);
  const config=window.__IDM_REVIEW__;
  if(!config?.seedHash)throw Error('검토 자료 버전을 확인해 주세요.');
@@ -100,12 +98,7 @@
  window.fetch=async (input,options)=>{
   const request=new Request(input,options);
   const url=new URL(request.url);
-  if(url.origin!==location.origin){
-   if(request.method==='GET'&&url.origin==='https://hakttwxctqfxcqbwdavw.supabase.co'&&marketTables.has(url.pathname)){
-    return assetFetch(new Request(request,{credentials:'omit',redirect:'error'}));
-   }
-   return json({error:'REVIEW_ONLY'},403);
-  }
+  if(url.origin!==location.origin)return json({error:'REVIEW_ONLY'},403);
   if(!url.pathname.startsWith('/api/')){
    return url.pathname.startsWith(base.pathname)?assetFetch(request):json({error:'REVIEW_ONLY'},403);
   }

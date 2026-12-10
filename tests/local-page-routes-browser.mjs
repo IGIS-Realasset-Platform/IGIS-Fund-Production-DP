@@ -20,7 +20,7 @@ const server=http.createServer(async(req,res)=>{
 });
 const id='TEST-20261016-B';
 const routes=[
- ['projects','portfolio'],['overview','overview','',true],['cost','cost','overview',true],
+ ['home','home'],['projects','portfolio'],['overview','overview','',true],['cost','cost','overview',true],
  ['cost/detail','cost','detail',true],['cost/benchmark','cost','benchmark',true],
  ['financing','finance','loans',true],['process','permit','construction',true],
  ['process/land','permit','land',true],['process/permits','permit','permits',true,'list'],
@@ -58,18 +58,38 @@ try{
  }
 
  await page.goto(base);
+ await matches(page,'home/','home');
+ const rail=page.locator('#sidebar .nav');
+ const home=rail.getByRole('button',{name:'홈',exact:true});
+ assert.equal(await rail.locator(':scope > :first-child').getAttribute('data-view'),'home');
+ assert.equal(await home.getAttribute('aria-current'),'page');
+ const placeholder=page.getByText('구축중',{exact:true});
+ await placeholder.waitFor();
+ assert.equal((await page.locator('#content').innerText()).trim(),'구축중');
+ const offset=await placeholder.evaluate(element=>{
+  const marker=element.getBoundingClientRect(),parent=element.closest('.main-scroll');
+  const area=parent.getBoundingClientRect();
+  return [marker.left+marker.width/2-area.left-parent.clientWidth/2,marker.top+marker.height/2-area.top-parent.clientHeight/2];
+ });
+ assert(offset.every(value=>Math.abs(value)<=1),'홈 본문 가운데 정렬 '+offset);
+ await rail.getByRole('button',{name:'IGIS 프로젝트 현황',exact:true}).click();
  await matches(page,'projects/','portfolio');
  await page.getByRole('heading',{name:'IGIS 프로젝트 현황',exact:true}).waitFor();
- const rail=page.locator('#sidebar .nav');
  assert.deepEqual(await rail.locator('.studio-project-nav [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
   ['portfolio','overview','cost','finance','permit','document','report']);
- assert.deepEqual(await rail.locator('.studio-market-nav [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
-  ['market','company','law']);
- assert.equal(await rail.locator('.studio-market-nav + [data-view="feed"]').count(),1);
+ assert.deepEqual(await rail.locator(':scope > [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
+  ['home','market','company','law','feed']);
  await rail.getByRole('button',{name:'시장정보',exact:true}).click();
  await matches(page,'market/','market');
  await page.reload();
- await page.getByRole('heading',{name:'시장정보',exact:true}).waitFor();
+ await matches(page,'market/','market');
+ await page.goBack();
+ await matches(page,'projects/','portfolio');
+
+ await home.click();
+ await matches(page,'home/','home');
+ await page.reload();
+ await placeholder.waitFor();
  await page.goBack();
  await matches(page,'projects/','portfolio');
 

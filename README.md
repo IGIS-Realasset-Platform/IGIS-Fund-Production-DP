@@ -10,7 +10,7 @@
 
 REVIEW-PREVIEW-04: 작업 저장소는 `IGIS-Realasset-Platform/IGIS-Fund-Production-DP`, 브랜치는 `codex/idm-ui-review`입니다. 에이전트는 최신 로컬 자료 포함·검증·커밋까지만 합니다. 사용자가 GitHub Desktop에서 작업 브랜치를 푸시하면 공유 검토본이 자동 빌드·배포됩니다. [배포 연결 및 검증](docs/review-publication.md).
 
-시장정보를 열면 Workplace Seoul의 ‘개발 중’ 자산이 먼저 표시됩니다. ‘준공 자산’으로 전환해 목록과 지도를 함께 볼 수 있습니다. [시장정보 검수](docs/local-ui-360.md#local-ui-394-시장정보의-개발중준공-자산)
+처음 열리는 홈은 ‘구축중’으로 표시합니다. 기존 프로젝트 목록과 사업비·현안은 ‘IGIS 프로젝트 현황’에서 확인합니다. ‘시장정보’를 누르면 공식 Workplace Seoul 지도가 ‘실물+개발’로 열리고 원본 화면에서 ‘개발중’ 또는 ‘실물’을 선택할 수 있습니다. ‘시공사·협력사’와 ‘법령 변경 내역’은 각각 사이드바에서 직접 엽니다. [홈·시장정보 검수](docs/local-ui-360.md#local-ui-395-홈과-workplace-seoul-시장정보-화면)
 
 [전체공정 탭의 상단 너비와 검수](docs/local-ui-351.md)
 
