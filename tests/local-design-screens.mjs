@@ -185,11 +185,11 @@ try {
  await page.waitForFunction(()=>document.getElementById('sidebar').getBoundingClientRect().width===56);
  assert.equal(await rail.locator('.nav-btn').count(),15);
  assert.equal(await rail.locator('.studio-market-nav + [data-view="feed"]').count(),1);
- const firstMenu=rail.getByRole('button',{name:'IGIS 프로젝트 현황',exact:true});
+ const firstMenu=rail.getByRole('button',{name:'IGIS 프로젝트 관리',exact:true});
  await firstMenu.focus();
  const railTip=page.locator('.studio-rail-tooltip');
  await railTip.waitFor({state:'visible'});
- assert.equal(await railTip.innerText(),'IGIS 프로젝트 현황');
+ assert.equal(await railTip.innerText(),'IGIS 프로젝트 관리');
  assert.equal(await railTip.evaluate(el=>getComputedStyle(el).borderTopWidth),'4px');
  await page.keyboard.press('Escape');
  await railTip.waitFor({state:'hidden'});

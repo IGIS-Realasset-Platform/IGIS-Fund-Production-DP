@@ -10,7 +10,7 @@ import('./finance-milestones.js').then(({installMilestoneCapture})=>installMiles
 
 const screens={
  'home':{view:'home',title:'홈',decorate:()=>{}},
- 'portfolio':{view:'portfolio',tab:'',title:'IGIS 프로젝트 현황',decorate:(app,content)=>{decoratePortfolio(app,content);decorateIssues(app,content);}},
+ 'portfolio':{view:'portfolio',tab:'',title:'IGIS 프로젝트 현황',navLabel:'IGIS 프로젝트 관리',decorate:(app,content)=>{decoratePortfolio(app,content);decorateIssues(app,content);}},
  'overview':{view:'overview',tab:'',decorate:decorateOverview},
  'cost-overview':{view:'cost',tab:'overview',decorate:decorateCostOverview},
  'cost-detail':{view:'cost',tab:'detail',decorate:decorateCostDetail},
@@ -18,7 +18,7 @@ const screens={
  'land':{view:'permit',tab:'land',decorate:decorateLand},
  'permits':{view:'permit',tab:'permits',decorate:decoratePermits},
  'finance':{view:'finance',tab:'loans',decorate:decorateFinanceScreen},
- 'market-overview':{view:'market-overview',title:'시장·섹터 정보',decorate:()=>{}},
+ 'market-overview':{view:'market-overview',title:'시장·섹터 정보',navLabel:'시장 & 섹터',decorate:()=>{}},
  'market':{view:'market',title:'Project MAP',decorate:decorateMarket},
  'feed':{view:'feed',tab:'',title:'논의·협업 Feed',decorate:()=>{}},
 };
@@ -421,7 +421,7 @@ const projectViews=Object.keys(projectMenus);
 function organizeNavigation(nav,topbarSelect){
  if(!topbarSelect||nav.querySelector('.studio-project-nav'))return;
  const buttons=new Map([...nav.querySelectorAll('.nav-btn')].map(button=>[button.dataset.view,button]));
- for(const [view,name] of Object.entries({portfolio:screens.portfolio.title,...projectMenus,law:'법령 변경 내역'})){
+ for(const [view,name] of Object.entries({portfolio:screens.portfolio.navLabel,...projectMenus,law:'법령 변경 내역'})){
   const label=buttons.get(view)?.querySelector('.nav-text');
   if(label)label.textContent=name;
  }
@@ -429,7 +429,7 @@ function organizeNavigation(nav,topbarSelect){
  const group=document.createElement('div');
  group.className='studio-project-nav';
  group.setAttribute('role','group');
- group.setAttribute('aria-label',screens.portfolio.title);
+ group.setAttribute('aria-label',screens.portfolio.navLabel);
  const select=topbarSelect.cloneNode(true);
  select.id='sidebar-project-select';
  select.className='studio-project-select';
@@ -467,7 +467,7 @@ function organizeNavigation(nav,topbarSelect){
   const marketGroup=document.createElement('div');
   marketGroup.className='studio-market-nav';
   marketGroup.setAttribute('role','group');
-  marketGroup.setAttribute('aria-label',screens['market-overview'].title);
+  marketGroup.setAttribute('aria-label',screens['market-overview'].navLabel);
   marketGroup.append(marketHome);
   for(const view of ['market','company','law']){
    if(buttons.has(view))marketGroup.append(buttons.get(view));
@@ -491,7 +491,7 @@ function decorateNavigation(){
  for(const view of ['market-overview','market']){
   if(!nav||!App.canUseView(view)||nav.querySelector(`[data-view="${view}"]`))continue;
   const active=App.ui.view===view?' active':'';
-  nav.insertAdjacentHTML('beforeend',`<button type="button" class="nav-btn${active}" data-action="go" data-view="${view}"><span class="nav-text">${screens[view].title}</span></button>`);
+  nav.insertAdjacentHTML('beforeend',`<button type="button" class="nav-btn${active}" data-action="go" data-view="${view}"><span class="nav-text">${App.esc(screens[view].navLabel || screens[view].title)}</span></button>`);
  }
  const law=nav?.querySelector?.('[data-view="law"]');
  if(law?.insertAdjacentHTML&&!nav.querySelector('[data-view="feed"]')){

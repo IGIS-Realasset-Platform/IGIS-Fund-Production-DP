@@ -79,12 +79,28 @@ try{
   assert.equal(await page.locator('iframe.workplace-market-frame').count(),0);
  }
  await checkDashboard();
- await rail.getByRole('button',{name:'IGIS 프로젝트 현황',exact:true}).click();
+ const groups=rail.locator('.studio-project-nav, .studio-market-nav');
+ assert.deepEqual(await groups.evaluateAll(items=>items.map(group=>group.getAttribute('aria-label'))),
+  ['IGIS 프로젝트 관리','시장 & 섹터'],'두 대메뉴의 접근성 이름');
+ async function checkMenuTextSizes(){
+  const rows=await groups.evaluateAll(items=>items.map(group=>
+   Array.from(group.querySelectorAll(':scope > .nav-btn .nav-text'),label=>({
+    text:label.textContent,size:getComputedStyle(label).fontSize,width:label.getBoundingClientRect().width,
+   }))
+  ));
+  assert.deepEqual(rows.map(group=>group.length),[7,4]);
+  for(const group of rows)for(const label of group){
+   assert(label.width>0,label.text+' 메뉴 글자 표시');
+   assert.equal(label.size,'14px',label.text+' 메뉴 글자 크기');
+  }
+ }
+ await checkMenuTextSizes();
+ await rail.getByRole('button',{name:'IGIS 프로젝트 관리',exact:true}).click();
  await matches(page,'projects/','portfolio');
  await page.getByRole('heading',{name:'IGIS 프로젝트 현황',exact:true}).waitFor();
  assert.deepEqual(await rail.locator('.studio-project-nav [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
   ['portfolio','overview','cost','finance','permit','document','report']);
- const marketGroup=rail.getByRole('group',{name:'시장·섹터 정보',exact:true});
+ const marketGroup=rail.getByRole('group',{name:'시장 & 섹터',exact:true});
  assert.deepEqual(await marketGroup.locator(':scope > [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
   ['market-overview','market','company','law']);
  assert.equal(await rail.locator('.studio-market-nav + [data-view="feed"]').count(),1);
@@ -96,16 +112,22 @@ try{
   for(const position of positions.slice(1))assert.deepEqual(position,positions[0],'시장 메뉴의 아이콘과 텍스트 시작 위치');
  }
  await checkMarketMenuAlignment();
- const marketDashboard=marketGroup.getByRole('button',{name:'시장·섹터 정보',exact:true});
+ const marketDashboard=marketGroup.getByRole('button',{name:'시장 & 섹터',exact:true});
  await marketDashboard.click();
  await matches(page,'market/overview/','market-overview');
  assert.equal(await marketDashboard.getAttribute('aria-current'),'page');
+ assert.equal(await page.locator('#content h1').textContent(),'시장·섹터 정보');
  await checkDashboard();
  await page.reload();
  await matches(page,'market/overview/','market-overview');
  const originalSize=page.viewportSize();
  await page.setViewportSize({width:390,height:844});
  await checkDashboard();
+ const reopen=page.locator('#topbar [data-action="sidebar-toggle"]');
+ const wasHidden=await rail.isHidden();
+ if(wasHidden)await reopen.click();
+ await checkMenuTextSizes();
+ if(wasHidden)await page.locator('#sidebar [data-action="sidebar-toggle"]').click();
  await page.setViewportSize(originalSize);
  const mapButton=marketGroup.getByRole('button',{name:'Project MAP',exact:true});
  await mapButton.click();

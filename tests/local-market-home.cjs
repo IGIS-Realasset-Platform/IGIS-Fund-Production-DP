@@ -19,7 +19,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     page.on('response', response => { if (/oapi\.map\.naver\.com\/v3\/auth\?/.test(response.url())) authorizations.push(response.status()); });
     await page.goto(base + '/projects/');
     const sidebar = page.locator('#sidebar');
-    const marketGroup = sidebar.getByRole('group',{name:'시장·섹터 정보',exact:true});
+    const marketGroup = sidebar.getByRole('group',{name:'시장 & 섹터',exact:true});
     const marketButton = marketGroup.getByRole('button',{name:'Project MAP',exact:true});
     await marketButton.click();
     await page.waitForURL('**/market/**');

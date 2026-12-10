@@ -10,7 +10,9 @@
 
 REVIEW-PREVIEW-04: 작업 저장소는 `IGIS-Realasset-Platform/IGIS-Fund-Production-DP`, 브랜치는 `codex/idm-ui-review`입니다. 에이전트는 최신 로컬 자료 포함·검증·커밋까지만 합니다. 사용자가 GitHub Desktop에서 작업 브랜치를 푸시하면 공유 검토본이 자동 빌드·배포됩니다. [배포 연결 및 검증](docs/review-publication.md).
 
-홈과 ‘시장·섹터 정보’ 대시보드에는 ‘구축중’이 표시됩니다. 프로젝트 목록과 사업비·현안은 ‘IGIS 프로젝트 현황’에서 확인합니다. Project MAP은 ‘개발중’으로 열리고, Workplace Seoul을 직접 열면 ‘실물+개발’이 선택됩니다. 두 경로 모두 지도에서 필터를 바꿀 수 있습니다. ‘시공사·협력사’와 ‘법령 변경 내역’도 같은 박스에서 각각 열 수 있습니다. [Project MAP 초기 필터 검수](docs/component-review-matrix.md#local-ui-398-project-map-진입-시-개발중-필터)
+왼쪽 메뉴 ‘IGIS 프로젝트 관리’에서 프로젝트 목록과 사업비·현안을 확인합니다. ‘시장 & 섹터’ 아래에는 Project MAP, 시공사·협력사, 법령 변경 내역이 있습니다. 홈과 시장 대시보드 본문에는 ‘구축중’이 표시됩니다. [사이드바 대메뉴 검수](docs/component-review-matrix.md#local-ui-400-사이드바-대메뉴)
+
+Project MAP은 ‘개발중’으로 열리고, Workplace Seoul을 직접 열면 ‘실물+개발’이 선택됩니다. 두 경로 모두 지도에서 필터를 바꿀 수 있습니다. [Project MAP 초기 필터 검수](docs/component-review-matrix.md#local-ui-398-project-map-진입-시-개발중-필터)
 
 [전체공정 탭의 상단 너비와 검수](docs/local-ui-351.md)
 
