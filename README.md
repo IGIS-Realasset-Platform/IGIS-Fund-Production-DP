@@ -14,7 +14,7 @@ REVIEW-PREVIEW-04: 작업 저장소는 `IGIS-Realasset-Platform/IGIS-Fund-Produc
 
 ‘시장 & 섹터’ 아래의 Project MAP, 시공사·협력사, 법령 변경 내역은 각각의 화면을 엽니다. 시장 대시보드에서 ‘구축중’을 표시합니다. [사이드바 시장 그룹 검수](docs/component-review-matrix.md#local-ui-402-사이드바-시장-그룹-제목)
 
-Project MAP은 ‘개발중’으로 열리고, Workplace Seoul을 직접 열면 ‘실물+개발’이 선택됩니다. 두 경로 모두 지도에서 필터를 바꿀 수 있습니다. [Project MAP 초기 필터 검수](docs/component-review-matrix.md#local-ui-398-project-map-진입-시-개발중-필터)
+Project MAP은 ‘개발중’으로 열리고, Workplace Seoul을 직접 열면 ‘실물+개발’이 선택됩니다. 두 지도 모두 이지스 자산의 가상 펀드 정보는 로그인 없이 볼 수 있습니다. 이지스 자산 유형은 목록 위에서 선택합니다. [지도 검수](docs/component-review-matrix.md#local-ui-405-두-지도-이지스-자산정보-조회) [Project MAP 초기 필터 검수](docs/component-review-matrix.md#local-ui-398-project-map-진입-시-개발중-필터)
 
 [전체공정 탭의 상단 너비와 검수](docs/local-ui-351.md)
 

@@ -40,19 +40,51 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       return source;
     }
     const sourceAddress=await checkInitialFilter();
+    async function checkSample(scope) {
+      const card=scope.locator('.building-card:has(.igis-badge)').first();
+      await card.locator('.card-main').click({timeout:15000});
+      await scope.locator('.igis-detail-trigger').first().waitFor({timeout:15000});
+      const currentTower=scope.locator('.complex-tabs [aria-selected="true"]');
+      const tower=await currentTower.count() ? await currentTower.getAttribute('aria-controls') : null;
+      const detail=tower ? scope.locator('#'+tower) : scope;
+      const trigger=detail.locator('.igis-detail-trigger').first();
+      const panel=scope.locator('.igis-side-panel');
+      if(!await panel.isVisible()) await trigger.click();
+      await scope.locator('.igis-side-panel, dialog.igis-login[open]').first().waitFor();
+      assert.equal(await scope.locator('dialog.igis-login[open], .igis-panel-locked').count(),0,'가상 펀드 조회는 로그인 불필요');
+      await panel.locator('.igis-sample-summary').waitFor();
+      if(tower) {
+        assert.equal(await currentTower.getAttribute('aria-controls'),tower);
+        assert(await scope.locator('.asset-detail-layout').evaluate(el=>el.querySelector('.asset-detail-main').clientWidth<=el.clientWidth),'모바일 이지스 패널이 동별 상세의 폭을 늘리지 않아야 함');
+      }
+      for(const name of ['투자·대출','임대·운영','평가·이력','펀드 개요']){
+        const tab=panel.getByRole('button',{name,exact:true});
+        await tab.click();
+        assert.equal(await tab.getAttribute('aria-pressed'),'true');
+      }
+      await panel.locator('.igis-panel-close').press('Escape');
+      await panel.waitFor({state:'hidden'});
+      if(tower) assert.equal(await currentTower.getAttribute('aria-controls'),tower);
+      await trigger.click();
+      await panel.locator('.igis-sample-summary').waitFor();
+      assert.equal(await scope.locator('dialog.igis-login[open]').count(),0);
+      await panel.locator('.igis-panel-close').click();
+      await detail.getByRole('button',{name:'상세 닫기',exact:true}).first().click();
+    }
     async function checkAssetCategory(scope, openList) {
       const toggle = scope.getByRole('button',{name:'이지스 자산 보기',exact:true});
       await toggle.click();
       if(openList) await openList();
       const heading = scope.locator('.results-heading');
       const type = heading.getByRole('button',{name:'이지스 자산 유형: 전체',exact:true});
-      await type.waitFor();
+      await type.waitFor({timeout:5000});
       assert.equal(await type.count(),1,'이지스 유형은 오피스 목록 상단의 기존 유형 선택 자리에 표시');
       assert.equal(await scope.locator('.toolbar').getByRole('button',{name:/^이지스 자산 유형:/}).count(),0,'지도 우측에는 유형 선택기가 중복되지 않음');
       await type.click();
       const option = scope.getByRole('menuitemradio',{name:'오피스',exact:true});
       await option.click();
       await heading.getByRole('button',{name:'이지스 자산 유형: 오피스',exact:true}).waitFor();
+      await checkSample(scope);
       await toggle.click();
       const office = heading.getByRole('button',{name:'자산 유형: OFFICE',exact:true});
       await office.click();
@@ -176,19 +208,19 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     await list.waitFor();
     const direct=await browser.newPage();
     sourceAddress.search='';
-    sourceAddress.searchParams.set('q','파크원');
     await direct.goto(sourceAddress.href);
-    const originalIgis = direct.getByRole('button',{name:'이지스 자산 보기',exact:true});
-    await originalIgis.click();
-    await direct.locator('.toolbar').getByRole('button',{name:'이지스 자산 유형: 전체',exact:true}).waitFor();
-    assert.equal(await direct.locator('.results-heading').getByRole('button',{name:/^이지스 자산 유형:/}).count(),0);
-    await originalIgis.click();
+    await checkAssetCategory(direct);
+    await direct.getByRole('textbox',{name:'건물 검색'}).fill('파크원');
     await direct.locator('.building-card').filter({hasText:'파크원'}).first().locator('.card-main').click();
     const originalValue=direct.locator('button.review-value:visible').first();
     await originalValue.hover();
-    assert.equal(await originalValue.evaluate(button=>getComputedStyle(button).cursor),'pointer');
-    assert.equal(await originalValue.locator('.review-pencil').evaluate(icon=>Number(getComputedStyle(icon).opacity)),1);
-    console.log('Project MAP 필터·지도·메뉴 복귀, 편집값 펜 커서·클릭·키보드·터치, 조회 전용 값과 원본 단독 접속 확인');
+    assert.equal(await originalValue.evaluate(button=>decodeURIComponent(getComputedStyle(button).cursor)),mapEditCursor);
+    assert.equal(await originalValue.locator('.review-pencil').evaluate(icon=>Number(getComputedStyle(icon).opacity)),0);
+    const directPhone=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+    await directPhone.goto(sourceAddress.href);
+    await directPhone.locator('.building-card').first().waitFor({state:'attached'});
+    await checkAssetCategory(directPhone,()=>directPhone.getByRole('button',{name:'목록 보기',exact:true}).tap());
+    console.log('두 지도 PC·모바일 이지스 가상 정보 비로그인 조회와 유형 선택, 지도 복귀, 편집값 펜 커서·키보드·터치 확인');
   } finally {
     await browser?.close();
     if(server) await new Promise(resolve=>server.close(resolve));
