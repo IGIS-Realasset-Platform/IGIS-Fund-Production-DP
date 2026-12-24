@@ -570,3 +570,35 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - Workplace/src/components/useCompetitionCost.ts 3506e36736a8553e987711267dc6d57953ef0458c0d62026a0da3947bc2dfba7
   - Workplace/supabase/tests/competition-cost.test.mjs 4bf4ef360c7f01e45fa5dbc0af4c560fa6a5dbced8f8c046043b1be3c03a14ac
   - Workplace/vite.config.ts 9dfefc7a5f4232a69509f03a94d625d682832a86162f025bc4ba4ef2298be5a0
+
+### LOCAL-UI-421 공사비 벤치마크 사례 목록
+
+- 공사비 2단계는 공사비_오피스 물류.xlsx의 오피스 공사비와 물류 공사비에서 개별 사례를 조회한다. 기본 유형별 공사비, 사업별 비교와 Project MAP, 기존 자료 및 권한을 보존한다. 비교표의 다른 시점 견적, 연락처·내부 메모, 수정·저장·출력 및 3~5단계는 제외한다.
+- 사례 탭에 별도 주소를 두고 검색·필터·정렬·초기화와 행별 공사 범위, 출처를 확인한다. 공란으로 발생한 0과 수식 오류를 금액으로 쓰지 않는다. 도급액과 단가 불일치는 별도 표시하고 같은 부지의 다른 계약은 임의 합산하지 않는다.
+
+- 원본 SHA-256 24ac5dcbe65420aa3e3601c5b8c9504c6b18e151ee1206834e773c4d6ad1aa1d. 오피스 공사비 B2:P45, 물류 공사비 B3:Q70에서 표시 항목을 대조했다. J4(오피스)의 계산식과 M4·N4의 단위 불일치, 원금액 공란에서 나온 0 네 건과 면적 미입력 수식 오류 두 건을 구분한다. 숨김 연락처 및 별도 공종 비교표 미수록. 원본 재계산·저장 없음.
+- 수정 전 사례 탭의 주소가 유형별 화면으로 열리는 실패 확인. 처음 좁은 화면 시험에서 펼쳐진 사이드바가 클릭을 가려 접은 뒤 검수했다. 정렬 선택 화살표와 상단 프로젝트 선택 줄바꿈을 보완했다.
+- 유형별 공사비·공사비 사례 탭과 주소 · 브라우저 통과 — 첫 진입은 유형별, 사례 탭은 /market/benchmark/cases/. 직접 열기·새로고침·뒤로·앞으로·기존 유형별 화면 회귀 검사.
+- 사례 목록과 원본 대조 · 원본·자동검사 통과 — 오피스 40행, 물류 65행. 같은 주소의 계약 2건 분리, 이름 없는 3건은 주소 표시. 캡스톤 관수동 도급액은 확인 필요로 두고 원문 노출.
+- 검색·시설·계약연도·단가 유무·초기화 · 브라우저 통과 — 이름·시공사·주소 검색, 복합 조건, 결과 없음, 초기화. 단가 있음 88건, 없음 17건.
+- 계약일·연면적·도급공사비·평당 공사비 정렬 · 자동·브라우저 통과 — 양방향 정렬과 결측 후순위, 월까지만 있는 날짜 유지. 320~1440px 8개 폭에서 열과 카드의 넘침 확인.
+- 사례 펼치기·접기 · 브라우저 통과 — 클릭과 Enter로 일정·층수·공사 범위·원본 행 조회. Escape 후 초점 복귀. 모바일 서리풀 및 데콘 계약별 구분.
+- 검토용 패키지 · 로컬 검증 — 저장본 73, 파일 83개·정적 주소 32개. 운영 배포·원본 편집 없음. 3단계 상세 비교는 미구현.
+- SHA-256
+  - dist/review/index.html c37e09769eb143587e354b710a57cfa79de0148aa677d45c71b4896ebc0ab12e
+  - docs/component-review-matrix.json 03376ab7da39b857f6ce31864c91fbcfb7096cf6937b672549777e607ab516be
+  - .build/local-preview/LOCAL-UI-421-검수.xlsx d6e15e50e1deca760229d90e8e9196da7535dc5bdd0da6d9ca19a6e4f7efebc3
+  - scripts/local-preview/cost-cases-data.js b03d96da0d0fce4677285eab9fc1e939fd10299192a56348290bbe2e6ad7a1fd
+  - scripts/local-preview/cost-cases.js 1d4a5e3c29ac488a6edc4e9924b02dab177f6bfc06d86ee6a5babfc422af5df4
+  - scripts/local-preview/cost-cases.css c6b0241f2c846fbd016fc02e0d76ca72952affa953d929580ce9d0a7234888a9
+  - scripts/local-preview/design.css 0bd2b5307f4491bffa1576b6470bc8c156ffd17ccdab8bf99b2e357394720b98
+  - scripts/local-preview/studio.js 3ee9f9c15274566fe9ca63b8958ceea0d3abee3be65d301c775828499f866602
+  - scripts/local-preview/page-routes.js 05383e0f1003ca054d87a3639e92912c574f6dd55308a31949f561e75b8fbeea
+  - scripts/local-preview/server.mjs c1201f484211afd660117a1634a37e5f617f0982d7f6ee5d2c3c418e1234683c
+  - scripts/review/verify-package.mjs 134cfb5811889967fb4c569d32df4247faf02e19172e046c0dddf67704c844fe
+  - tests/local-cost-cases.cjs 880bcb96c7545adb036fe1fceb6700489d9bc6708caad4e3478526eedcfdca24
+  - tests/local-cost-cases.mjs 97def59286d1e9ebfcffa60d5531717a743508acc2ae1bfa46a9314febf34749
+  - tests/local-cost-ranges.cjs b78cf30a93b1704bdaf09b123474cd7515f1a6681043153b040a561ce8377eb9
+  - tests/local-cost-ranges.mjs b7bc8789233e2dff7adc75781ec7b92665b39c6bd72d3b414c5f0fe15c71ecf1
+  - tests/local-page-routes.mjs f6a45c591874f0508389745b6518799c42fe4a573645ef3ffb4001a2ac41a76e
+  - tests/local-page-routes-browser.mjs 9239b3ce46009201ec5f0132cd9aa462d817998a352a184da74dce67c28d1dc9

@@ -5,6 +5,7 @@ import {decorateIssues,installIssueForms} from './issues.js';
 import {decorateCostDetail} from './cost-detail.js';
 import {decoratePermits,decoratePermitList,decorateLand} from './permits.js';
 import {installReviewSpec} from './review-spec.js';
+import {renderCases, bindCases} from './cost-cases.js';
 import {renderCostRanges, bindCostRanges} from './cost-ranges.js';
 import {pageAt,pageFor} from './page-routes.js';
 import('./finance-milestones.js').then(({installMilestoneCapture})=>installMilestoneCapture(App)).catch(error=>console.error('단계 입력 연결:',error));
@@ -19,7 +20,7 @@ const screens={
  'permits':{view:'permit',tab:'permits',decorate:decoratePermits},
  'finance':{view:'finance',tab:'loans',decorate:decorateFinanceScreen},
  'market-overview':{view:'market-overview',title:'시장·섹터 정보',navLabel:'시장 & 섹터',decorate:()=>{}},
- 'cost-ranges':{view:'cost-ranges',title:'공사비 벤치마크',decorate:bindCostRanges},
+ 'cost-ranges':{view:'cost-ranges',title:'공사비 벤치마크',decorate:(app,content)=>{bindCostRanges(app,content);bindCases(app,content)}},
  'market':{view:'market',title:'Project MAP',decorate:decorateMarket},
  'feed':{view:'feed',tab:'',title:'논의·협업 Feed',decorate:()=>{}},
 };
@@ -111,7 +112,12 @@ let feedHost;
 const dashboardPlaceholder=()=>'<div class="studio-home-placeholder">구축중</div>';
 App.register('market-overview',dashboardPlaceholder);
 App.register('feed',()=>'');
-App.register('cost-ranges',renderCostRanges);
+const benchmarkTabs=[['types','유형별 공사비'],['cases','공사비 사례']];
+App.tabContracts['cost-ranges']=benchmarkTabs.map(([key])=>key);
+App.register('cost-ranges',()=>{
+ const nav=App.tabs('cost-ranges',benchmarkTabs);
+ return nav+(App.ui.tabs['cost-ranges']==='cases'?renderCases(App):renderCostRanges());
+});
 App.register('market',()=>'<div data-market-root></div>');
 function syncFeed() {
  const open=App.ui.view==='feed';

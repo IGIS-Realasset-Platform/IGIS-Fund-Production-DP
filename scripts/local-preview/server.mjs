@@ -73,7 +73,7 @@ export async function startPreview({port=4178,directory=join(root,'.build/local-
   res.setHeader('Content-Security-Policy',csp);
   const send=(status,value,type='application/json; charset=utf-8')=>{res.writeHead(status,{'Content-Type':type});res.end(type.startsWith('application/json')?JSON.stringify(value):value)};
   try {
-   const landing=req.method==='GET' && (req.url==='/' || req.url==='/home/' || req.url==='/projects/' || req.url==='/market/' || req.url==='/market/benchmark/' || req.url==='/market/overview/') && req.headers['sec-fetch-mode']==='navigate';
+   const landing=req.method==='GET' && (req.url==='/' || req.url==='/home/' || req.url==='/projects/' || req.url==='/market/' || req.url==='/market/benchmark/' || req.url==='/market/benchmark/cases/' || req.url==='/market/overview/') && req.headers['sec-fetch-mode']==='navigate';
    if(req.headers.host!==authority || (req.headers.origin&&req.headers.origin!==origin) || (req.headers['sec-fetch-site']==='cross-site'&&!landing))return send(403,{error:'LOCAL_ONLY'});
    const {pathname,searchParams}=new URL(req.url,origin);
    if(pathname==='/api/local-finance-stages'){
@@ -128,7 +128,7 @@ export async function startPreview({port=4178,directory=join(root,'.build/local-
      if(pathname.endsWith('account-avatar')&&existsSync(photo))return send(200,readFileSync(photo),'image/png');
      return send(200,asset('feed/default_avatar.svg'),'image/svg+xml');
     }
-    if(['/cost-ranges.js','/cost-ranges-data.js','/cost-ranges.css','/market.js','/project-map-source.js','/market.css','/review-spec.js','/review-spec.css','/design.css','/studio.js','/page-routes.js','/issues.js','/portfolio.js','/portfolio.css','/cost-detail.js','/cost-detail.css','/permits.js','/permits.css','/finance-overview.js','/finance-overview.css','/finance-stage-fields.js','/finance-milestones.js','/finance-capital.js','/finance-stage-editor-model.js','/finance-stage-editor-ui.js'].includes(pathname))return send(200,asset(pathname.slice(1)),pathname.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8');
+    if(['/cost-cases.js','/cost-cases-data.js','/cost-cases.css','/cost-ranges.js','/cost-ranges-data.js','/cost-ranges.css','/market.js','/project-map-source.js','/market.css','/review-spec.js','/review-spec.css','/design.css','/studio.js','/page-routes.js','/issues.js','/portfolio.js','/portfolio.css','/cost-detail.js','/cost-detail.css','/permits.js','/permits.css','/finance-overview.js','/finance-overview.css','/finance-stage-fields.js','/finance-milestones.js','/finance-capital.js','/finance-stage-editor-model.js','/finance-stage-editor-ui.js'].includes(pathname))return send(200,asset(pathname.slice(1)),pathname.endsWith('.js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8');
     if(pathname==='/InterVariable.woff2')return send(200,readFileSync(new URL('InterVariable.woff2',import.meta.url)),'font/woff2');
     if(pathname==='/api/workspace')return send(200,envelope());
     if(pathname==='/api/session')return send(200,{authenticated:true,email:identity.email,userId:identity.id,newAccountCreated:false});
