@@ -391,3 +391,37 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - tests/local-page-routes.mjs 906b0b5d49cae4b41f866d990994eeadfcf12c1e98e46d06dee621e81bf4237f
   - tests/local-page-routes-browser.mjs e3d96be27db1e344e757c644cdb92564578ae135e34bacff4bb20d78b5a5d0d9
   - Workplace/dist/index.html 99e040103136787a065676938ab744c6d719cbb2b19114c7f36d637bffcabbf3
+
+### LOCAL-UI-416 Project MAP 리스트 전환
+
+- 지도 기본 진입·카드 유지. 리스트 보기에서는 IGIS 프로젝트 목록의 본문 최대 폭·바깥 여백·패널 안쪽 여백을 적용하고 지도와 왼쪽 카드를 숨긴다. 별도 자료 복제 없이 현재 지도의 검색·권역·실물/개발 상태를 유지하되 지도 확대 범위는 적용하지 않는다.
+- 전체·경쟁·이지스 구분, 자산명과 주소, 권역·상태, 연면적 및 준공 시점 비교, 정렬, 빈 결과·초기화. 행 또는 이름으로 상세·주소를 열고 닫기·뒤로가기로 같은 표와 스크롤에 복귀한다. 지도 보기로 복귀해 검색과 권역을 확인한다.
+- PC·좁은 창·모바일의 양쪽 플랫폼에서 가로 잘림과 이중 목록을 검사한다. 기존 저장 원본, 사용자 권한·편집·비용·펀드, 기본 필터와 개별 상세 링크는 보존한다.
+
+- 수정 전에는 리스트 보기 진입점이 없어 검사가 실패했다. 화면 크기 변경 시 지도 재생성을 없애고, 삽입된 원본 메뉴의 너비 전환으로 인한 순간 노출을 막았다. 모바일에서는 지도 내 목록 보기와 전체 표 전환을 구분한다.
+- 지도·리스트 전환과 폭 · 브라우저 통과 — 390·768·1024·1280·1440·1680px에서 IGIS 프로젝트 박스의 좌우 경계와 일치. 가로 넘침 없음. 모바일 지도 내 목록 보기와 표 전환 분리
+- 전체·경쟁·이지스 · 브라우저 통과 — 개발중 94건을 경쟁 75건과 이지스 19건으로 구분. 두 플랫폼의 개발중 자산 ID 대조. 지도 표시 범위 밖의 자산 포함
+- 검색·정렬·초기화 · 브라우저 통과 — 연면적 정렬, 준공 시점 정렬 전환, 실물 전환, 검색 결과 없음과 초기화, 지도 복귀 후 검색 확인
+- 행·상세·닫기·복귀 · 브라우저 통과 — 경쟁 자산의 행과 이지스 사업명으로 진입. 주소·키보드·닫기·뒤로가기·스크롤·모바일 전환 확인
+- 지도·원본 자료 · 격리 자료 통과 — 기존 프로젝트 편집·취소 및 접근 제한, 모바일 상세·지도, 별도 위치 연결, 새 사업 등록·중복 및 빈값 검사
+- 공유용 빌드 · 로컬 검증 — 저장본 73, 파일 75개 검증. 기존 30개 주소 확인. 운영 서버 배포 미실시
+- Workplace Seoul 5ca7e46696f4ee4310d6b8d0e9aad0e48f60d18d 빌드 및 공개 패키지 검사와 자동검사 173건 통과. 로컬 Chrome 검수.
+- SHA-256
+  - dist/review/index.html 3d782ee9bd793a78fec899981b29b38f130ad124ea918c083b92ac0915addfcb
+  - docs/component-review-matrix.json 6a384d10f0f886064cb4c693290be818d2759b16f274d002e8ab120eb72200d0
+  - .build/local-preview/LOCAL-UI-416-검수.xlsx 7770fee2c3c7cdbd8bafd65ba8391a3335d56a1384436136d7f7bc3b40d51faf
+  - scripts/local-preview/market.js 0669f7e66115154777793e587cf3dcd961e28bca86bd8284907afa7459ba8e54
+  - scripts/local-preview/project-map-source.js ea83123a24364a4058d96cabb1968906ca0498e41e82a2b84ef9d3327b7f95c0
+  - scripts/local-preview/page-routes.js 530233a88e59f0482f59da07dceac63e0de55a50e40de91097ea248dfb1c5380
+  - tests/local-market-table.cjs d1186a4045c79f77127c3bccd10268dcbc8f3186b0c23e528af2b639be628112
+  - tests/local-market-address.cjs 6407e97f4a460703472a560335356e422fc3e69ff272a82ed719c802ff1237ba
+  - tests/local-market-projects.cjs 827b5a3f3036b6c489857fa77ec36208adfadd750c4597bf39a14c08bedfe557
+  - tests/local-market-home.cjs 5f1602e752769e9d70df9aac69a008fbbb3e9dcb356be5dc08b56d54294b1bae
+  - tests/local-market-source.mjs 360f8c6c9a2f69382117bbed3e7ff122a1be8b5afac673d2b2a0675b8f66037f
+  - tests/local-page-routes.mjs 906b0b5d49cae4b41f866d990994eeadfcf12c1e98e46d06dee621e81bf4237f
+  - tests/local-page-routes-browser.mjs e3d96be27db1e344e757c644cdb92564578ae135e34bacff4bb20d78b5a5d0d9
+  - Workplace/dist/index.html 6c623aaee09741d6997beb8d7cd0dfb40701e055487d4d62ae1bee6873e4f67e
+  - Workplace/src/App.tsx 5b19e66d1ff7807d3ad69d2a748b1f56ad1091ebe5f3cdc482a4face2a480ddd
+  - Workplace/src/lib/project-map.ts e0f86b74edd387e6a4a05676878def9a688f10724eb45d5d2cc19dacf999ee0d
+  - Workplace/src/components/AssetTable.tsx c1aaadd96add0e53566193b5a63ccab98affb05c95347f1f75f92dedaa405290
+  - Workplace/src/components/AssetTable.css 7da3609b6d0f72fe5c9f726be4cfd868448dd685a440180ebd992f35ff8d3148

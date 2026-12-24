@@ -2,6 +2,8 @@
 
 > **정식 v0.13.0 C100** — 2026-11-02. 새 전체313개 검사군·655파일 검증과 정식 공개 파일 일치를 확인했습니다. 실제 정상 수집은 아직 시작하지 않았으며 저장·후속 재진입·백필은 미검증입니다. [현재 검수](docs/review133-current-verification.md)
 
+[LOCAL-UI-416](docs/component-review-matrix.md#local-ui-416-project-map-리스트-전환) Project MAP의 **리스트 보기**는 IGIS 프로젝트와 같은 폭에서 지도 범위 밖의 자산까지 비교한다. 전체·경쟁·이지스별 건수와 검색, 연면적·준공 정렬, 상세에서 복귀, 6개 화면 폭은 두 플랫폼의 로컬 검수 기록을 참조한다.
+
 [LOCAL-UI-415](docs/component-review-matrix.md#local-ui-415-프로젝트-지도-연결-분리) 신규 사업의 승인된 위치와 원본 편집 대상은 [지도 자료 제공 모듈](scripts/local-preview/project-map-source.js)에서 연결합니다. 현재 지도에는 승인된 3건만 공개합니다. 독립 지도는 별도 예시를 유지합니다.
 
 [LOCAL-UI-414](docs/component-review-matrix.md#local-ui-414-project-map-자산별-주소) Project MAP에서 카드나 지도 마커를 선택하면 주소에 `?asset=자산ID`가 붙는다. 이 주소를 열면 해당 자산의 상세가 바로 열린다.

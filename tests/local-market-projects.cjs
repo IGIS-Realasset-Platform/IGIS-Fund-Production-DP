@@ -133,7 +133,7 @@ const { chromium } = require(
     assert.equal(new URL(page.url()).searchParams.get('asset'), asset);
     await detail.locator('.igis-panel-close').click();
     await page.waitForURL(url => !url.searchParams.has('asset'), { waitUntil: 'commit' });
-    await map.getByRole('button', { name: '목록 보기', exact: true }).waitFor();
+    await map.getByRole('button', { name: '지도 내 목록 보기', exact: true }).waitFor();
     const search = map.getByRole('textbox', { name: '건물 검색' });
     await search.fill('용인 스마트허브');
     await search.press('Enter');

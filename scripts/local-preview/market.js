@@ -25,22 +25,21 @@ export function renderMarket(app, content, rememberPage, source = createProjectM
   entry.searchParams.set('status', 'development');
   entry.searchParams.set('embed', 'project-map');
 
-  function mount(mobile) {
-    host.dataset.layout = mobile ? 'mobile' : 'desktop';
-    frame.src = entry.href;
+  const syncLayout = connectMap(app, host, frame, rememberPage, source);
+  // Keep the same document, selection and table scroll when the available width changes.
+  function fit() {
+    host.dataset.layout = host.clientWidth <= mobileContentWidth ? 'mobile' : 'desktop';
+    syncLayout();
   }
-
-  connectMap(app, host, frame, rememberPage, source);
-  mount(host.clientWidth <= mobileContentWidth);
+  fit();
+  frame.src = entry.href;
   host.append(frame);
   const observer = new ResizeObserver(() => {
     if (!host.isConnected) {
       observer.disconnect();
       return;
     }
-    const mobile = host.clientWidth <= mobileContentWidth;
-    // Workplace chooses the rail's initial expanded state on first render.
-    if (mobile !== (host.dataset.layout === 'mobile')) mount(mobile);
+    fit();
   });
   observer.observe(host);
 }
@@ -51,6 +50,17 @@ function connectMap(app, host, frame, rememberPage, source) {
     previous = '';
   const allowed = new Set([new URL(workplace).origin]);
   if (location.hostname === '127.0.0.1') allowed.add('http://127.0.0.1:5173');
+  function syncLayout() {
+    if (!port) return;
+    const styles = getComputedStyle(host);
+    const pixels = (key) => parseFloat(styles.getPropertyValue('--studio-' + key));
+    port.postMessage({
+      type: 'list-layout',
+      page: pixels('page-inset'),
+      panel: pixels('panel-inset'),
+      width: pixels('content-max'),
+    });
+  }
   function restoreAsset() {
     if (!port || !host.isConnected || app.ui.view !== 'market') return;
     const id = marketAssetId(new URL(location.href).searchParams.get('asset'));
@@ -95,6 +105,7 @@ function connectMap(app, host, frame, rememberPage, source) {
       }
       if (source.edit(data?.id, data?.key, host) === false) refresh();
     };
+    syncLayout();
     refresh();
     restoreAsset();
   }
@@ -107,4 +118,5 @@ function connectMap(app, host, frame, rememberPage, source) {
     observer.disconnect();
   });
   observer.observe(host.parentElement, { childList: true });
+  return syncLayout;
 }

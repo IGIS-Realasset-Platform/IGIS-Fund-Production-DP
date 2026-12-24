@@ -381,7 +381,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     const phoneMenu = phone.locator('#sidebar [data-action="sidebar-toggle"]');
     if(await phoneMenu.isVisible()) await phoneMenu.tap();
     const phoneMarket = phoneMarketRef = phone.frameLocator('.workplace-market-frame');
-    const list = phoneMarket.getByRole('button',{name:'목록 보기',exact:true});
+    const list = phoneMarket.getByRole('button',{name:'지도 내 목록 보기',exact:true});
     await phoneMarket.locator('.building-card').first().waitFor({state:'attached'});
     await checkAssetCategory(phoneMarket, () => list.tap());
     await phoneMarket.locator('.building-card').first().waitFor();
@@ -448,7 +448,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     const directPhone=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
     await directPhone.goto(sourceAddress.href);
     await directPhone.locator('.building-card').first().waitFor({state:'attached'});
-    await checkAssetCategory(directPhone,()=>directPhone.getByRole('button',{name:'목록 보기',exact:true}).tap());
+    await checkAssetCategory(directPhone,()=>directPhone.getByRole('button',{name:'지도 내 목록 보기',exact:true}).tap());
     await directPhone.locator('.mobile-list-handle').tap();
     await checkMobileProject(directPhone);
     console.log('두 지도 3건 검색·개별 상세·모바일, PC·모바일 이지스 가상 정보 비로그인 조회와 유형 선택, 지도 복귀, 편집값 펜 커서·키보드·터치 확인');
