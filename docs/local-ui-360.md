@@ -245,3 +245,13 @@ Project MAP과 Workplace Seoul의 이지스 개발자산은 같은 패널에서 
 - tests/local-market-home.cjs cb6e197c241a9e5a248bd39a73afed3e095b5b2116e221d5dc5a70a0dba933e2
 - dist/review/market/index.html 0a1fe5d31b6ef33ce2be31eb300f178acc7374faa7dc6b1655e80f928b289e94
 - dist/review/market.js ac0031b5c7d0b5f4388b405121328364ecaca7b65e5b7eb22636e4417ce909f9
+
+## LOCAL-UI-407 개발자산 상단 사진 복원
+
+LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Workplace Seoul의 이지스·경쟁 개발자산 모두 제목·주소 바로 아래, 주요 지표 위에 실물과 동일한 사진 영역을 한 번만 표시한다. 사진·평면도 전환과 확대·닫기, 이미지가 없을 때의 기존 표시를 유지한다. 실물, 개발자산의 기존 공급·원가·공정 정보, 입력과 저장, 권한 및 원본 사진 자료를 변경하지 않는다.
+
+2026-12-24 로컬 확인 · Workplace Seoul 1eb9a26c3df9ab9a98f5fd8756a78f72e783c7ad · 라이브러리 검사 104건 · 공유용 자료 73. 검수 파일 SHA-256은 다음과 같다.
+
+- tests/local-market-home.cjs 501b28965bd276d5efd575ce02c3e7b5a2990e62aa5487a3bb839df9a8af5043
+- dist/review/market/index.html 0a1fe5d31b6ef33ce2be31eb300f178acc7374faa7dc6b1655e80f928b289e94
+- dist/review/market.js ac0031b5c7d0b5f4388b405121328364ecaca7b65e5b7eb22636e4417ce909f9

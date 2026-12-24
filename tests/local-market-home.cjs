@@ -41,6 +41,30 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
     }
     const sourceAddress=await checkInitialFilter();
     let phoneMarketRef;
+    async function checkTopPhoto(detail, layerScope) {
+      const summary=detail.locator('.asset-summary').first();
+      await summary.waitFor({timeout:15000});
+      const photo=summary.locator(':scope > .asset-photo');
+      assert.equal(await photo.count(),1,'사진은 개요의 접힌 영역이 아닌 제목 바로 아래에 있어야 합니다.');
+      assert.equal(await detail.locator('.dev-media').count(),0);
+      assert(await photo.isVisible());
+      assert(await summary.evaluate(el=>{
+        const [title,media,metrics]=['.asset-hero','.asset-photo','.asset-metrics'].map(selector=>el.querySelector(selector).getBoundingClientRect());
+        return media.height>0 && title.bottom<=media.top+1 && media.bottom<=metrics.top+1;
+      }),'제목·주소 → 사진 → 주요 지표 순서');
+      const modes=photo.locator('.asset-media-kinds button');
+      assert.equal(await modes.first().getAttribute('aria-pressed'),'true');
+      if(!layerScope) return;
+      await modes.last().click();
+      assert.equal(await modes.last().getAttribute('aria-pressed'),'true');
+      await photo.locator('.asset-media-expand').click();
+      const close=layerScope.getByRole('button',{name:'확대 보기 닫기'});
+      await close.waitFor({timeout:3500});
+      await close.press('Escape');
+      await close.waitFor({state:'hidden'});
+      await modes.first().click();
+      assert.equal(await modes.first().getAttribute('aria-pressed'),'true');
+    }
     async function checkSample(scope) {
       const card=scope.locator('.building-card:has(.igis-badge)').first();
       await card.waitFor();
@@ -50,6 +74,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       const currentTower=scope.locator('.complex-tabs [aria-selected="true"]');
       const tower=await currentTower.count() ? await currentTower.getAttribute('aria-controls') : null;
       const detail=tower ? scope.locator('#'+tower) : scope;
+      await checkTopPhoto(detail);
       const trigger=detail.locator('.igis-detail-trigger').first();
       const panel=scope.locator('.igis-side-panel');
       if(!await panel.isVisible()) await trigger.click();
@@ -128,11 +153,19 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       const other=scope.locator('.building-card.is-development:not(:has(.igis-badge))').first();
       await other.locator('.card-main').click();
       const detail=scope.locator('.asset-popup[data-development]:visible').first();
+      await detail.locator('.asset-summary').waitFor({timeout:15000});
+      if(process.env.MAP_SHOTS && scope===phoneMarketRef) {
+        const img=detail.locator('.asset-summary .asset-photo img').first();
+        await img.waitFor({state:'visible',timeout:12000});
+        await img.evaluate(el=>el.decode());
+        await phone.screenshot({path:'/private/tmp/407phone.png'});
+      }
+      await checkTopPhoto(detail,scope);
       const nav=detail.locator('.asset-tabs');
       await nav.getByRole('button',{name:'사업개요',exact:true}).waitFor({timeout:5000});
       assert.doesNotMatch(await detail.innerText(),/시장 임대|임차기업|기준층 전용면적|자산 기록|최근 거래/);
       assert.equal(await detail.locator('.igis-detail-trigger').count(),0);
-      if (process.env.MAP_SHOTS && scope!==phoneMarketRef) await detail.screenshot({path:'/private/tmp/406market.png'});
+      if (process.env.MAP_SHOTS && scope!==phoneMarketRef) await detail.screenshot({path:'/private/tmp/407market.png'});
       await detail.getByText('조사 정보 입력',{exact:true}).click();
       const area=detail.locator('input[name=office]');
       await area.fill('999999999');
