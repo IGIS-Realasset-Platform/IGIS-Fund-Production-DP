@@ -679,3 +679,49 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - tests/local-cost-ranges.mjs b7bc8789233e2dff7adc75781ec7b92665b39c6bd72d3b414c5f0fe15c71ecf1
   - tests/local-page-routes.mjs a27a2879f718472e779b2c927951dea111ed05767a1d1dda6e113076e97d6183
   - tests/local-page-routes-browser.mjs cda6599766be6dfdfa3e943c8324970e9e8793d4a1cc733571180d1048f20c70
+
+### LOCAL-UI-424 시공사별 비교
+
+- 공사비 사례 105건을 시설별로 나누고 시공사명·계약 연도로 조회한다. 시공사 칸의 띄어쓰기 차이는 통합 표시하되 원문과 계약행을 유지한다. 복수 기재를 각 사에 중복 반영하지 않는다. 지분이나 별칭으로 금액·관계를 추정하지 않는다. 2025년 시공능력평가 순위는 동일 파일의 명확한 대응만 표시한다.
+- 원단가 최저·중앙·최고, 사례와 단가 건수, 최근 계약을 대조한다. 단가 결측은 통계에서 제외하고 단일 사례는 그대로 둔다. 검색·정렬·행 펼치기·선택 비교와 복귀, 키보드와 좁은 창을 검증한다. 시공사·협력사의 공시 사례, 사업비·저장·출력·원자료는 변경하지 않는다.
+
+- 적용 전 시공사별 비교 주소에서 기본 유형별 화면이 반환되는 실패를 확인했다. 조회 전용이며 기존 사례의 선택·해제·비교를 공유한다. 업체 등록·수정, 새 저장이나 출력은 없다.
+- 공사비_오피스 물류.xlsx SHA-256 24ac5dcbe65420aa3e3601c5b8c9504c6b18e151ee1206834e773c4d6ad1aa1d. 국내 시공사 B2:C103의 2025.07.31 기준 순위를 대조했다. 오피스 공사비 B2:P45·물류 공사비 B3:Q70에서 사례 105건의 시공사 D열·원단가 N열을 재확인했다. 지정 범위 밖 연락처는 사용하지 않았다.
+- 시공사·협력사 별도 공시 5건과 사업명 일치 없음. 공시 자료는 원본 계약 사례와 분리했다. 도급액 확인이 필요한 사례는 원본 단가만 통계에 포함했다. 물류 70행의 높은 단가 역시 보존했다. 시평 순위는 법인 대응이 명확할 때만 표시하며 시공사·협력사 명부와 자동 연결하지 않는다.
+- 탭·주소·복귀 · 자동·화면 검증 — 유형별 공사비에서 시공사별 비교로 진입. 전용 주소와 뒤로·앞으로·새로고침 확인.
+- 시설·업체 검색·계약 연도·정렬 · 자동·화면 검증 — 오피스와 물류 구분, 영문 대소문자·공백 검색, 계약 연도와 미상, 순위·중앙값 정렬, 결과 없음과 초기화.
+- 시공사·시공능력평가 순위 · 원본·자동 검증 — 2025년 국내 시공사 100개사와 명칭 30개 대조. 공동 기재는 한 행, 불확실한 순위는 공란 기호. 시공사 미기재 물류 6건 유지.
+- 평당 단가·건수·분포 · 원본·자동 검증 — 오피스 40건 중 37건, 물류 65건 중 51건의 원단가로 최저·중앙·최고 계산. 미입력과 0 구분, 표시만 정수화.
+- 업체·사례 펼치기와 선택 비교 · 자동·화면 검증 — 도급액 확인 필요 사례의 원문 확인. 다른 업체 3건 선택과 네 번째 제한, 상세 비교·복귀·해제, Escape와 포커스 확인.
+- 화면·패키지 · 자동·로컬 검증 — 320~1440px 10개 너비, 1~5단계 회귀와 검토본 주소 확인. 저장본 73, 패키지 93개 파일·35개 주소. 운영 배포 제외.
+- SHA-256
+  - dist/review/index.html c37e09769eb143587e354b710a57cfa79de0148aa677d45c71b4896ebc0ab12e
+  - dist/review/market/benchmark/contractors/index.html 4e2cb1a4e5adb9fbe545c403b8ef9da3f82cadaf3adc5f5cd1016095bb0ee4b4
+  - docs/component-review-matrix.json 68540e43a1a82376662a332e7123d9edd2522b553241152fd17fa116b2f5e9d7
+  - .build/local-preview/LOCAL-UI-424-검수.xlsx 846b8f2b70029e089ba4f2de5bb1efc42497ef89be2aec19ba2a0a7991d7a097
+  - deployment/review-data/partners-reference.json 52d368b5b1146cfcece7524efdb004af1c4103c3c33ee93fd2023f6942745f78
+  - src/partners.js dfb909d33228ce6d0f733ffd12ba14d20047274781c99ccad1998964aa5489f6
+  - src/reference-data.js 305e083f95d58a113201d288f594813a12313ab861f38d5202922fad6b7bc5cc
+  - scripts/local-preview/cost-contractors.js f5a3896cd58b956dc8891ec7d2f5f92620f31004aab12beb4befca3da5eb9946
+  - scripts/local-preview/cost-contractors.css e1d060d24588c6e948997f9909e92f0ebd79d2c42ee2c9fb597e4f886b6528fa
+  - scripts/local-preview/cost-cases.js 5a650d0c401a772e7461fcde0b9f705d63ab384eb1009ba6304e8ff993f6da57
+  - scripts/local-preview/cost-cases-data.js b03d96da0d0fce4677285eab9fc1e939fd10299192a56348290bbe2e6ad7a1fd
+  - scripts/local-preview/cost-comparison.js 1d481cf347e2ec604fddf1cb4c4f9d5cc53e5de030c2ec60fa33f93e9c7d795e
+  - scripts/local-preview/cost-cases.css 29992792acf7be42c53c45fb5288ccc056b5ec4a351a573f5303f353125f0ea6
+  - scripts/local-preview/design.css 271a8c84931196aee9dca408789bbeea428abf9a82eb333d5b67f7469cb68a40
+  - scripts/local-preview/studio.js d77c9978dbd0d4b682ad8a0aebaccc7ddaa8653a89b06674df6572707cd041df
+  - scripts/local-preview/page-routes.js 805a7f6085b44645ad309316508aafdedef3aa1cf4ea6ed9afd40db2e3e0bb06
+  - scripts/local-preview/server.mjs 954e902aa14a5e1c99045a86b96361538c2566b065915ea1624c2ec266eb55c5
+  - scripts/review/verify-package.mjs 3a1b386ed27284915bbad561cdecd4d0d7efa7a345a24abae4d93705082e8e2d
+  - tests/local-cost-contractors.cjs fdf57dcf155ae190ca09e269ed31fd04354cd3264fc1d6b2192a5b7ddd0b2df1
+  - tests/local-cost-contractors.mjs da12a60aad6673553265dcab2c0107dfdb8d8cd2439dea7ee95046bb3732de1f
+  - tests/local-cost-trends.cjs 2e12fb6e95fe24626f4a3f8deab6c91cbea96d726716682bcd08343409c4ea87
+  - tests/local-cost-trends.mjs dfbd5135b66e5f71f657aa508b2d88fe70bff9a5f2a71c8e881adba967e92cd2
+  - tests/local-cost-compare.cjs c98cf2f5ab8d48575c7e3877f6879330a6f6a9cff45831b7e70221cc7b7cf2b0
+  - tests/local-cost-compare.mjs 47cb97f4b88ba1c3c8386f24d2a9e37bce0af4294cced5190c24d40b359d19b1
+  - tests/local-cost-cases.cjs 4e35b535f3fe4ab671cbe1f6423ab091c149d5b4b6b965739c30d44f041132de
+  - tests/local-cost-cases.mjs 97def59286d1e9ebfcffa60d5531717a743508acc2ae1bfa46a9314febf34749
+  - tests/local-cost-ranges.cjs b78cf30a93b1704bdaf09b123474cd7515f1a6681043153b040a561ce8377eb9
+  - tests/local-cost-ranges.mjs b7bc8789233e2dff7adc75781ec7b92665b39c6bd72d3b414c5f0fe15c71ecf1
+  - tests/local-page-routes.mjs 81bcd3aa089031a03d6592356c2f5d2053953938bf44d016256c4c12c9c3be18
+  - tests/local-page-routes-browser.mjs 192e8d55efe42b784486cfb1ea94c9f961e20702305db33ad378c60a7e626bb9

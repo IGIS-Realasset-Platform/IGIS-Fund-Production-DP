@@ -5,6 +5,7 @@ import {decorateIssues,installIssueForms} from './issues.js';
 import {decorateCostDetail} from './cost-detail.js';
 import {decoratePermits,decoratePermitList,decorateLand} from './permits.js';
 import {installReviewSpec} from './review-spec.js';
+import {renderContractors, bindContractors} from './cost-contractors.js';
 import {renderTrends, bindTrends} from './cost-trends.js';
 import {renderComparison, bindComparison} from './cost-comparison.js';
 import {renderCases, bindCases} from './cost-cases.js';
@@ -22,7 +23,7 @@ const screens={
  'permits':{view:'permit',tab:'permits',decorate:decoratePermits},
  'finance':{view:'finance',tab:'loans',decorate:decorateFinanceScreen},
  'market-overview':{view:'market-overview',title:'시장·섹터 정보',navLabel:'시장 & 섹터',decorate:()=>{}},
- 'cost-ranges':{view:'cost-ranges',title:'공사비 벤치마크',decorate:(app,content)=>{bindCostRanges(app,content);bindCases(app,content);bindComparison(app,content);bindTrends(app,content)}},
+ 'cost-ranges':{view:'cost-ranges',title:'공사비 벤치마크',decorate:(app,content)=>{bindCostRanges(app,content);bindCases(app,content);bindComparison(app,content);bindTrends(app,content);bindContractors(app,content)}},
  'market':{view:'market',title:'Project MAP',decorate:decorateMarket},
  'feed':{view:'feed',tab:'',title:'논의·협업 Feed',decorate:()=>{}},
 };
@@ -114,11 +115,12 @@ let feedHost;
 const dashboardPlaceholder=()=>'<div class="studio-home-placeholder">구축중</div>';
 App.register('market-overview',dashboardPlaceholder);
 App.register('feed',()=>'');
-const benchmarkTabs=[['types','유형별 공사비'],['cases','공사비 사례'],['compare','사례 상세 비교'],['trends','공사비 동향']];
+const benchmarkTabs=[['types','유형별 공사비'],['cases','공사비 사례'],['compare','사례 상세 비교'],['trends','공사비 동향'],['contractors','시공사별 비교']];
 App.tabContracts['cost-ranges']=benchmarkTabs.map(([key])=>key);
 App.register('cost-ranges',()=>{
  const nav=App.tabs('cost-ranges',benchmarkTabs);
  const tab=App.ui.tabs['cost-ranges'];
+ if(tab==='contractors')return nav+renderContractors(App);
  if(tab==='trends')return nav+renderTrends();
  return nav+(tab==='compare'?renderComparison(App):tab==='cases'?renderCases(App):renderCostRanges());
 });

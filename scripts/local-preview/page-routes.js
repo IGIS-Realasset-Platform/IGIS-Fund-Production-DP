@@ -22,6 +22,7 @@ export const pageRoutes = [
  {path:'market/benchmark/cases',view:'cost-ranges',tab:'cases'},
  {path:'market/benchmark/compare',view:'cost-ranges',tab:'compare'},
  {path:'market/benchmark/trends',view:'cost-ranges',tab:'trends'},
+ {path:'market/benchmark/contractors',view:'cost-ranges',tab:'contractors'},
  {path:'partners',view:'company'},
  {path:'laws',view:'law',tab:'recent'},
  {path:'laws/catalog',view:'law',tab:'catalog'},

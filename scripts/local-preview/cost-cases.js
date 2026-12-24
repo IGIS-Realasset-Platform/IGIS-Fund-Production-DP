@@ -38,8 +38,7 @@ function context(c,esc) {
     fields.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+
     '</dl>'+(notes.length?'<p>'+esc(notes.join(' · '))+'</p>':'')+'</div>';
 }
-function row(c,esc){
-  const open=state.open===c.id;
+export function caseRow(c,esc,open){
   const title=esc(c.name||c.address);
   const amount=c.reported!=null?'<span class="cc-check">확인 필요</span>':number(c.amount);
   return `<div class="cc-case"><label class="cc-pick"><input type="checkbox" aria-label="${title} ${date(c.date)} 비교 선택" value="${c.id}"></label>
@@ -61,38 +60,13 @@ function options(items,selected){
 function sortOptions(){
   return Object.entries(columns).flatMap(([key,label])=>[-1,1].map(dir=>[key+':'+dir,label+' '+(dir===1?'↑':'↓')]));
 }
-export function renderCases(app) {
-  return `<section class="panel cc-panel">
-   <div class="panel-header"><h2>공사비 사례</h2><span class="cc-count" aria-live="polite"></span></div>
-   <div class="panel-body">
-    <div class="cc-filters">
-      <input type="search" aria-label="사례 검색" placeholder="프로젝트명, 주소, 시공사 검색" value="${app.esc(state.q)}">
-      <select name="kind" aria-label="시설 유형">${options([['','전체 시설'],['오피스','오피스'],['물류','물류']],state.kind)}</select>
-      <select name="year" aria-label="계약 연도">${options([['','계약 연도'],...years.map(y=>[y,y+'년']),['미상','계약일 미상']],state.year)}</select>
-      <select name="price" aria-label="단가 유무">${options([['','단가 전체'],['있음','단가 있음'],['없음','단가 없음']],state.price)}</select>
-      <select name="sort" aria-label="정렬">${options(sortOptions(),state.key+':'+state.dir)}</select>
-      <button type="button" class="btn secondary" data-clear>검색조건 초기화</button>
-    </div>
-    <div class="cc-table">
-      <div class="cc-line cc-head"><small>비교</small><span>시설</span><span>프로젝트</span><span>시공사</span>
-        ${Object.entries(columns).map(([k,label],i)=>'<button type="button" data-sort="'+k+'">'+label+['',' (평)',' (억원)',' (만원)'][i]+' <span></span></button>').join('')}
-      </div>
-      <div class="cc-rows"></div>
-    </div>
-    <div class="cc-actions" hidden>
+export const caseActions=`<div class="cc-actions" hidden>
       <span aria-live="polite"></span>
       <button type="button" class="btn secondary" data-reset-picks>선택 해제</button>
       <button type="button" class="btn primary" data-compare>선택 비교</button>
-    </div>
-   </div>
-  </section>`;
-}
-export function bindCases(app,content){
-  const root=content.querySelector('.cc-panel');
-  if(!root)return;
-  const search=root.querySelector('input');
-  const body=root.querySelector('.cc-rows');
-  const controls=root.querySelectorAll('select');
+    </div>`;
+
+export function bindCaseSelection(app,root,body,search){
   const actions=root.querySelector('.cc-actions');
   const compare=actions.querySelector('[data-compare]');
   function updateSelection(){
@@ -118,6 +92,38 @@ export function bindCases(app,content){
     search.focus();
   });
   compare.addEventListener('click',()=>{usePickedCases();app.go('cost-ranges','compare')});
+  return updateSelection;
+}
+
+export function renderCases(app) {
+  return `<section class="panel cc-panel">
+   <div class="panel-header"><h2>공사비 사례</h2><span class="cc-count" aria-live="polite"></span></div>
+   <div class="panel-body">
+    <div class="cc-filters">
+      <input type="search" aria-label="사례 검색" placeholder="프로젝트명, 주소, 시공사 검색" value="${app.esc(state.q)}">
+      <select name="kind" aria-label="시설 유형">${options([['','전체 시설'],['오피스','오피스'],['물류','물류']],state.kind)}</select>
+      <select name="year" aria-label="계약 연도">${options([['','계약 연도'],...years.map(y=>[y,y+'년']),['미상','계약일 미상']],state.year)}</select>
+      <select name="price" aria-label="단가 유무">${options([['','단가 전체'],['있음','단가 있음'],['없음','단가 없음']],state.price)}</select>
+      <select name="sort" aria-label="정렬">${options(sortOptions(),state.key+':'+state.dir)}</select>
+      <button type="button" class="btn secondary" data-clear>검색조건 초기화</button>
+    </div>
+    <div class="cc-table">
+      <div class="cc-line cc-head"><small>비교</small><span>시설</span><span>프로젝트</span><span>시공사</span>
+        ${Object.entries(columns).map(([k,label],i)=>'<button type="button" data-sort="'+k+'">'+label+['',' (평)',' (억원)',' (만원)'][i]+' <span></span></button>').join('')}
+      </div>
+      <div class="cc-rows"></div>
+    </div>
+    ${caseActions}
+   </div>
+  </section>`;
+}
+export function bindCases(app,content){
+  const root=content.querySelector('.cc-panel');
+  if(!root)return;
+  const search=root.querySelector('input');
+  const body=root.querySelector('.cc-rows');
+  const controls=root.querySelectorAll('select');
+  const updateSelection=bindCaseSelection(app,root,body,search);
   function refresh(){
     const rows=selectCases(cases,state);
     root.querySelector('.cc-count').textContent=rows.length+'건';
@@ -127,7 +133,7 @@ export function bindCases(app,content){
       b.classList.toggle('cc-active',active);
     }
     for(const control of controls) control.value=control.name==='sort'?state.key+':'+state.dir:state[control.name];
-    body.innerHTML=rows.map(c=>row(c,app.esc)).join('')||'<div class="cc-empty">검색 결과가 없습니다.</div>';
+    body.innerHTML=rows.map(c=>caseRow(c,app.esc,state.open===c.id)).join('')||'<div class="cc-empty">검색 결과가 없습니다.</div>';
     updateSelection();
   }
   function filter(){
