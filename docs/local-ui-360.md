@@ -492,3 +492,36 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - Workplace/src/lib/comparison-cost.ts 6abd8cf07f8fc0e2386e9d355d7849d33384602911fabaca09f4bf9920d94a8c
   - Workplace/src/lib/comparison-cost.test.ts 51ebe7ace93bf60a58f87966bc0467d28ce49571224e423b8d39d09590afb8f9
   - Workplace/src/lib/development-example.ts 964f522c146f5e668a8812162fd4da53cc1c580ebca94818fbbfb2971b935a5e
+
+### LOCAL-UI-419 서리풀 자산 연결과 원장 대조
+
+- 두 플랫폼의 공통 지도에서 서리풀개발사업을 서리풀 남측·북측의 기존 건물 ID와 단지 ID에 한해 연결한다. 지도·목록에서 이지스 한 단지로 표시하고 경쟁 자산에서 제외한다. 두 동 상세·개별 주소·이름·면적·위치·공용시설은 보존한다. 신규 건물과 금액은 생성하지 않는다. 표기 연결은 계정 권한·원본 DB·펀드 지분과 무관하다.
+- 이지스 원장 전량을 매각 표시별로 구분하고 기존 연결표·공개 목록·상세·단지와 대조한다. 다른 사업과 증권은 주소 또는 유사명만으로 합치지 않는다. 검색·필터 전환, 단지·동별 상세 닫기와 새로고침, 사용자 저장 자료·원가와 권한 경계, 자료 미수신 시 동작을 확인한다.
+
+- 수정 전 서리풀 카드의 이지스 표시 검사가 실패했다. 단지 자료가 늦게 도착할 때 두 동이 일시적으로 분리되는 현상도 재현하여 첫 목록부터 단지 자료를 함께 반영했다. 원장과 공개 목록을 대조한 행별 결과는 로컬 검토용으로만 보관한다.
+- 서리풀 단지·남측·북측 · 자동검사 통과 — 두 동의 기존 자산 ID와 단지 ID가 일치할 때만 서리풀개발사업으로 연결. 타 단지·다른 동·실물·기존 연결 보호. 원본 DB와 금액 유지
+- 지도·카드·목록 · 브라우저 통과 — 두 플랫폼의 서리풀 검색, 이지스 한 단지·경쟁 제외, 개발중 94건 유지(이지스 20·경쟁 74). 첫 목록과 재진입 시 단지 표시 유지
+- 동별 상세·복귀 · 브라우저 통과 — 두 동 상세·각각의 펀드정보 진입점·예시 패널 열기와 닫기, 모바일 동 전환과 개별 주소 복원. 로그인 후 즐겨찾기 저장과 실제 펀드 연결은 미검증
+- 원장·목록·상세 대조 · 읽기 전용 대조 — 2026.10.06 투자대상 799건의 매각 표시 구분, 기존 연결 247건과 지도 234건 대조. 공개 목록 578건·상세 628건·단지 45건·동 및 시설 153건 확인. 유사 후보 자동 연결 제외
+- 공유용 빌드 · 로컬 검증 — 저장본 73과 파일 75개, 주소 30개 검증. 운영 DB·계정 권한 변경 및 배포 없음
+- Workplace Seoul 87c2984f9b2460c9b9ef12d37219e7d15e4e1291 빌드 및 공개 패키지 검사와 자동검사 178건 통과. 로컬 Chrome 검수.
+- SHA-256
+  - dist/review/index.html 3d782ee9bd793a78fec899981b29b38f130ad124ea918c083b92ac0915addfcb
+  - docs/component-review-matrix.json 9e92e214ae5a52029a6569b1f857d22cc34227a48a8e1e6d7502957e14a8e835
+  - .build/local-preview/LOCAL-UI-419-검수.xlsx 9f8be538934e8982ce53869b575ab71ed05cb7148e2234e85648e02a73680665
+  - scripts/local-preview/market.js 0669f7e66115154777793e587cf3dcd961e28bca86bd8284907afa7459ba8e54
+  - scripts/local-preview/project-map-source.js e54a92e0069f16496d46d375335cebb5e434ffc5976bb470957c42d41ef26529
+  - scripts/local-preview/page-routes.js 530233a88e59f0482f59da07dceac63e0de55a50e40de91097ea248dfb1c5380
+  - tests/local-market-table.cjs 39427d582bef7cf7ac11a70637a4c7acac4b3e71bd5ab11d99983e597ea0f276
+  - tests/local-market-affiliation.cjs 860ead74a7e173639c9a58bd0917554f77d4c137d1549546a75bf3b84c54f39e
+  - tests/local-market-home.cjs 58103abce78df7443c6bdffd10eafa6aba656bad1defefa409df3e63ab748a72
+  - tests/local-market-source.mjs 360f8c6c9a2f69382117bbed3e7ff122a1be8b5afac673d2b2a0675b8f66037f
+  - tests/local-page-routes.mjs 906b0b5d49cae4b41f866d990994eeadfcf12c1e98e46d06dee621e81bf4237f
+  - tests/local-page-routes-browser.mjs e3d96be27db1e344e757c644cdb92564578ae135e34bacff4bb20d78b5a5d0d9
+  - Workplace/dist/index.html b5cc143b9d7dd12a71196cbddef1493481fef1a4f0850e4873f528e971071ad0
+  - Workplace/src/App.tsx 9e5ba0c23e3659d069f2216794f6b83b2f938c45ed8d61d761c55d9e6b00fc2c
+  - Workplace/src/lib/igis-affiliation.ts dec39800bfe1503fac08235c916bc8082f6962915e737bd1cf14569d82c4519c
+  - Workplace/src/lib/igis-affiliation.test.ts ea0ea1a668d074d9c9e330bbe4727fa9f58741ede6ca0a27b197561627e26ae0
+  - Workplace/src/lib/member-details.ts 98f8658876fe7078484fb6d55c081ae6691bee024c15f853eb0b1c46529f71ff
+  - Workplace/src/lib/supabase.ts ef860bf306b5433699aa3374a990432811e775179a07f092015376b96a9e72fb
+  - Workplace/src/components/ComplexAssetWorkspace.tsx c84758976d7e02f15fcd5d3111c24257bb674c22730c97b51900193f9b4f9857
