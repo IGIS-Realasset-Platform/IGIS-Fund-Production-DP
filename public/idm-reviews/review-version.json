@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a9a4d63483b0e2b414cb66711c2acb432fdf60dc",
+  "sourceCommit": "9b4f272991a0008bbffd19fe7e26ce50ece414de",
   "seedHash": "841640b68c872dfe1966ef7449adc0d5a50f5fb36fabaf4cdf0659b541fa67c6",
   "workspaceRevision": 73,
   "workspaceSha256": "2b36a44f7e8d455f2cb80aa6fadcfd3c255eedea4c0b074d5bced911360080ee",
@@ -58,8 +58,8 @@
       "bytes": 6604
     },
     "cost-cases.js": {
-      "sha256": "2618f7f7d6573b3aa7bd527d4b1d0ae017fcd5ab16ca21803a584e4d59b9a81f",
-      "bytes": 8803
+      "sha256": "5a650d0c401a772e7461fcde0b9f705d63ab384eb1009ba6304e8ff993f6da57",
+      "bytes": 9004
     },
     "cost-comparison-data.js": {
       "sha256": "c8b42241dfa57ae381f01575f7a71f709a2fcff0d920700184dd14c82bbbd369",
@@ -72,6 +72,14 @@
     "cost-comparison.js": {
       "sha256": "1d481cf347e2ec604fddf1cb4c4f9d5cc53e5de030c2ec60fa33f93e9c7d795e",
       "bytes": 6187
+    },
+    "cost-contractors.css": {
+      "sha256": "e1d060d24588c6e948997f9909e92f0ebd79d2c42ee2c9fb597e4f886b6528fa",
+      "bytes": 5075
+    },
+    "cost-contractors.js": {
+      "sha256": "f5a3896cd58b956dc8891ec7d2f5f92620f31004aab12beb4befca3da5eb9946",
+      "bytes": 8770
     },
     "cost-detail.css": {
       "sha256": "03fdd657d3fd9c8e925cda676aa2889c0c1c2d20f50024187479546bf5232cb4",
@@ -93,6 +101,14 @@
       "sha256": "bc53f08a6e6fe49dcbc3bebd75a2f8c87114f3d4e0c87aa8fdd5311e9144cc8d",
       "bytes": 6745
     },
+    "cost-trends.css": {
+      "sha256": "947b0119e989f150ccbd039577fb97fa7f26d6746d325a0c21e83842b0ad0dd5",
+      "bytes": 6559
+    },
+    "cost-trends.js": {
+      "sha256": "9e28bbef043c16b4b4b58d3818605d4c5819fa6ab560daa7fe4c934d1561b96d",
+      "bytes": 11152
+    },
     "cost/benchmark/index.html": {
       "sha256": "35ea1652489f381df4fd8a51f4394a1e7628a164d8b91bafb01b6b506690e3e6",
       "bytes": 828
@@ -106,8 +122,8 @@
       "bytes": 815
     },
     "design.css": {
-      "sha256": "c6b30270b4d6838d40fc58cd3ba14e8f00be4db7de8915c7ee0f59c919e06223",
-      "bytes": 72526
+      "sha256": "57b48f65e59b888929d52879c811bbb7b3fcc190ccf5924e53d19c1bdb8871a9",
+      "bytes": 72603
     },
     "documents/index.html": {
       "sha256": "b7f0e29e9776bb1cad9312dc8b821f209ed5e39cf5e1a2f4b2e0353724f94be2",
@@ -193,9 +209,17 @@
       "sha256": "c45a1bc32a4ec8725cf3a3744cff641db2cdf56865b140bf2d549a29e04ba77b",
       "bytes": 841
     },
+    "market/benchmark/contractors/index.html": {
+      "sha256": "4e2cb1a4e5adb9fbe545c403b8ef9da3f82cadaf3adc5f5cd1016095bb0ee4b4",
+      "bytes": 845
+    },
     "market/benchmark/index.html": {
       "sha256": "af5bdbf658317e7aa7de97fd25e865b48037ca416f63760b12e56785982e9f32",
       "bytes": 830
+    },
+    "market/benchmark/trends/index.html": {
+      "sha256": "330cc4f7e5e718ffdd3689e1cc1e11241f2593f69fcb4f26cc2e33fbeade247d",
+      "bytes": 840
     },
     "market/index.html": {
       "sha256": "0a1fe5d31b6ef33ce2be31eb300f178acc7374faa7dc6b1655e80f928b289e94",
@@ -210,8 +234,8 @@
       "bytes": 819
     },
     "page-routes.js": {
-      "sha256": "f41c0b2c1d7a11678da1ed0035ffca51a7df4c41432281df7df38f20d7bcd7b4",
-      "bytes": 3717
+      "sha256": "805a7f6085b44645ad309316508aafdedef3aa1cf4ea6ed9afd40db2e3e0bb06",
+      "bytes": 3861
     },
     "partners/index.html": {
       "sha256": "b41019c749909726911e34c813c4990c1037a271f73d83896861f81e404db7a8",
@@ -342,8 +366,8 @@
       "bytes": 824
     },
     "studio.js": {
-      "sha256": "902c162d1caaa4e5a329c6bd25456e4262688cfb3400ec546ae24ba27df2a5fe",
-      "bytes": 59438
+      "sha256": "04cf697e820abad54b34216f2c92725a2d7e5eb5de01b07436146d101021e346",
+      "bytes": 59797
     },
     "work-feed/account-avatar.png": {
       "sha256": "a6ff24b5e6a211574bbb97a027435daad499d2b330e6aa3dff6961ff9c8d6ff3",
