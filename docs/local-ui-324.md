@@ -5,7 +5,7 @@
 - 숨겨진 사이드바에서도 직접 링크가 작동합니다. 폐기되었거나 접근할 수 없는 사업의 ID는 현재 접근 가능한 사업으로 정리합니다. 메뉴 접근 권한과 기존 입력 보호를 적용합니다. 모달·검색조건은 페이지 주소에 포함하지 않습니다.
 - 로컬 작업실과 정적 검토본에서 같은 주소 체계를 사용합니다. 업무 내역·개별 저장·보고서 출력·Feed 저장 방식을 유지합니다.
 
-정적 검토본의 기본 경로는 `/idm-review/`입니다. 예시는 `/idm-review/projects/`, `/idm-review/cost/detail/?project=TEST-20261016-B`, `/idm-review/process/permits/map/?project=TEST-20261016-B`입니다.
+정적 검토본의 기본 경로는 `/idm-reviews/`입니다. 예시는 `/idm-reviews/projects/`, `/idm-reviews/cost/detail/?project=TEST-20261016-B`, `/idm-reviews/process/permits/map/?project=TEST-20261016-B`입니다.
 
 ## 검수
 

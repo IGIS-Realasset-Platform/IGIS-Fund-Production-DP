@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {createRequire} from 'node:module';
 
-const directory=resolve(process.argv[2]||'dist/review'),prefix='/idm-review/';
+const directory=resolve(process.argv[2]||'dist/review'),prefix='/idm-reviews/';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const mime={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2'};
 const server=http.createServer(async(req,res)=>{
@@ -253,7 +253,7 @@ try{
  assert(await scheduleToggle.evaluate(el=>el===document.activeElement));
 
  await nav('permit');
- await page.getByText('공정맵',{exact:true}).first().waitFor();
+ await page.getByRole('heading',{name:'공정 MAP',exact:true}).first().waitFor();
  assert.equal(await page.locator('#content .dp-schedule-table').count(),0);
  assert.equal(await page.locator('#content [data-process-schedule]').count(),0);
  await page.locator('[data-tab="design-construction"]').click();

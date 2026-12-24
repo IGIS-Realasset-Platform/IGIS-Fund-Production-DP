@@ -3,7 +3,7 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {createRequire} from 'node:module';
-const directory=resolve(process.argv[2]||'dist/review'),prefix='/idm-review/';
+const directory=resolve(process.argv[2]||'dist/review'),prefix='/idm-reviews/';
 const seed=JSON.parse(await readFile(join(directory,'review-data/workspace.json'),'utf8'));
 const version=JSON.parse(await readFile(join(directory,'review-version.json'),'utf8'));
 const access=JSON.parse(await readFile(join(directory,'review-data/access-screen-capture.json'),'utf8'));
@@ -48,7 +48,7 @@ try{
    assert.equal(await page.locator('[data-stage-field=funding] .studio-stage-values b').last().innerText(),funds[key][index]);
   }
   assert.equal(await page.locator('.studio-stage-volume').count(),0);
-  const summary=page.getByRole('button',{name:'단계별 핵심 지표 요약표',exact:true});
+  const summary=page.getByRole('button',{name:'단계별 핵심 이슈 요약',exact:true});
   if(await summary.getAttribute('aria-expanded')!=='true')await summary.click();
   await page.locator('.studio-cost-bases').waitFor();assert.equal(await page.locator('[data-stage-inline-edit]').count(),3);
  }
@@ -58,6 +58,19 @@ try{
  const saved=await readWorkspace();assert.equal(saved.revision,version.workspaceRevision+1);
  assert.equal(saved.state.projects.find(p=>p.id==='TEST-20261016-C').financeCurrentStage.reason,'정적 검토본 격리 저장 검사');
  for(const p of seed.projects)assert.deepEqual(saved.state.projects.find(q=>q.id===p.id).costStages,p.costStages);
+ const priorKey='idm-review:/idm-review/:'+version.seedHash;
+ const originalRevision=await page.evaluate(async key=>{
+  const db=await new Promise((ok,fail)=>{
+   const req=indexedDB.open('idm-review-workspaces');
+   req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);
+  });
+  const req=db.transaction('records').objectStore('records').get(key);
+  db.close();
+  return new Promise((ok,fail)=>{req.onsuccess=()=>ok(req.result?.revision);req.onerror=()=>fail(req.error);});
+ },priorKey);
+ assert.equal(originalRevision,saved.revision,'주소 변경 전과 동일한 작업공간 사용');
+ await page.evaluate(key=>localStorage.setItem(key+':financing',JSON.stringify({'TEST-20261016-A':[{name:'기존 주소 조달 기록'}]})),priorKey);
+ assert.equal(await page.evaluate(async()=> (await (await fetch('/api/local-finance-stages?projectId=TEST-20261016-A')).json()).stages[0].name),'기존 주소 조달 기록');
  await page.reload();await page.locator('[data-cost-basis=current]').waitFor();assert.deepEqual(await readWorkspace(),saved);
  await page.goto(origin+prefix+'?screen=feed');
  const frame=page.frameLocator('iframe[title="논의·협업 Feed"]');await frame.getByText('글작성하기',{exact:true}).waitFor();

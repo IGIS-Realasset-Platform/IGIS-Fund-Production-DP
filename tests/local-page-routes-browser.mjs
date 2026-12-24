@@ -1,18 +1,21 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import {copyFile,mkdtemp,readFile,rm} from 'node:fs/promises';
+import {installReview} from '../scripts/review/review-directories.mjs';
+import {cp,writeFile,copyFile,mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {startPreview} from '../scripts/local-preview/server.mjs';
 
-const directory=resolve('dist/review'),prefix='/idm-review/';
+const built=resolve('dist/review'),prefix='/idm-reviews/',legacy='/idm-review/';
+const checkout=await mkdtemp(join(tmpdir(),'idm-publication-'));
+const directory=join(checkout,'public');
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const mime={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2'};
 const server=http.createServer(async(req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
- if(req.method!=='GET'||!pathname.startsWith(prefix)){res.writeHead(404).end();return;}
- const file=join(directory,pathname.slice(prefix.length),pathname.endsWith('/')?'index.html':'');
+ if(req.method!=='GET'||(!pathname.startsWith(prefix)&&!pathname.startsWith(legacy))){res.writeHead(404).end();return;}
+ const file=join(directory,pathname,pathname.endsWith('/')?'index.html':'');
  try{
   const body=await readFile(file);
   res.writeHead(200,{'content-type':mime[file.split('.').at(-1)]||'application/octet-stream'}).end(body);
@@ -34,8 +37,14 @@ const routes=[
 ];
 let browser;
 try{
+ await cp(built,join(directory,legacy),{recursive:true});
+ await writeFile(join(directory,'index.html'),'unchanged');
+ assert.deepEqual(await installReview(built,checkout),['public/idm-reviews','public/idm-review']);
+ assert.deepEqual(await installReview(built,checkout),['public/idm-reviews']);
+ assert.equal(await readFile(join(directory,'index.html'),'utf8'),'unchanged');
+ await assert.rejects(readFile(join(directory,legacy,'review-data/workspace.json')),{code:'ENOENT'});
  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok));
- const base='http://127.0.0.1:'+server.address().port+prefix;
+ const origin='http://127.0.0.1:'+server.address().port,base=origin+prefix;
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
  const context=await browser.newContext(),page=await context.newPage();
  const errors=[],writes=[];
@@ -43,7 +52,7 @@ try{
  await context.route('**/*',route=>{
   const request=route.request();
   if(request.method()!=='GET')writes.push(request.url());
-  return request.method()==='GET'&&request.url().startsWith(base)?route.continue():route.abort();
+  return request.method()==='GET'&&(request.url().startsWith(base)||request.url().startsWith(origin+legacy))?route.continue():route.abort();
  });
  page.setDefaultTimeout(9000);
  async function matches(target,path,view,tab,projectId,layout){
@@ -57,6 +66,10 @@ try{
   }catch(error){throw new Error('주소 복원 실패: '+path+' (현재 '+target.url()+')', {cause:error});}
  }
 
+ await page.goto(origin+legacy);
+ await matches(page,'projects/','portfolio');
+ await page.goto(origin+legacy+'cost/detail/?project='+id);
+ await matches(page,'cost/detail/?project='+id,'cost','detail',id);
  await page.goto(base);
  await matches(page,'projects/','portfolio');
  const rail=page.locator('#sidebar .nav');
@@ -214,7 +227,7 @@ try{
  await alert.getByRole('button',{name:'변경 버리고 이동'}).click();
  await matches(page,'process/permits/map/?project='+id,'permit','permits',id,'map');
 
- await page.goto(base+'?screen=feed&logId=example&commentId=example-comment',{waitUntil:'domcontentloaded'});
+ await page.goto(origin+legacy+'?screen=feed&logId=example&commentId=example-comment',{waitUntil:'domcontentloaded'});
  await matches(page,'feed/?screen=feed&logId=example&commentId=example-comment','feed');
  await page.locator('.studio-feed-host iframe').waitFor();
  assert.deepEqual(errors,[]);
@@ -238,5 +251,6 @@ try{
  console.log(routes.length+'개 정적 주소, 사업·하위 탭 복원, 브라우저 이동·편집 보호, 이전 Feed 주소 및 로컬 직접 주소 확인');
 }finally{
  await browser?.close();
- await new Promise(resolve=>server.close(resolve));
+ if(server.listening)await new Promise(resolve=>server.close(resolve));
+ await rm(checkout,{recursive:true,force:true});
 }

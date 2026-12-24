@@ -163,7 +163,7 @@ export const handoffSections=[
  ],['docs/component-review-matrix.md','docs/component-review-matrix.json','docs/UX-review-rules.md','tests/']),
  section('publication','04. 검토본 업데이트 방식','사용자가 푸시하면 기존 공유 주소를 갱신하는 작업 흐름입니다. 원본 저장소에 푸시하는 방식이 아닙니다.',[
  item('작업 저장소와 브랜치','IGIS-Realasset-Platform/IGIS-Fund-Production-DP · codex/idm-ui-review. 에이전트는 수정·자료 캡처·빌드 확인·커밋까지만 합니다.','GitHub Desktop의 Publish branch/Push origin은 사용자가 실행합니다. 관용 매니저 저장소는 원본 참조용이며 푸시 대상이 아닙니다.'),
- item('공유 주소','https://iotaseoul.cloud/idm-review/ 에 자동 배포합니다. 푸시된 코드와 커밋에 포함한 검토 자료를 빌드해 public/idm-review만 갱신합니다.','푸시 즉시가 아니라 게시/배포 작업 성공 뒤 반영됩니다. 이 명세는 현재 HEAD가 실주소에 배포됐다고 주장하지 않습니다.'),
+ item('공유 주소','https://iotaseoul.cloud/idm-reviews/ 에 자동 배포합니다. 푸시된 코드와 커밋에 포함한 검토 자료를 빌드해 public/idm-reviews만 갱신합니다.','푸시 즉시가 아니라 게시/배포 작업 성공 뒤 반영됩니다. 이 명세는 현재 HEAD가 실주소에 배포됐다고 주장하지 않습니다.'),
  item('자료 포함','로컬 자료 변경 시 capture.mjs로 승인된 최신 스냅샷을 커밋하고 build/verify-package로 파일 누락을 확인합니다.','미커밋 로컬 변경·방문자 브라우저 변경·Feed 개인 편집은 푸시만으로 자동 수집되지 않습니다. 원본 DB와 기존 루트 서비스는 변경하지 않습니다.')
  ],['docs/review-publication.md','scripts/review/capture.mjs','scripts/review/build.mjs','scripts/review/verify-package.mjs','.github/workflows/publish-idm-review.yml'])
 ];

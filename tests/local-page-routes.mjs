@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
 const {pageAt,pageFor}=await import('../scripts/local-preview/page-routes.js');
-const base=new URL('https://example.test/idm-review/');
+const base=new URL('https://example.test/idm-reviews/');
 for(const entry of ['', 'home/', 'home/index.html', '?page=home', '?screen=home']){
   const page=pageAt(new URL(entry,base),base);
   assert.equal(page?.route,pageFor('portfolio'),entry+' 첫 화면은 프로젝트 목록');
@@ -18,3 +18,6 @@ for (const path of expected) {
   const html = await readFile(new URL(path + '/index.html', directory), 'utf8').catch(() => '');
   assert.match(html, /location\.replace\(/, path + ' 직접 주소에 정적 진입점 필요');
 }
+
+const {reviewDirectory}=await import('../scripts/review/review-directories.mjs');
+assert.equal(reviewDirectory,'public/idm-reviews','푸시 대상은 public/idm-reviews여야 합니다.');
