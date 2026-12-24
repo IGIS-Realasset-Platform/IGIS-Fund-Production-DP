@@ -18,6 +18,7 @@ export const pageRoutes = [
  {path:'reports',view:'report',project:true},
  {path:'market/overview',view:'market-overview'},
  {path:'market',view:'market'},
+ {path:'market/benchmark',view:'cost-ranges'},
  {path:'partners',view:'company'},
  {path:'laws',view:'law',tab:'recent'},
  {path:'laws/catalog',view:'law',tab:'catalog'},

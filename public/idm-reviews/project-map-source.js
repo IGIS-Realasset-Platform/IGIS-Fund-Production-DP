@@ -100,6 +100,7 @@ function projectView(app, p, links) {
     })
     .map((n) => ({
       name: n.name,
+      key: n.companyProfileKey,
       initial: phase ? app.domain.modeValue(p, n.id, phase, 'amount') : null,
       current: app.domain.modeValue(p, n.id, null, 'amount'),
     }));
