@@ -425,3 +425,33 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - Workplace/src/lib/project-map.ts e0f86b74edd387e6a4a05676878def9a688f10724eb45d5d2cc19dacf999ee0d
   - Workplace/src/components/AssetTable.tsx c1aaadd96add0e53566193b5a63ccab98affb05c95347f1f75f92dedaa405290
   - Workplace/src/components/AssetTable.css 7da3609b6d0f72fe5c9f726be4cfd868448dd685a440180ebd992f35ff8d3148
+
+### LOCAL-UI-417 Project MAP 열과 면적 단위
+
+- 두 지도에서 이지스자산 뒤에 남색 리스트 보기 버튼을 둔다. 권역을 첫 열에 두고 구분 열·모바일의 구분값만 제거해 전체·경쟁·이지스 필터는 유지한다. 사업주체와 시공사 폭을 줄인다. 연면적은 평과 m²로 전환하며 정렬과 원면적, 상세 복귀 문맥을 보존한다. 기존 검색·빈 결과·재시도·편집과 저장자료는 유지한다. 비용 비교 항목은 제안 범위로 한정한다.
+
+- 수정 전에는 이지스자산보다 리스트 보기 버튼이 먼저 나타나 순서 검사에서 실패했다. 표시 단위는 연면적에만 적용하고 면적 원본과 정렬 기준은 유지했다. 전체·경쟁·이지스 필터를 통해 자산을 구분한다.
+- 권역·자산명·상태 · 브라우저 통과 — 권역을 맨 왼쪽에 배치. 구분 열과 모바일 구분 문구 제거. 전체·경쟁·이지스 필터 및 상세 이동 유지
+- 사업주체·시공사 · 브라우저 통과 — 각각 14%에서 11.5%로 축소. 기존 박스 좌우 끝과 가로 넘침을 390·768·1024·1280·1440·1680px에서 대조
+- 연면적 단위 · 브라우저 통과 — 용인 12,102평 ↔ 40,005m². 두 플랫폼의 원면적·정렬 순서와 경쟁 자산 상세에서 돌아온 스크롤 및 단위 확인
+- 지도 도구 · 브라우저 통과 — PC는 이지스자산 오른쪽, 모바일은 아래에 남색 리스트 보기. 두 플랫폼에서 개발중 자산 94건 ID 일치
+- 공유용 빌드 · 로컬 검증 — 저장본 73과 파일 75개 검증, 30개 주소 확인. 비용 비교는 제안만 진행. 운영 배포 미실시
+- Workplace Seoul 0a41880b42437a8587c5c0da27279cfe5bdc5723 빌드 및 공개 패키지 검사와 자동검사 173건 통과. 로컬 Chrome 검수.
+- SHA-256
+  - dist/review/index.html 3d782ee9bd793a78fec899981b29b38f130ad124ea918c083b92ac0915addfcb
+  - docs/component-review-matrix.json 63f17095f912e7827b8fdd401fb146c5b0cbeef1196078984d8ae282c3d21d72
+  - .build/local-preview/LOCAL-UI-417-검수.xlsx 41be70a6909e85c14425b8135c86d623883e8b5cdd472e9812a148edaf234ee3
+  - scripts/local-preview/market.js 0669f7e66115154777793e587cf3dcd961e28bca86bd8284907afa7459ba8e54
+  - scripts/local-preview/project-map-source.js ea83123a24364a4058d96cabb1968906ca0498e41e82a2b84ef9d3327b7f95c0
+  - scripts/local-preview/page-routes.js 530233a88e59f0482f59da07dceac63e0de55a50e40de91097ea248dfb1c5380
+  - tests/local-market-table.cjs 588cf1ab7983d1e2abe56854241b949b55c35b22b756bcf4d305f9e7247a7581
+  - tests/local-market-projects.cjs 827b5a3f3036b6c489857fa77ec36208adfadd750c4597bf39a14c08bedfe557
+  - tests/local-market-home.cjs 5f1602e752769e9d70df9aac69a008fbbb3e9dcb356be5dc08b56d54294b1bae
+  - tests/local-market-source.mjs 360f8c6c9a2f69382117bbed3e7ff122a1be8b5afac673d2b2a0675b8f66037f
+  - tests/local-page-routes.mjs 906b0b5d49cae4b41f866d990994eeadfcf12c1e98e46d06dee621e81bf4237f
+  - tests/local-page-routes-browser.mjs e3d96be27db1e344e757c644cdb92564578ae135e34bacff4bb20d78b5a5d0d9
+  - Workplace/dist/index.html f75bfeb4d0dbf8c1cd95b84dde0f5c25a14f6ab6e7e7e05f78bdb680ab2ed816
+  - Workplace/src/App.tsx ad67264b0642c7e2688b3cd4b1e2a377dfd6326e033aecf3d160264a9db4a2a9
+  - Workplace/src/lib/project-map.ts e0f86b74edd387e6a4a05676878def9a688f10724eb45d5d2cc19dacf999ee0d
+  - Workplace/src/components/AssetTable.tsx 6ce8fb068138aef198c06234aa3c275e673111cdd49338ffccbe4e824efafd5d
+  - Workplace/src/components/AssetTable.css 997c5e46756744079d78016cd4785aff67684fdc93f0364c6779ee8f42ed8314
