@@ -1,10 +1,11 @@
+import { marketAssetId } from './page-routes.js';
 export const workplace = 'https://this8369.github.io/workplace-seoul/';
 
 // The source has a 190px desktop navigation rail and a 56px mobile rail.
 // Its mobile layout starts at an iframe viewport of 760px (704px of visible content).
 const mobileContentWidth = 760 - 56;
 
-export function renderMarket(app, content) {
+export function renderMarket(app, content, rememberPage) {
   const workspace = content.parentElement;
   if (app.ui.view !== 'market') return;
   const existing = workspace.querySelector('.workplace-market-host');
@@ -27,7 +28,7 @@ export function renderMarket(app, content) {
     frame.src = entry.href;
   }
 
-  connectMap(app, host, frame);
+  connectMap(app, host, frame, rememberPage);
   mount(host.clientWidth <= mobileContentWidth);
   host.append(frame);
   const observer = new ResizeObserver(() => {
@@ -257,11 +258,19 @@ function openSource(app, id, target, host) {
 }
 
 const sessions = new WeakMap();
-function connectMap(app, host, frame) {
+function connectMap(app, host, frame, rememberPage) {
   let port,
     previous = '';
   const allowed = new Set([new URL(workplace).origin]);
   if (location.hostname === '127.0.0.1') allowed.add('http://127.0.0.1:5173');
+  function restoreAsset() {
+    if (!port || !host.isConnected || app.ui.view !== 'market') return;
+    const id = marketAssetId(new URL(location.href).searchParams.get('asset'));
+    const allowed = !projectLinks.has(id) || mapProjects(app).has(id);
+    if (!allowed) rememberPage({ id: null, replace: true });
+    port.postMessage({ type: 'restore-asset', id: allowed ? id : null, path: location.pathname });
+  }
+  host.addEventListener('restore-asset', restoreAsset);
   function refresh() {
     if (!port || !host.isConnected || app.ui.view !== 'market') return;
     const records = Array.from(mapProjects(app).values(), (x) => x.record);
@@ -284,8 +293,16 @@ function connectMap(app, host, frame) {
     port = channel.port1;
     event.source.postMessage('idm:project-map:connect', event.origin, [channel.port2]);
     previous = '';
-    port.onmessage = ({ data }) => {
+    channel.port1.onmessage = ({ data }) => {
+      if (port !== channel.port1) return;
       if (!host.isConnected || app.ui.view !== 'market' || document.querySelector('dialog[open]')) return;
+      if (data?.type === 'select-asset') {
+        const id = marketAssetId(data.id);
+        if (data.id !== null && !id) return;
+        if (projectLinks.has(id) && !mapProjects(app).has(id)) return;
+        rememberPage({ id, replace: data.replace === true });
+        return;
+      }
       const projects = mapProjects(app);
       const view = projects.get(data?.id);
       const target = view?.targets.get(data?.key);
@@ -297,6 +314,7 @@ function connectMap(app, host, frame) {
       if (target) openSource(app, data.id, target, host);
     };
     refresh();
+    restoreAsset();
   }
   window.addEventListener('message', ready);
   sessions.set(host, refresh);

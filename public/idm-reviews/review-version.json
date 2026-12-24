@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "1bb4547dd9138b7f43ccb19a0041d9d9b638f280",
+  "sourceCommit": "0e91053c671b997e94bbac0852ada029ac02a530",
   "seedHash": "841640b68c872dfe1966ef7449adc0d5a50f5fb36fabaf4cdf0659b541fa67c6",
   "workspaceRevision": 73,
   "workspaceSha256": "2b36a44f7e8d455f2cb80aa6fadcfd3c255eedea4c0b074d5bced911360080ee",
@@ -146,8 +146,8 @@
       "bytes": 1687
     },
     "market.js": {
-      "sha256": "1c84f5938f51b3f5a5859d8755cde0815905a079c7173648aaaaa7eff3b0fa5d",
-      "bytes": 12059
+      "sha256": "de651c036119f86cde65b4765a63f1a5505be512dfd6af09af5a80ee76173020",
+      "bytes": 12981
     },
     "market/index.html": {
       "sha256": "0a1fe5d31b6ef33ce2be31eb300f178acc7374faa7dc6b1655e80f928b289e94",
@@ -162,8 +162,8 @@
       "bytes": 819
     },
     "page-routes.js": {
-      "sha256": "51bfc0eea2e4d6ab32edea1d7343cdefb3c425672197ada525785de7db8fa9c5",
-      "bytes": 3038
+      "sha256": "cbd7083f13699abebeb58f6a52ee284fe3b1783255a335a6acc42d161605bd68",
+      "bytes": 3379
     },
     "partners/index.html": {
       "sha256": "b41019c749909726911e34c813c4990c1037a271f73d83896861f81e404db7a8",
@@ -290,8 +290,8 @@
       "bytes": 824
     },
     "studio.js": {
-      "sha256": "3c758ddfe9aff32536adf0e9942a532a9d5c34cd1278fbb1415c882bb8a168e1",
-      "bytes": 58030
+      "sha256": "6935f38fa95ac99ea469fcd5047a127ca6e4f74167218aa93d23b3eb8794b4dd",
+      "bytes": 58534
     },
     "work-feed/account-avatar.png": {
       "sha256": "a6ff24b5e6a211574bbb97a027435daad499d2b330e6aa3dff6961ff9c8d6ff3",
