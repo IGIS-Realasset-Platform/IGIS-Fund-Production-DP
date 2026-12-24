@@ -354,3 +354,40 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - tests/local-page-routes.mjs 906b0b5d49cae4b41f866d990994eeadfcf12c1e98e46d06dee621e81bf4237f
   - tests/local-page-routes-browser.mjs e3d96be27db1e344e757c644cdb92564578ae135e34bacff4bb20d78b5a5d0d9
   - Workplace/dist/index.html b06c4de1a42ff67b55adf7fa949db42d741a6b424ccbb5a31ae14bf21dd50431
+
+### LOCAL-UI-415 서버 이전을 위한 프로젝트 지도 연결 분리
+
+- 기존 검토본 3건의 주소·위치와 사업 원본을 자료 제공 단계에서 합친다. 검색·마커·카드·상세·주소창은 같은 자산 ID를 사용한다. 독립 지도는 기존 읽기 전용 예시를 유지한다.
+- 승인된 위치 자료가 있는 신규 사업을 자동으로 목록에 합치는 경로를 격리 자료로 검사한다. 사업/지도 ID 중복, 삭제·권한 없음, 주소나 좌표 누락 시 노출하지 않는다. 실제 신규 사업의 외부 전달과 주소 변환은 켜지 않는다.
+- 지도에는 표시 값과 허용된 편집 키만 전달한다. 수정은 최신 대상·권한을 확인한 뒤 원본 편집창에서 저장하고 취소·실패 시 원본을 유지한다. 비용 합계·계획은 조회 전용으로 두고 누락 금액과 0을 구분한다.
+- 기존 주소, 사진, 펀드 예시, 경쟁자산, 원본 데이터 및 인증 방식은 그대로 둔다. 원격 DB·서버·배포는 변경하지 않는다.
+
+#### 서버 이전 시 연결할 부분
+
+- 개발관리의 `scripts/local-preview/project-map-source.js`에서 `reviewRegistration`은 승인된 예시 3건만 반환한다. 새 서버에서 접근 허용된 사업별 위치를 확인한 뒤 `createProjectMapSource(app, registrationFor)`의 두 번째 인자에 사업별 등록 자료 조회 함수를 전달한다. 미승인 사업에는 null을 반환한다. 주소를 임의의 좌표로 바꾸지 않는다.
+- 등록 자료는 `{assetId, site: {address, latitude, longitude, region, asset_category}, design, build, milestones}`다. 신규 공개 키는 IGIS- 접두어 뒤에 영문·숫자로 시작하는 최대 64자의 영문·숫자·하이픈·밑줄을 쓴다. 실제 사업 키는 내부에서만 연결한다. 설계·시공 계약과 주요 일정은 지정된 원본 행 ID로 찾는다. 위치와 ID 검증을 통과하면 별도의 카드 추가 코드 없이 조회 목록에 포함된다.
+- 공통 형식 1판은 Workplace Seoul의 `src/lib/project-map.ts`에 정의한다. 원화·㎡·백분율과 연월일을 전달한다. 합계는 개발관리 원본을 우선한다. 독립 지도는 기존 예시에서만 합계를 계산한다. 표시용 금액의 빈값은 null이다. 직접 편집할 수 있는 항목은 editable에 있는 키로 한정한다.
+- `renderMarket`의 네 번째 인자는 목록 조회(list), 자산 확인(has), 원본 입력창 연결(edit)을 제공한다. 현재는 메모리에서 동기 조회한다. 서버 이전 시 인증·권한 확인 후 조회 결과를 준비하고 저장 성공 후 다시 읽어야 한다. 원격 저장 충돌 처리, 실제 주소의 좌표 변환, 독립 지도 로그인 및 도메인 변경에 따른 허용 주소 설정은 별도 작업이다.
+- 양쪽 호환 검사는 Node 24에서 `node tests/local-market-source.mjs "<Workplace Seoul 저장소 경로>"`로 실행한다. 브라우저 검사는 `tests/local-market-address.cjs`의 격리된 지도 자료로 새 공개 키와 원본 편집의 연결을 확인한다.
+
+- 수정 전 네 번째 위치가 승인돼도 지도 등록 결과가 0건이었다. 매핑 분리 후 워크플레이스도 새 공개 ID를 인식하도록 변경했다. 지도 전체 접근 차단과 개별 위치 철회를 구별하고 개별 사업 접근은 권한 검사로 따로 확인했다.
+- 신규 사업·위치·주소 · 격리 자료 통과 — 네 번째 사업 자료를 양쪽 모듈로 변환하고 주소·명칭 검색 및 위치를 대조. 중복·삭제·누락·권한 없음은 제외
+- 지도·원본 연결 · 브라우저 통과 — 별도 공개 ID로 용인 원본 연결, 주소 검색·직접 주소·다시 열기·입력창 취소·위치 승인 철회 후 상세 닫기 확인
+- 저장·조회 권한 · 격리 자료 통과 — 사업주체 양방향 및 주요 일정 실제일 저장. 면적·계약·대출·공사·인허가·현안은 기존 창 진입과 취소. 권한 회수와 대상 교체 차단
+- 사업비·독립 지도 · 자동·브라우저 통과 — 누락과 0원 구분, 원본 합계와 3건의 위치 대조. 독립 지도 예시와 기존 링크·카드·마커 유지
+- 공유용 빌드 · 로컬 검증 — 저장본 73, 파일 75개 검증. 기존 30개 주소 확인. 운영 서버 연결 및 실제 신규 사업 등록 미실시
+- Workplace Seoul 7ef3ffcc0512c06c44db23bd84d6848a742027fa 빌드 및 공개 패키지 검사와 자동검사 173건 통과. 로컬 Chrome 검수.
+- SHA-256
+  - dist/review/index.html 3d782ee9bd793a78fec899981b29b38f130ad124ea918c083b92ac0915addfcb
+  - docs/component-review-matrix.json f0008ddd003ad2f01e5ab2bb4cb72c2a6ebea177956ad3eded7c4824820caf69
+  - .build/local-preview/LOCAL-UI-415-검수.xlsx c2be83dd853e71a2c8fef65963d60dddd9dc579a2d129f646d9ab273edc7dda7
+  - scripts/local-preview/market.js 489ee08882fcc21ae1ec4fd249ad90ceb3f799ae383a27e8ae627288495b4646
+  - scripts/local-preview/project-map-source.js ea83123a24364a4058d96cabb1968906ca0498e41e82a2b84ef9d3327b7f95c0
+  - scripts/local-preview/page-routes.js 530233a88e59f0482f59da07dceac63e0de55a50e40de91097ea248dfb1c5380
+  - tests/local-market-address.cjs 6407e97f4a460703472a560335356e422fc3e69ff272a82ed719c802ff1237ba
+  - tests/local-market-projects.cjs f8906af5e9209dfa5afd65ffca42c9422b0abf6607389cfdaf4bdf2e4cde4471
+  - tests/local-market-home.cjs b64799c377297e8a4adcc8f26f49b0072d2569bfa7398274c2a9845e30de727c
+  - tests/local-market-source.mjs 360f8c6c9a2f69382117bbed3e7ff122a1be8b5afac673d2b2a0675b8f66037f
+  - tests/local-page-routes.mjs 906b0b5d49cae4b41f866d990994eeadfcf12c1e98e46d06dee621e81bf4237f
+  - tests/local-page-routes-browser.mjs e3d96be27db1e344e757c644cdb92564578ae135e34bacff4bb20d78b5a5d0d9
+  - Workplace/dist/index.html 99e040103136787a065676938ab744c6d719cbb2b19114c7f36d637bffcabbf3

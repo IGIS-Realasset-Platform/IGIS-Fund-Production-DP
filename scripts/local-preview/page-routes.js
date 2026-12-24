@@ -42,9 +42,13 @@ export function pageRouteAt(pathname) {
  return byPath.get(pathname.replace(/(^|\/)index\.html$/,'$1').replace(/^\/|\/$/g,''));
 }
 
+export function isProjectAssetId(value) {
+ return typeof value==='string' && /^(?:TEST-20261016-[ABC]|IGIS-[A-Za-z0-9][A-Za-z0-9_-]{0,63})$/.test(value);
+}
+
 export function marketAssetId(value) {
  if(typeof value!=='string')return null;
- if(/^TEST-20261016-[ABC]$/.test(value))return value;
+ if(isProjectAssetId(value))return value;
  return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value)?value.toLowerCase():null;
 }
 

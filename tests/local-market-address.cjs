@@ -80,6 +80,43 @@ const { chromium } = require(
     await page.waitForURL(copied);
     await map.locator('.asset-hero').filter({hasText:'타임워크세운'}).first().waitFor();
     console.log('PASS project IDs, building, history, reload, direct mobile link, resize');
+    // Exercise the replacement source in an isolated browser. A public map key must
+    // open the correct internal record without disclosing its key in the URL.
+    const trial = await browser.newPage();
+    trial.setDefaultTimeout(12000);
+    await trial.route(origin + '/market.js', route => route.fulfill({
+      contentType:'text/javascript',
+      body:`
+        import { renderMarket as render } from './market.js?original';
+        import { createProjectMapSource } from './project-map-source.js';
+        export function renderMarket(app, container, remember) {
+          const source = createProjectMapSource(app, p => window.siteRevoked || p.id !== 'TEST-20261016-B' ? null : ({
+            assetId:'IGIS-demo-42',
+            site:{address:'서울특별시 중구 검증로 1', latitude:37.56, longitude:126.97, region:'CBD', asset_category:'office'}
+          }));
+          render(app, container, remember, source);
+        }`,
+    }));
+    await trial.goto(base);
+    const trialMap = trial.frameLocator('.workplace-market-frame');
+    await trialMap.getByRole('textbox',{name:'건물 검색'}).fill('검증로 1');
+    await trialMap.locator('[data-building-id="IGIS-demo-42"] .card-main').click();
+    await trial.waitForURL(link('IGIS-demo-42'));
+    await trial.reload();
+    const operator = trialMap.locator('[data-project-field="operator"]').first();
+    await operator.click();
+    const form = trial.locator('#app-dialog[open]');
+    await form.waitFor();
+    assert.equal(await trial.evaluate(()=>App.ui.projectId),'TEST-20261016-B');
+    await trial.keyboard.press('Escape');
+    await form.waitFor({state:'hidden'});
+    assert.equal(trial.url(),link('IGIS-demo-42'));
+    // Withdraw this registration while leaving access to the map itself intact.
+    await trial.evaluate(()=>{ window.siteRevoked=true; App.render(); });
+    await trial.waitForURL(base);
+    await operator.waitFor({state:'detached'});
+    await trial.close();
+    console.log('PASS alternate map source, address, deep link, editor, cancel, site withdrawal');
   } finally {
     await browser?.close();
     server?.close();
