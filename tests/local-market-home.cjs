@@ -63,6 +63,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       assert(await panel.locator('.igis-panel-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     }
     async function checkProjects(scope) {
+      const addressBar = scope===inside ? page : scope;
       if(scope===inside)await scope.getByRole('button',{name:'이지스 자산 보기',exact:true}).click();
       const input=scope.getByRole('textbox',{name:'건물 검색'});
       const detail=scope.locator('.asset-detail-main .project-detail');
@@ -77,6 +78,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
           await marker.waitFor({timeout:6000});
           await (term===address?marker:card.locator('.card-main')).click({timeout:6500});
           await detail.getByRole('heading',{name,exact:true}).waitFor({timeout:2500});
+          await addressBar.waitForURL(url=>url.searchParams.get('asset')==='TEST-20261016-'+id,{waitUntil:'commit',timeout:3000});
           if(term===address)assert(await marker.locator('.map-marker-name').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'지도 말풍선 제목 잘림');
           if(process.env.MAP_SHOTS && scope===inside && term===address) await page.screenshot({path:'/private/tmp/409-'+id+'.png'});
           const text=await detail.innerText();
@@ -104,6 +106,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
           }
           await detail.locator('.igis-panel-close').click();
           await detail.waitFor({state:'hidden'});
+          await addressBar.waitForURL(url=>!url.searchParams.has('asset'),{waitUntil:'commit',timeout:3000});
         }
       }
       await input.fill('');

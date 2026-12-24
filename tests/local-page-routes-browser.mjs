@@ -99,6 +99,9 @@ location.replace(url.href);
   assert.equal(await page.locator('body').innerText(),'');
   assert.equal(await page.locator('script, a, iframe, meta[http-equiv="refresh"]').count(),0);
  }
+ const assetPath='market/?asset=TEST-20261016-A';
+ await page.goto(base+assetPath);
+ await matches(page,assetPath,'market');
  await page.goto(base);
  await matches(page,'projects/','portfolio');
  const rail=page.locator('#sidebar .nav');

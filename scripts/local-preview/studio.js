@@ -30,7 +30,7 @@ function decorateMarket(app,container){
  const host=container.querySelector('[data-market-root]');
  if(!host)return;
  import('./market.js').then(({renderMarket})=>{
-  if(host.isConnected)renderMarket(app,container);
+  if(host.isConnected)renderMarket(app,container,rememberPage);
  }).catch(error=>{
   if(host.isConnected)host.textContent='시장정보를 불러오지 못했습니다.';
   console.error('시장정보 로드 오류',error);
@@ -274,16 +274,18 @@ let restoringHistory=null;
 const historyPosition=()=>window.navigation?.currentEntry?.index ?? history.state?.studioPageStep ?? 0;
 let displayedPosition=historyPosition();
 
-const samePage=(a,b)=>a?.route===b?.route&&a?.projectId===b?.projectId;
+const samePage=(a,b)=>a?.route===b?.route&&a?.projectId===b?.projectId&&(a?.assetId??null)===(b?.assetId??null);
 function currentPage(){
  const {view,tabs,projectId,permitLayout}=App.ui;
  const route=pageFor(view,tabs[view],permitLayout);
+ if(view==='market')return {route,projectId:'',assetId:addressPage()?.assetId??null};
  return route?{route,projectId:route.project?App.current()?.id||projectId||'':''}:null;
 }
 
 function pageURL(page){
  const current=new URL(location.href);
  const url=new URL(page.route.path+'/',pageBase);
+ if(page.route.view==='market'&&page.assetId)url.searchParams.set('asset',page.assetId);
  if(page.projectId)url.searchParams.set('project',page.projectId);
  if(page.route.view==='feed'){
   url.searchParams.set('screen','feed');
@@ -298,15 +300,19 @@ function pageURL(page){
  return url;
 }
 
-function rememberPage(){
+function rememberPage(selection){
  const page=currentPage();
  if(!page)return;
+ if(selection&&page.route.view==='market')page.assetId=selection.id;
  const previous=displayedPage;
  const url=pageURL(page);
- const replace=replacingPage||!previous||samePage(previous,page);
+ const replace=selection?.replace===true||replacingPage||!previous||samePage(previous,page);
  if(url.href!==location.href||!previous){
   const step=history.state?.studioPageStep??0;
   history[replace?'replaceState':'pushState']({studioPageStep:step+(replace?0:1)},'',url);
+ }
+ if(replacingPage&&page.route.view==='market'){
+  mainScroll?.querySelector('.workplace-market-host')?.dispatchEvent(new Event('restore-asset'));
  }
  displayedPage=page;
  displayedPosition=historyPosition();
@@ -324,7 +330,7 @@ function restorePage(page,{fromSidebar=false}={}){
  }
  const projects=App.state.projects.filter(project=>!project.deletedAt);
  const projectId=route.project?[page.projectId,App.current()?.id,projects[0]?.id].find(id=>projects.some(project=>project.id===id))||'':'';
- const matches=samePage(currentPage(),{route,projectId});
+ const matches=samePage(currentPage(),{route,projectId,assetId:page.assetId});
  if(matches)return false;
  if(route.layout)App.ui.permitLayout=route.layout;
  if(route.view==='law'&&route.tab==='search'&&!App.tabContracts.law.includes('search'))App.tabContracts.law.push('search');

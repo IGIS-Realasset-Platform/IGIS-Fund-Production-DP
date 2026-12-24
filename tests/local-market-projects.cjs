@@ -127,6 +127,12 @@ const { chromium } = require(
     await page.setViewportSize({ width: 390, height: 844 });
     const toggle = page.locator('#sidebar [data-action="sidebar-toggle"]');
     if (await toggle.isVisible()) await toggle.click();
+    // Switching to the mobile map now restores the selected asset from the address.
+    await map.locator('.mobile-list-handle').waitFor({ state: 'attached' });
+    await detail.getByText('개요에서 수정한 사업주체', { exact: true }).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('asset'), asset);
+    await detail.locator('.igis-panel-close').click();
+    await page.waitForURL(url => !url.searchParams.has('asset'), { waitUntil: 'commit' });
     await map.getByRole('button', { name: '목록 보기', exact: true }).waitFor();
     const search = map.getByRole('textbox', { name: '건물 검색' });
     await search.fill('용인 스마트허브');

@@ -2,6 +2,8 @@
 
 > **정식 v0.13.0 C100** — 2026-11-02. 새 전체313개 검사군·655파일 검증과 정식 공개 파일 일치를 확인했습니다. 실제 정상 수집은 아직 시작하지 않았으며 저장·후속 재진입·백필은 미검증입니다. [현재 검수](docs/review133-current-verification.md)
 
+[LOCAL-UI-414](docs/component-review-matrix.md#local-ui-414-project-map-자산별-주소) Project MAP에서 카드나 지도 마커를 선택하면 주소에 `?asset=자산ID`가 붙는다. 이 주소를 열면 해당 자산의 상세가 바로 열린다.
+
 [LOCAL-UI-413](docs/component-review-matrix.md#local-ui-413-자산-상세-통합과-펀드-예시) 두 지도 모두 왼쪽은 선택 자산의 상세와 개발사업, 오른쪽은 이지스 펀드정보다. 펀드 예시는 브라우저에 저장하며 실제 아우름 자료와 연결하지 않는다.
 
 [LOCAL-UI-412](docs/component-review-matrix.md#local-ui-412-이지스-프로젝트-맵-원본-연결) 개발관리플랫폼의 Project MAP은 검토 사업 3건의 값을 원본에서 읽습니다. 수정 가능한 값을 누르면 해당 사업이 선택되고 개발관리의 입력창이 열립니다. 합계·최초 계획은 조회 전용입니다. 독립 Workplace Seoul의 예시는 원본 편집에 연결되지 않습니다.

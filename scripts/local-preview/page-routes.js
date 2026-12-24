@@ -42,6 +42,12 @@ export function pageRouteAt(pathname) {
  return byPath.get(pathname.replace(/(^|\/)index\.html$/,'$1').replace(/^\/|\/$/g,''));
 }
 
+export function marketAssetId(value) {
+ if(typeof value!=='string')return null;
+ if(/^TEST-20261016-[ABC]$/.test(value))return value;
+ return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value)?value.toLowerCase():null;
+}
+
 export function pageAt(url,base) {
  if(!url.pathname.startsWith(base.pathname))return null;
  const path=url.pathname.slice(base.pathname.length).replace(/(^|\/)index\.html$/,'$1');
@@ -52,6 +58,7 @@ export function pageAt(url,base) {
   route=byPath.get(url.searchParams.get('page'))||byPath.get(legacy)||byPath.get('projects');
  }
  if(route?.redirectTo)route=byPath.get(route.redirectTo);
+ if(route?.view==='market')return {route,projectId:'',assetId:marketAssetId(url.searchParams.get('asset'))};
  return route?{route,projectId:route.project?url.searchParams.get('project')||'':''}:null;
 }
 

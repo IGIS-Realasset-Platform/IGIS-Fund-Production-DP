@@ -328,3 +328,29 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - Workplace/src/lib/fund-examples.ts 274bf5a9fbe1cd8e35c6988275b1ac1c9a6b86b97898ff19815065b9d2926ae5
   - Workplace/src/components/FundPanel.tsx cd0b86699f93a61b122202b1b3793c60930ac40be807ef397e91700f56481aa0
   - Workplace/dist/index.html fd368afcd5bbb7f2f38caf91b6e8f7705196e80dc1314a681f80e80dcfd99b3e
+
+### LOCAL-UI-414 Project MAP 자산별 주소
+
+- 카드·마커·동 선택 시 현재 사이트 지도 주소에 asset으로 선택 ID를 표시한다. 복사한 주소 직접 진입, 새로고침, 브라우저 뒤로·앞으로, 상세 닫기, 화면 크기 변경 및 기존 편집창 복귀에서 같은 자산을 확인한다.
+- 지도 내부와 상위 페이지의 이력이 중복되지 않게 한다. 잘못된 ID·권한 없는 프로젝트를 다른 사업으로 대체하지 않는다. 검색어와 편집 정보는 상위 링크에 포함하지 않는다. 기존 업무 화면 주소와 사용자 자료는 변경하지 않는다.
+
+- 수정 전 IGIS 카드를 열어도 상위 주소가 market/에 남아 주소 일치 검사가 실패했다. 수정 후 선택할 때 상위 창에서만 이력을 추가하고 닫기·직접 진입·이력 이동 시 지도에 선택값을 복원한다. 모바일 전환 후에는 복원된 상세를 닫은 뒤 목록 진입을 검사한다.
+- 카드·지도 마커·상세 닫기 · 두 지도 확인 — IGIS 3개 자산을 이름·주소로 검색해 카드와 마커 선택 후 주소창의 자산 ID 및 닫기 후 주소 복원 대조
+- 공유·새 창·화면 전환 · 로컬 확인 — 타임워크세운의 자산 보내기 호출 주소와 주소창 대조, 모바일 새 창 직접 진입·폭 변경·다른 페이지에서 복귀
+- 이력·새로고침·잘못된 주소 · 로컬 확인 — IGIS 상세 새로고침·닫기·뒤로·앞으로, 잘못된 식별자 제거, 다른 메뉴로 자산 주소가 전파되지 않는지 검사
+- 기존 편집창·권한 · 격리 자료 확인 — 프로젝트 양방향 저장·화면 전환·권한 해제 시 미저장과 읽기 전용 확인
+- 공유용 빌드 · 로컬 검증 — 저장본 73, 파일 74개 검증. /idm-reviews/market/ 직접 주소와 기존 30개 경로 복원. 실서버 배포 및 외부 전송은 미실시
+- Workplace Seoul 27c719766b6fd64348b1beeb293fd3357979e7ae 빌드 및 공개 패키지 검사와 자동검사 172건 통과. 로컬 Chrome 검수.
+- SHA-256
+  - dist/review/index.html 3d782ee9bd793a78fec899981b29b38f130ad124ea918c083b92ac0915addfcb
+  - docs/component-review-matrix.json f279615b38fca01af2655d1492b150675b7f8a0d822dc91a788508ad34d554b9
+  - .build/local-preview/LOCAL-UI-414-검수.xlsx c14873a597bd44a6d67bc6a8a1b6d8d45c0dba879fe87b7a5437a3c11edea795
+  - scripts/local-preview/market.js de651c036119f86cde65b4765a63f1a5505be512dfd6af09af5a80ee76173020
+  - scripts/local-preview/studio.js fd56577328901ba54eb5af251ba7800d724f04a463ce7238d47b938a41f13e39
+  - scripts/local-preview/page-routes.js cbd7083f13699abebeb58f6a52ee284fe3b1783255a335a6acc42d161605bd68
+  - tests/local-market-address.cjs ef960421a9f15b654293efaf2d86c9d24349bc5f0531809fdbde44c69f68d92b
+  - tests/local-market-projects.cjs f8906af5e9209dfa5afd65ffca42c9422b0abf6607389cfdaf4bdf2e4cde4471
+  - tests/local-market-home.cjs b64799c377297e8a4adcc8f26f49b0072d2569bfa7398274c2a9845e30de727c
+  - tests/local-page-routes.mjs 906b0b5d49cae4b41f866d990994eeadfcf12c1e98e46d06dee621e81bf4237f
+  - tests/local-page-routes-browser.mjs e3d96be27db1e344e757c644cdb92564578ae135e34bacff4bb20d78b5a5d0d9
+  - Workplace/dist/index.html b06c4de1a42ff67b55adf7fa949db42d741a6b424ccbb5a31ae14bf21dd50431

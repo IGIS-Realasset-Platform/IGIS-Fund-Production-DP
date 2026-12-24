@@ -21,3 +21,13 @@ for (const path of expected) {
 
 const {reviewDirectory}=await import('../scripts/review/review-directories.mjs');
 assert.equal(reviewDirectory,'public/idm-reviews','푸시 대상은 public/idm-reviews여야 합니다.');
+
+const uuid='e4193541-3dd9-50d8-9a8f-0969b6b3853a';
+for(const path of ['market/','?page=market']){
+ const url=new URL(path,base);
+ for(const [value,id] of [['TEST-20261016-C','TEST-20261016-C'],[uuid.toUpperCase(),uuid],['TEST-20261016-F',null],['https://example.org',null]]){
+  url.searchParams.set('asset',value);
+  assert.equal(pageAt(url,base).assetId,id);
+ }
+}
+assert.equal(pageAt(new URL('projects/?asset='+uuid,base),base).assetId,undefined);
