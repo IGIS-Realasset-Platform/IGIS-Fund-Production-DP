@@ -2,11 +2,13 @@
 
 > **정식 v0.13.0 C100** — 2026-11-02. 새 전체313개 검사군·655파일 검증과 정식 공개 파일 일치를 확인했습니다. 실제 정상 수집은 아직 시작하지 않았으며 저장·후속 재진입·백필은 미검증입니다. [현재 검수](docs/review133-current-verification.md)
 
+[LOCAL-UI-409](docs/component-review-matrix.md#local-ui-409-igis-프로젝트-지도-연결과-자산정보) Project MAP과 Workplace Seoul에서 중구 센트럴오피스·용인 스마트허브·용산 그랜드파크를 각각 사업명 또는 예시 주소로 검색합니다. 목록이나 표시를 누르면 해당 사업만 열립니다. 기존 이지스 개발자산은 별도 예시를 표시합니다. IGIS 프로젝트 목록의 지도 바로가기는 보류했습니다.
+
 [LOCAL-UI-408](docs/component-review-matrix.md#local-ui-408-검토본-공유-주소-변경) 다음 자동 배포부터 [공유 검토본](https://iotaseoul.cloud/idm-reviews/)으로 접속합니다. 기존 주소는 같은 하위 화면으로 연결됩니다.
 
 [LOCAL-UI-407](docs/component-review-matrix.md#local-ui-407-개발자산-상단-사진-복원) 두 지도에서 개발자산의 사진·도면을 제목과 주소 바로 아래에 복원했습니다.
 
-[LOCAL-UI-406](docs/component-review-matrix.md#local-ui-406-개발자산-상세와-경쟁사업-원가) Project MAP과 Workplace Seoul의 개발자산은 공급 시점·면적·공정·원가 기준으로 조회합니다. 이지스는 가상 프로젝트 3건을 선택하고 경쟁사업은 확인한 항목만 임시 입력합니다. 지도 새로고침 시 입력값은 초기화됩니다. 실물자산은 기존 구성을 유지합니다.
+[LOCAL-UI-406](docs/component-review-matrix.md#local-ui-406-개발자산-상세와-경쟁사업-원가) Project MAP과 Workplace Seoul의 개발자산은 공급 시점·면적·공정·원가 기준으로 조회합니다. 경쟁사업은 확인한 항목만 임시 입력합니다. 지도 새로고침 시 입력값은 초기화됩니다. 실물자산은 기존 구성을 유지합니다.
 
 
 개발사업의 사업비·계약·자금조달·인허가·보고자료를 프로젝트별로 모아 관리하는 웹 플랫폼입니다.
