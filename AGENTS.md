@@ -95,4 +95,4 @@
 - 도구/선택자/검사 준비 오류와 제품 오류를 구분합니다. 어느 쪽도 숨기지 않으며 실패를 성공으로 바꾸는 단언 완화를 하지 않습니다.
 
 
-REVIEW-PREVIEW-04: origin은 사용자님 IGIS-Realasset-Platform/IGIS-Fund-Production-DP, 작업 브랜치 codex/idm-ui-review. 관용 매니저 upstream은 읽기 전용. 새 개인 저장소는 사용하지 않는다. 소스 브랜치를 main에 병합하지 않는다. 같은 저장소 자동 배포가 public/idm-reviews를 교체한다. 기존 public/idm-review는 최초 이전 시 새 주소로 연결하는 HTML만 유지한다. 에이전트 커밋까지만/사용자가 푸시.
+REVIEW-PREVIEW-04: origin은 사용자님 IGIS-Realasset-Platform/IGIS-Fund-Production-DP, 작업 브랜치 codex/idm-ui-review. 관용 매니저 upstream은 읽기 전용. 새 개인 저장소는 사용하지 않는다. 소스 브랜치를 main에 병합하지 않는다. 같은 저장소 자동 배포가 public/idm-reviews를 교체한다. 기존 public/idm-review는 자동 이동 없이 빈 HTML만 유지한다. 에이전트 커밋까지만/사용자가 푸시.

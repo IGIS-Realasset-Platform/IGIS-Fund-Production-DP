@@ -37,12 +37,37 @@ const routes=[
 ];
 let browser;
 try{
- await cp(built,join(directory,legacy),{recursive:true});
+ const retired=join(directory,legacy);
+ const oldRedirect=`<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><title>IGIS 프로젝트</title>
+<script>
+const url = new URL(location.href);
+url.pathname = '/idm-reviews/' + url.pathname.slice('/idm-review/'.length);
+location.replace(url.href);
+</script><a href="/idm-reviews/">IGIS 프로젝트</a></html>
+`;
+ await cp(built,retired,{recursive:true});
  await writeFile(join(directory,'index.html'),'unchanged');
- assert.deepEqual(await installReview(built,checkout),['public/idm-reviews','public/idm-review']);
+ const both=['public/idm-reviews','public/idm-review'];
+ assert.deepEqual(await installReview(built,checkout),both);
+ await assert.rejects(readFile(join(retired,'review-data/workspace.json')),{code:'ENOENT'});
+ const oldPages=['', 'home/', ...routes.map(([path])=>path+'/')];
+ for(const path of oldPages){
+  const file=join(retired,path,'index.html');
+  assert.doesNotMatch(await readFile(file,'utf8'),/<script|<a\s|refresh|idm-reviews/i,'기존 패키지 자동 이동 잔존 '+path);
+  await writeFile(file,oldRedirect);
+ }
+ await writeFile(join(retired,'index.html'),'unrelated');
+ await assert.rejects(installReview(built,checkout),/Unexpected legacy review file/);
+ assert.equal(await readFile(join(retired,'index.html'),'utf8'),'unrelated');
+ await writeFile(join(retired,'index.html'),oldRedirect);
+ assert.deepEqual(await installReview(built,checkout),both,'이미 게시된 연결 파일도 교체');
  assert.deepEqual(await installReview(built,checkout),['public/idm-reviews']);
  assert.equal(await readFile(join(directory,'index.html'),'utf8'),'unchanged');
- await assert.rejects(readFile(join(directory,legacy,'review-data/workspace.json')),{code:'ENOENT'});
+ for(const path of oldPages) {
+  const html=await readFile(join(retired,path,'index.html'),'utf8');
+  assert.doesNotMatch(html,/<script|<a\s|refresh|idm-reviews/i,'기존 연결 잔존 '+path);
+ }
  await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok));
  const origin='http://127.0.0.1:'+server.address().port,base=origin+prefix;
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
@@ -66,10 +91,14 @@ try{
   }catch(error){throw new Error('주소 복원 실패: '+path+' (현재 '+target.url()+')', {cause:error});}
  }
 
- await page.goto(origin+legacy);
- await matches(page,'projects/','portfolio');
- await page.goto(origin+legacy+'cost/detail/?project='+id);
- await matches(page,'cost/detail/?project='+id,'cost','detail',id);
+ for(const suffix of ['', 'index.html', 'cost/detail/?project='+id, '?screen=feed&logId=example#item', 'feed/?commentId=example-comment']){
+  const url=origin+legacy+suffix;
+  const response=await page.goto(url);
+  assert.equal(response.status(),200);
+  assert.equal(page.url(),url);
+  assert.equal(await page.locator('body').innerText(),'');
+  assert.equal(await page.locator('script, a, iframe, meta[http-equiv="refresh"]').count(),0);
+ }
  await page.goto(base);
  await matches(page,'projects/','portfolio');
  const rail=page.locator('#sidebar .nav');
@@ -227,7 +256,7 @@ try{
  await alert.getByRole('button',{name:'변경 버리고 이동'}).click();
  await matches(page,'process/permits/map/?project='+id,'permit','permits',id,'map');
 
- await page.goto(origin+legacy+'?screen=feed&logId=example&commentId=example-comment',{waitUntil:'domcontentloaded'});
+ await page.goto(base+'?screen=feed&logId=example&commentId=example-comment',{waitUntil:'domcontentloaded'});
  await matches(page,'feed/?screen=feed&logId=example&commentId=example-comment','feed');
  await page.locator('.studio-feed-host iframe').waitFor();
  assert.deepEqual(errors,[]);
@@ -248,7 +277,7 @@ try{
   if(localServer)await new Promise(resolve=>localServer.close(resolve));
   await rm(fixture,{recursive:true,force:true});
  }
- console.log(routes.length+'개 정적 주소, 사업·하위 탭 복원, 브라우저 이동·편집 보호, 이전 Feed 주소 및 로컬 직접 주소 확인');
+ console.log(routes.length+'개 정적 주소, 사업·하위 탭 복원, 브라우저 이동·편집 보호, 구 주소 빈 화면·새 주소 Feed 및 로컬 직접 주소 확인');
 }finally{
  await browser?.close();
  if(server.listening)await new Promise(resolve=>server.close(resolve));
