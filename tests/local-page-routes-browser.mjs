@@ -30,7 +30,7 @@ const routes=[
  ['process/permits/map','permit','permits',true,'map'],['process/permits/actions','permit','permits',true,'actions'],
  ['process/design-construction','permit','design-construction',true],
  ['process/sales','permit','sales',true],['process/registration','permit','registration',true],
- ['documents','document','contracts',true],['reports','report','generate',true],['market/overview','market-overview'],['market','market'],['market/benchmark','cost-ranges','types'],['market/benchmark/cases','cost-ranges','cases'],['partners','company'],
+ ['documents','document','contracts',true],['reports','report','generate',true],['market/overview','market-overview'],['market','market'],['market/benchmark','cost-ranges','types'],['market/benchmark/cases','cost-ranges','cases'],['market/benchmark/compare','cost-ranges','compare'],['partners','company'],
  ['laws','law','recent'],['laws/catalog','law','catalog'],['laws/search','law','search'],['feed','feed'],
  ['spec','spec','design'],['spec/menus','spec','menus'],['spec/handoff','spec','handoff'],['spec/history','spec','history'],
  ['access','settings','people'],['access/organizations','settings','organizations'],['access/projects','settings','projects'],

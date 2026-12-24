@@ -1,11 +1,11 @@
 import { cases } from './cost-cases-data.js';
 
+import { picks, usePickedCases, integer as number, scopeText } from './cost-comparison.js';
+
 const defaults = {q:'',kind:'',year:'',price:'',key:'date',dir:-1,open:''};
 const state = {...defaults};
 const years = [...new Set(cases.map(c=>c.date?.slice(0,4)).filter(Boolean))].sort().reverse();
 const columns = {date:'계약일',area:'연면적',amount:'도급공사비',rate:'평당 공사비'};
-const digits = new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
-const number = value=>value==null?'—':digits.format(value);
 const date = value=>value?.replaceAll('-','.') || '—';
 const normalize = text=>text.normalize('NFC').toLowerCase().replace(/\s/g,'');
 export function selectCases(rows,{q,kind,year,price,key='date',dir=-1}) {
@@ -31,7 +31,7 @@ function context(c,esc) {
   ];
   const notes=[];
   if(c.storage)notes.push(c.storage);
-  if(c.scope)notes.push(c.scope);
+  if(c.scope)notes.push(scopeText(c.scope));
   if(c.reported!=null)notes.push('원본 도급공사비 '+number(c.reported)+'억원과 연면적 × 평당 공사비가 일치하지 않습니다.');
   if(cases.some(r=>r!==c && r.address===c.address))notes.push('같은 주소에 계약일과 금액이 다른 기록이 있습니다.');
   return '<div class="cc-context" id="cc-info-'+c.id+'"><dl>'+
@@ -42,7 +42,8 @@ function row(c,esc){
   const open=state.open===c.id;
   const title=esc(c.name||c.address);
   const amount=c.reported!=null?'<span class="cc-check">확인 필요</span>':number(c.amount);
-  return `<button class="cc-line cc-entry" type="button" data-case="${c.id}"
+  return `<div class="cc-case"><label class="cc-pick"><input type="checkbox" aria-label="${title} ${date(c.date)} 비교 선택" value="${c.id}"></label>
+    <button class="cc-line cc-entry" type="button" data-case="${c.id}"
     aria-expanded="${open}" ${open?'aria-controls="cc-info-'+c.id+'"':''}>
     <span class="cc-kind">${c.kind}</span>
     <span class="cc-project"><strong>${title}</strong>${c.name?'<small>'+esc(c.address)+'</small>':''}</span>
@@ -52,7 +53,7 @@ function row(c,esc){
     <span class="cc-num"><small>도급공사비 (억원)</small>${amount}</span>
     <span class="cc-num cc-rate"><small>평당 (만원)</small>${number(c.rate)}</span>
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg>
-  </button>${open?context(c,esc):''}`;
+  </button>${open?context(c,esc):''}</div>`;
 }
 function options(items,selected){
   return items.map(([value,label])=>'<option value="'+value+'"'+(selected===value?' selected':'')+'>'+label+'</option>').join('');
@@ -73,10 +74,15 @@ export function renderCases(app) {
       <button type="button" class="btn secondary" data-clear>검색조건 초기화</button>
     </div>
     <div class="cc-table">
-      <div class="cc-line cc-head"><span>시설</span><span>프로젝트</span><span>시공사</span>
+      <div class="cc-line cc-head"><small>비교</small><span>시설</span><span>프로젝트</span><span>시공사</span>
         ${Object.entries(columns).map(([k,label],i)=>'<button type="button" data-sort="'+k+'">'+label+['',' (평)',' (억원)',' (만원)'][i]+' <span></span></button>').join('')}
       </div>
       <div class="cc-rows"></div>
+    </div>
+    <div class="cc-actions" hidden>
+      <span aria-live="polite"></span>
+      <button type="button" class="btn secondary" data-reset-picks>선택 해제</button>
+      <button type="button" class="btn primary" data-compare>선택 비교</button>
     </div>
    </div>
   </section>`;
@@ -87,6 +93,31 @@ export function bindCases(app,content){
   const search=root.querySelector('input');
   const body=root.querySelector('.cc-rows');
   const controls=root.querySelectorAll('select');
+  const actions=root.querySelector('.cc-actions');
+  const compare=actions.querySelector('[data-compare]');
+  function updateSelection(){
+    actions.hidden=!picks.size;
+    actions.querySelector('span').textContent=picks.size+' / 3건 선택';
+    compare.disabled=picks.size<2;
+    for(const box of body.querySelectorAll('input[type=checkbox]')){
+      box.checked=picks.has(box.value);
+      box.disabled=!box.checked && picks.size>=3;
+    }
+  }
+  body.addEventListener('change',e=>{
+    const box=e.target;
+    if(!box.matches('input[type=checkbox]'))return;
+    if(!box.checked)picks.delete(box.value);
+    else if(picks.size<3)picks.add(box.value);
+    usePickedCases();
+    updateSelection();
+  });
+  actions.querySelector('[data-reset-picks]').addEventListener('click',()=>{
+    picks.clear();
+    updateSelection();
+    search.focus();
+  });
+  compare.addEventListener('click',()=>{usePickedCases();app.go('cost-ranges','compare')});
   function refresh(){
     const rows=selectCases(cases,state);
     root.querySelector('.cc-count').textContent=rows.length+'건';
@@ -97,6 +128,7 @@ export function bindCases(app,content){
     }
     for(const control of controls) control.value=control.name==='sort'?state.key+':'+state.dir:state[control.name];
     body.innerHTML=rows.map(c=>row(c,app.esc)).join('')||'<div class="cc-empty">검색 결과가 없습니다.</div>';
+    updateSelection();
   }
   function filter(){
     state.open='';

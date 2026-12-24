@@ -20,6 +20,7 @@ export const pageRoutes = [
  {path:'market',view:'market'},
  {path:'market/benchmark',view:'cost-ranges',tab:'types'},
  {path:'market/benchmark/cases',view:'cost-ranges',tab:'cases'},
+ {path:'market/benchmark/compare',view:'cost-ranges',tab:'compare'},
  {path:'partners',view:'company'},
  {path:'laws',view:'law',tab:'recent'},
  {path:'laws/catalog',view:'law',tab:'catalog'},

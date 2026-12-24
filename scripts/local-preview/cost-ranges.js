@@ -1,7 +1,7 @@
 import { periods, types } from './cost-ranges-data.js';
 
 // Amounts remain in the source units. The two axes have different denominators.
-const format = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 3 });
+const format = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
 const groups = [...new Set(Object.values(types).map(([group]) => group))];
 const state = { period: periods.at(-1), group: '', open: '' };
 const unit = key => key === 'dc' ? '억원/MW' : '만원/평';

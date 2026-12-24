@@ -58,7 +58,7 @@ const { chromium } = require(
     await page.getByText('검색 결과가 없습니다.').waitFor();
     await input.fill('관수동');
     await byId('office-4').click();
-    assert.match(await page.locator('.cc-context').innerText(),/16,486.67억원/);
+    assert.match(await page.locator('.cc-context').innerText(),/16,487억원/);
     await select('year').selectOption('2026');
     assert.equal(await list.count(),1);
     await select('price').selectOption('없음');

@@ -602,3 +602,41 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - tests/local-cost-ranges.mjs b7bc8789233e2dff7adc75781ec7b92665b39c6bd72d3b414c5f0fe15c71ecf1
   - tests/local-page-routes.mjs f6a45c591874f0508389745b6518799c42fe4a573645ef3ffb4001a2ac41a76e
   - tests/local-page-routes-browser.mjs 9239b3ce46009201ec5f0132cd9aa462d817998a352a184da74dce67c28d1dc9
+
+### LOCAL-UI-422 공사비 벤치마크 사례 상세 비교
+
+- 목록에서 검색·정렬을 유지하면서 2~3건을 선택·해제하고, 별도 주소에서 계약별 시점·규모·단가·범위를 나란히 비교한다. 같은 주소의 계약도 구별하며 금액 불일치·미입력은 비교값으로 만들지 않는다.
+- 오피스 비교표의 공종별 내역은 별도로 비교한다. 서리풀 남북·세운 최초와 도급을 구분하고 원본 총계와 포함 범위를 사용한다. 표시만 정수 반올림하고 기준 대비 단가 차이·정렬은 원값을 사용한다. 비교는 조회 전용이며 입력·저장·내보내기, 프로젝트와 지도, 4~5단계는 변경하지 않는다.
+
+- 유형별 공사비 비교(오피스).xlsx SHA-256 17f929728f9e101e57f14878d2ec32d3bbe6ed2b84af92e66c15817ea6c56ada. Sheet1 B3:O24 및 Sheet2 B3:C24. 원본 저장·재계산 없이 6개 기준의 시점·주소·면적·공종 및 합계 단가 54칸·총액을 대조했다. 서리풀 총액은 Sheet2, 부림 총액은 미입력. 세운 J18 공란을 참조한 K18은 결측, G18은 명시적 0. 계약 사례는 LOCAL-UI-421의 원자료를 그대로 사용했다.
+- 수정 전 비교 주소가 유형별 기본 경로를 반환하는 실패를 확인했다. 320px 실화면에서 항목명이 첫 열에만 표시되어 전체 너비로 수정하고 회귀검사에 포함했다. 원본 대조 검사의 Python 버전 차이로 zip 인자 오류가 있어 길이 검증을 분리한 후 전체 대조했다.
+- 탭·주소와 목록 복귀 · 브라우저 통과 — 유형별 기본 유지. 사례 상세 비교 직접 진입과 선택 비교 후 뒤로 가기, 검색어와 선택 복원.
+- 비교 선택·해제·열 변경 · 브라우저 통과 — 2~3건, 동일 항목 중복·네 번째 선택 제한, 검색 중 선택 유지, 일괄 해제와 세 번째 열 추가·제외.
+- 계약별 비교 · 자동·브라우저 통과 — 오피스 40건·물류 65건 중 선택. 데콘 동일 주소의 별도 계약, 관수동 도급액 확인 필요, 미입력 단가 차이 제외.
+- 공종별 비교 · 원본·브라우저 통과 — 오피스 4개 사업 6개 기준. 서리풀 남북, 세운 최초·도급 구분. 원표의 단가·비고와 총액을 구분하며 명시한 0과 미입력 분리.
+- 정수 표시·열 배치 · 자동·브라우저 통과 — 금액·면적·평당 단가와 차이 정수 표시. 정렬과 차이는 원값 사용. 비교표 320~1440px 7개 폭과 목록 8개 폭 확인.
+- 검토본·주소 · 로컬 검증 — 저장본 73, 패키지 87개 파일·33개 주소. 조회 전용. 운영 배포 없음. 4·5단계는 제안 상태.
+- SHA-256
+  - dist/review/index.html c37e09769eb143587e354b710a57cfa79de0148aa677d45c71b4896ebc0ab12e
+  - docs/component-review-matrix.json 18c38a75d3b15b0a31eeb6db50797bf35cf4660d1c810c861e13a2ef4f0de8e2
+  - .build/local-preview/LOCAL-UI-422-검수.xlsx d4099627cb5ceb1553f08fcd4578dcad1adee1bf14136bd54d05054d432c6bff
+  - scripts/local-preview/cost-comparison.js 1d481cf347e2ec604fddf1cb4c4f9d5cc53e5de030c2ec60fa33f93e9c7d795e
+  - scripts/local-preview/cost-comparison-data.js c8b42241dfa57ae381f01575f7a71f709a2fcff0d920700184dd14c82bbbd369
+  - scripts/local-preview/cost-comparison.css 8e53d23be2dffe89e04835b569e794b7b9c6bd33b66f70de51d406638a4eed36
+  - scripts/local-preview/cost-ranges.js bc53f08a6e6fe49dcbc3bebd75a2f8c87114f3d4e0c87aa8fdd5311e9144cc8d
+  - scripts/local-preview/cost-cases-data.js b03d96da0d0fce4677285eab9fc1e939fd10299192a56348290bbe2e6ad7a1fd
+  - scripts/local-preview/cost-cases.js 2618f7f7d6573b3aa7bd527d4b1d0ae017fcd5ab16ca21803a584e4d59b9a81f
+  - scripts/local-preview/cost-cases.css 29992792acf7be42c53c45fb5288ccc056b5ec4a351a573f5303f353125f0ea6
+  - scripts/local-preview/design.css 90d403224938359a01eb3d09a41b1bac0f44c7e89a9023048db1b0b4629190ee
+  - scripts/local-preview/studio.js b9bbb73159eaf3c433b91d17e9f0d76dff1f34eaab4b155b78139ad810abffa0
+  - scripts/local-preview/page-routes.js f41c0b2c1d7a11678da1ed0035ffca51a7df4c41432281df7df38f20d7bcd7b4
+  - scripts/local-preview/server.mjs 7db98f8d60a6fefb65bca60bf51dd80df8ab60b5330f099e27e24f534304ef2d
+  - scripts/review/verify-package.mjs 6e64984f9554c8716e9e4c026008aa926fe34cd42fc971c8332cc661da7bc5e2
+  - tests/local-cost-compare.cjs c98cf2f5ab8d48575c7e3877f6879330a6f6a9cff45831b7e70221cc7b7cf2b0
+  - tests/local-cost-compare.mjs 47cb97f4b88ba1c3c8386f24d2a9e37bce0af4294cced5190c24d40b359d19b1
+  - tests/local-cost-cases.cjs 4e35b535f3fe4ab671cbe1f6423ab091c149d5b4b6b965739c30d44f041132de
+  - tests/local-cost-cases.mjs 97def59286d1e9ebfcffa60d5531717a743508acc2ae1bfa46a9314febf34749
+  - tests/local-cost-ranges.cjs b78cf30a93b1704bdaf09b123474cd7515f1a6681043153b040a561ce8377eb9
+  - tests/local-cost-ranges.mjs b7bc8789233e2dff7adc75781ec7b92665b39c6bd72d3b414c5f0fe15c71ecf1
+  - tests/local-page-routes.mjs b403dd00c6395f9485150bf2dfb3ef35b487de529a8d352595a1646454441ad3
+  - tests/local-page-routes-browser.mjs d0b261983fc747830d1a23e2c8e79cbd14a5c95443955a822f0631951e581910
