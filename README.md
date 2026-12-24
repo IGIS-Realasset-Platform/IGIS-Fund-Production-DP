@@ -2,6 +2,8 @@
 
 > **정식 v0.13.0 C100** — 2026-11-02. 새 전체313개 검사군·655파일 검증과 정식 공개 파일 일치를 확인했습니다. 실제 정상 수집은 아직 시작하지 않았으며 저장·후속 재진입·백필은 미검증입니다. [현재 검수](docs/review133-current-verification.md)
 
+[LOCAL-UI-418](docs/component-review-matrix.md#local-ui-418-project-map-개발사업비-비교) Project MAP의 개발중 목록에서 토지비·평당 직공사비·총사업비를 비교한다. 경쟁 사업비는 브라우저에 자산별로 저장해 같은 저장 공간의 표와 상세에 반영한다. 운영 DB와 다른 기기로는 전송하지 않는다.
+
 [LOCAL-UI-417](docs/component-review-matrix.md#local-ui-417-project-map-열과-면적-단위) Project MAP은 이지스자산 뒤에 남색 리스트 보기 버튼을 둔다. 표는 권역부터 시작하며 구분은 상단 필터에서 선택한다. 연면적은 평과 m²로 전환한다.
 
 [LOCAL-UI-416](docs/component-review-matrix.md#local-ui-416-project-map-리스트-전환) Project MAP의 **리스트 보기**는 IGIS 프로젝트와 같은 폭에서 지도 범위 밖의 자산까지 비교한다. 전체·경쟁·이지스별 건수와 검색, 연면적·준공 정렬, 상세에서 복귀, 6개 화면 폭은 두 플랫폼의 로컬 검수 기록을 참조한다.

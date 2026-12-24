@@ -455,3 +455,40 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - Workplace/src/lib/project-map.ts e0f86b74edd387e6a4a05676878def9a688f10724eb45d5d2cc19dacf999ee0d
   - Workplace/src/components/AssetTable.tsx 6ce8fb068138aef198c06234aa3c275e673111cdd49338ffccbe4e824efafd5d
   - Workplace/src/components/AssetTable.css 997c5e46756744079d78016cd4785aff67684fdc93f0364c6779ee8f42ed8314
+
+### LOCAL-UI-418 Project MAP 개발사업비 비교
+
+- 두 플랫폼의 개발중 필터에서만 반복되는 상태를 빼고 토지비·평당 직공사비·총사업비를 비교한다. 토지비는 대지면적, 직접공사비·총사업비는 전체 연면적을 반올림 전 평으로 환산한다. 금액과 하단 단가의 단위를 표시한다. 원면적 누락, 미입력과 0원, 출처 없는 예시의 격리를 확인한다.
+- 경쟁 사업비 탭에서 금액·자료 기준일·출처·토지비 산정 대지면적을 자산별로 브라우저에 저장한다. 즉시 목록·상세 반영, 재접속·다른 탭, 취소·Escape·저장 오류와 중복 편집을 확인한다. 표 폭·모바일 가독성, 실물·통합 목록, 기존 사업비 원본·권한·입력 자료 보존. 운영 DB와 타 기기 동기화는 변경하지 않는다.
+
+- 수정 전 개발중 목록에는 비용 열이 없었다. 경쟁 원가 기록은 건물 ID별 브라우저 저장으로 전환했다. 개발중에서만 상태 열을 세 비용 열로 교체했다. 좁은 창의 가로 넘침을 교정하고, 상세 닫기 주소 갱신 이후 재접속과 두 화면을 같은 격리 프로필로 검사했다.
+- 개발중 비용 열·현재 원가 · 브라우저 통과 — 용인 사업 토지 788.8억원·3,337.9만원/평, 직접공사 1,443.2만원/평, 총액 3,244.8억원·2,681.3만원/평을 두 플랫폼에서 대조. 연면적 표시 전환과 독립
+- 금액·산정 기준 · 자동검사 통과 — 사업비는 현재 합계 우선. 대지면적과 연면적 구분, 0원·미입력·대지 누락·중복 비용·명시적 합계 누락·다른 자산 격리 확인. 미연동 예시 제외
+- 경쟁 사업비 저장·오류·취소 · 브라우저 통과 — 자산별 금액·출처·기준일·면적 저장과 즉시 목록 갱신, 재접속, 취소, 입력 오류와 저장 실패 복구 확인. 충돌 및 손상은 자동검사로 확인
+- 표·지도·상세 · 브라우저 통과 — 390~1680px 6개 폭에서 가로 넘침·상세 복귀·스크롤, 실물 열 유지, 개별 주소와 기존 원본 편집·읽기 전용 확인
+- 저장 범위·공유용 빌드 · 로컬 검증 — 같은 브라우저 저장 공간에서 두 플랫폼에 반영. 저장본 73과 파일 75개, 주소 30개 검증. 별도 기기·저장 공간 간 동기화 및 운영 배포 제외
+- Workplace Seoul 8b5237bfd5bfe3b39b829d2ea36a29f066b91390 빌드 및 공개 패키지 검사와 자동검사 176건 통과. 로컬 Chrome 검수.
+- SHA-256
+  - dist/review/index.html 3d782ee9bd793a78fec899981b29b38f130ad124ea918c083b92ac0915addfcb
+  - docs/component-review-matrix.json 16de587238e3dd3ce2b6cce33df3817cdc02a26939370a45a56b88fe31e6c61b
+  - .build/local-preview/LOCAL-UI-418-검수.xlsx 37c7ddfbe51bdd136fb637310d99087bc6e4a5fc8357af2e7cd70edd455203de
+  - scripts/local-preview/market.js 0669f7e66115154777793e587cf3dcd961e28bca86bd8284907afa7459ba8e54
+  - scripts/local-preview/project-map-source.js e54a92e0069f16496d46d375335cebb5e434ffc5976bb470957c42d41ef26529
+  - scripts/local-preview/page-routes.js 530233a88e59f0482f59da07dceac63e0de55a50e40de91097ea248dfb1c5380
+  - tests/local-market-table.cjs 39427d582bef7cf7ac11a70637a4c7acac4b3e71bd5ab11d99983e597ea0f276
+  - tests/local-market-projects.cjs 827b5a3f3036b6c489857fa77ec36208adfadd750c4597bf39a14c08bedfe557
+  - tests/local-market-home.cjs 58103abce78df7443c6bdffd10eafa6aba656bad1defefa409df3e63ab748a72
+  - tests/local-market-source.mjs 360f8c6c9a2f69382117bbed3e7ff122a1be8b5afac673d2b2a0675b8f66037f
+  - tests/local-page-routes.mjs 906b0b5d49cae4b41f866d990994eeadfcf12c1e98e46d06dee621e81bf4237f
+  - tests/local-page-routes-browser.mjs e3d96be27db1e344e757c644cdb92564578ae135e34bacff4bb20d78b5a5d0d9
+  - Workplace/dist/index.html 1474482b8c552de6b67d3ced5d8a04840a9c5e243114a733d503fcda586fd5de
+  - Workplace/src/App.tsx ad67264b0642c7e2688b3cd4b1e2a377dfd6326e033aecf3d160264a9db4a2a9
+  - Workplace/src/lib/project-map.ts 9b53b9b0b49a7f208a3d8f84853643e8655ccfcbb7e948fe9a7259baf093e047
+  - Workplace/src/components/AssetTable.tsx c875b69b29d86820fcda76a909eb225dd0e2e2900dc7b35cfbae39a065c149f4
+  - Workplace/src/components/AssetTable.css 1edb392f814af07cfcf10c43b35e1fd2410498cdb662ccff06dcf4211089a0d8
+  - Workplace/src/components/DevelopmentProject.tsx 6790bc52e10f38f01db408b8666a9016b873d92e39b328c814fe9eeac4c5516b
+  - Workplace/src/components/DevelopmentOverview.tsx ffba2277d477a846b83e1edf5bf15a635dbf127e636a031534e487e3fe18b98e
+  - Workplace/src/components/useCompetitionCost.ts c98029bab83f9958167694497a085d9cc51628d6b406fa2331d25ee4be2b322d
+  - Workplace/src/lib/comparison-cost.ts 6abd8cf07f8fc0e2386e9d355d7849d33384602911fabaca09f4bf9920d94a8c
+  - Workplace/src/lib/comparison-cost.test.ts 51ebe7ace93bf60a58f87966bc0467d28ce49571224e423b8d39d09590afb8f9
+  - Workplace/src/lib/development-example.ts 964f522c146f5e668a8812162fd4da53cc1c580ebca94818fbbfb2971b935a5e

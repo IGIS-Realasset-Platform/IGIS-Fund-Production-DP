@@ -270,10 +270,10 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       await detail.locator('input[name=direct]').fill('27.4');
       await detail.locator('input[name=land]').fill('0');
       await detail.locator('input[name=total]').fill('26');
-      await detail.getByText('임시 적용',{exact:true}).click();
+      await detail.getByText('저장',{exact:true}).click();
       await detail.getByRole('alert').waitFor({timeout:2000});
       await detail.locator('input[name=total]').fill('');
-      await detail.getByText('임시 적용',{exact:true}).click();
+      await detail.getByText('저장',{exact:true}).click();
       const rows=detail.locator('.survey-row');
       assert.equal(await rows.nth(1).locator('strong').first().innerText(),'—');
       assert.equal(await rows.nth(2).locator('strong').first().innerText(),'0');
