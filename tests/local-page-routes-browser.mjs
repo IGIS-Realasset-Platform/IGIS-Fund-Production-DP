@@ -30,7 +30,7 @@ const routes=[
  ['process/permits/map','permit','permits',true,'map'],['process/permits/actions','permit','permits',true,'actions'],
  ['process/design-construction','permit','design-construction',true],
  ['process/sales','permit','sales',true],['process/registration','permit','registration',true],
- ['documents','document','contracts',true],['reports','report','generate',true],['market/overview','market-overview'],['market','market'],['partners','company'],
+ ['documents','document','contracts',true],['reports','report','generate',true],['market/overview','market-overview'],['market','market'],['market/benchmark','cost-ranges'],['partners','company'],
  ['laws','law','recent'],['laws/catalog','law','catalog'],['laws/search','law','search'],['feed','feed'],
  ['spec','spec','design'],['spec/menus','spec','menus'],['spec/handoff','spec','handoff'],['spec/history','spec','history'],
  ['access','settings','people'],['access/organizations','settings','organizations'],['access/projects','settings','projects'],
@@ -136,7 +136,7 @@ location.replace(url.href);
     text:label.textContent,size:getComputedStyle(label).fontSize,width:label.getBoundingClientRect().width,
    }))
   ));
-  assert.deepEqual(rows.map(group=>group.length),[7,4]);
+  assert.deepEqual(rows.map(group=>group.length),[7,5]);
   for(const group of rows)for(const label of group){
    assert(label.width>0,label.text+' 메뉴 글자 표시');
    assert.equal(label.size,'14px',label.text+' 메뉴 글자 크기');
@@ -150,7 +150,7 @@ location.replace(url.href);
   ['portfolio','overview','cost','finance','permit','document','report']);
  const marketGroup=rail.getByRole('group',{name:'시장 & 섹터',exact:true});
  assert.deepEqual(await marketGroup.locator(':scope > [data-view]').evaluateAll(items=>items.map(item=>item.dataset.view)),
-  ['market','company','law']);
+  ['market','cost-ranges','company','law']);
  assert.equal(await rail.locator('.studio-market-nav + [data-view="feed"]').count(),1);
  async function checkMarketMenuAlignment(){
   const positions=await marketGroup.locator('.nav-btn').evaluateAll(buttons=>buttons.map(button=>({

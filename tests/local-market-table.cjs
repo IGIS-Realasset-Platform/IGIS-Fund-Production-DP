@@ -2,6 +2,8 @@ const assert = require('node:assert/strict');
 const { mkdtemp, copyFile, rm } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { createServer } = require('node:http');
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ||
     '/Users/jkjeon2025/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright',
@@ -10,7 +12,7 @@ const { chromium } = require(
 (async () => {
   const { startPreview } = await import('../scripts/local-preview/server.mjs');
   const directory = await mkdtemp(join(tmpdir(), 'market-projects-'));
-  let server, browser;
+  let server, browser, costServer, api;
   try {
     await copyFile('deployment/review-data/workspace.json', join(directory, 'original-workspace.json'));
     server = await startPreview({ directory, port: 0 });
@@ -20,6 +22,23 @@ const { chromium } = require(
         process.env.CHROMIUM_EXECUTABLE || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     });
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    // Never write to the running Workplace DB. Exercise the same server on a fresh file.
+    assert(process.env.WORKPLACE_ROOT, 'WORKPLACE_ROOT에 연결된 Workplace 저장소 경로를 지정하세요.');
+    const { costApi } = await import(pathToFileURL(join(process.env.WORKPLACE_ROOT, 'server/competition-cost.ts')));
+    api = costApi(join(directory, 'costs.sqlite'));
+    costServer = createServer(api);
+    await new Promise(resolve=>costServer.listen(0,'127.0.0.1',resolve));
+    const base = 'http://127.0.0.1:'+costServer.address().port;
+    let failSave=false;
+    const connect = async ctx=>ctx.route('**/api/competition-costs*', async route=>{
+      const req=route.request(), url=new URL(req.url()), method=req.method();
+      if(failSave && method==='PUT')return route.fulfill({status:503,json:{error:'STORAGE_FAILED'}});
+      const response=await fetch(base+url.pathname+url.search,{
+        method,body:req.postData()||undefined,headers:{origin:base,'content-type':'application/json'},
+      });
+      await route.fulfill({status:response.status,body:await response.text(),contentType:'application/json'});
+    });
+    await connect(context);
     const page = await context.newPage();
     page.setDefaultTimeout(9000);
     const errors=[];
@@ -94,6 +113,7 @@ const { chromium } = require(
     assert.equal(await rows.filter({hasText:'용인 스마트허브'}).count(),0);
     assert.equal(await rows.locator('.at-owner').count(),0);
     const competitor=rows.nth(Math.min(others-1,16));
+    const legacyId=await rows.first().getAttribute('data-asset');
     const key=await competitor.getAttribute('data-asset');
     await competitor.evaluate(el=>el.scrollIntoView({block:'center'}));
     const scroll=()=>map.locator('.asset-table-scroll').evaluate(el=>el.scrollTop);
@@ -199,7 +219,7 @@ const { chromium } = require(
     await page.waitForURL(origin+'/market/');
     await page.reload();
     await byName(map,'리스트 보기').click();
-    await costs.first().waitFor({timeout:18000});
+    await costs.first().getByText('121억원',{exact:true}).waitFor({timeout:18000});
     assert.equal(await costs.first().textContent(),'121억원1,000만원/평');
     await costs.last().click();
     await byName(detail.locator('.asset-tabs'),'사업비').click();
@@ -211,7 +231,9 @@ const { chromium } = require(
     await grid.waitFor();
     assert.equal(await costs.first().textContent(),'121억원1,000만원/평');
     console.log('저장 직후, 다시 열기, 출처와 취소 통과');
-    const direct=await page.context().newPage();
+    const peer=await browser.newContext();
+    await connect(peer);
+    const direct=await peer.newPage();
     direct.setDefaultTimeout(12000);
     await direct.setViewportSize({width:1440,height:880});
     await direct.goto('http://127.0.0.1:5173/');
@@ -227,6 +249,7 @@ const { chromium } = require(
     assert.deepEqual(await ids(standalone),expected);
     await checkBudget(standalone);
     const peerCosts=direct.locator('tr[data-asset="'+key+'"] .at-cost');
+    await peerCosts.first().getByText('121억원',{exact:true}).waitFor();
     assert.equal(await peerCosts.first().textContent(),'121억원1,000만원/평');
     await peerCosts.first().click();
     const peerDetail=direct.locator('.asset-popup[data-development]:visible').first();
@@ -234,30 +257,70 @@ const { chromium } = require(
     await byName(peerDetail,'사업비 입력').click();
     const peerLand=peerDetail.locator('input[name=land]');
     await peerLand.fill('242');
-    await direct.evaluate(()=>{window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw new Error('저장 오류 검사')}});
+    failSave=true;
     await byName(peerDetail,'저장').click();
     await peerDetail.getByRole('alert').waitFor();
     assert.equal(await peerLand.inputValue(),'242');
     assert.equal(await costs.first().textContent(),'121억원1,000만원/평');
-    await direct.evaluate(()=>{Storage.prototype.setItem=window.originalSet});
+    failSave=false;
     await byName(peerDetail,'저장').click();
     await peerLand.waitFor({state:'hidden'});
+    const history=peerDetail.locator('details').filter({hasText:'변경 기록'});
+    await history.locator('summary').click();
+    await history.getByText(/242/).first().waitFor();
+    assert.match(await history.innerText(), /121/);
+    if(process.env.MAP_SHOTS)await history.screenshot({path:'/private/tmp/420-history.png'});
+    const audit=await fetch(base+'/api/competition-costs?id='+encodeURIComponent(key),{headers:{origin:base}}).then(r=>r.json());
+    assert.equal(audit.history.length,2,'취소·실패한 저장은 기록에서 제외');
+    const [edit,created]=audit.history;
+    assert.equal(edit.before.land,'121');
+    assert.equal(edit.after.land,'242');
+    assert.equal(created.after.direct,'0');
+    assert.equal(created.after.source,'비용 대조');
+    assert.equal(created.after.asOf,'2026-08-31');
+    assert.equal(created.after.siteArea,'4000');
+    assert.equal(created.after.total,'305.5');
+    assert.deepEqual(edit.before,created.after);
     await byName(peerDetail,'상세 닫기').first().click();
     await standalone.waitFor();
     assert.equal(await peerCosts.first().textContent(),'242억원2,000만원/평');
+    await page.bringToFront();
     await costs.first().getByText('242억원',{exact:true}).waitFor();
-    console.log('동일 저장공간 양방향 반영과 저장 실패 복구 통과');
+    console.log('독립 브라우저의 서버 양방향 반영과 저장 실패 복구·변경 기록 통과');
     assert.equal(await yongin(standalone).innerText(),'40,005m²');
     await standalone.locator('tr').filter({hasText:'용인 스마트허브'}).getByRole('button').click();
     await direct.waitForURL(url=>url.searchParams.get('asset')==='TEST-20261016-B');
     await direct.locator('.project-detail .igis-panel-close').first().click();
     await byName(direct,'지도 보기').click();
     await direct.locator('.map-shell').waitFor();
+    const oldKey='workplace:competition-cost:v1:'+encodeURIComponent(legacyId);
+    const legacy={land:'13',direct:'0',total:'25',other:'1.3',siteArea:'500',source:'기존 기록',asOf:'2026-01-01'};
+    await direct.evaluate(([key,value])=>localStorage.setItem(key,JSON.stringify(value)),[oldKey,legacy]);
+    await direct.goto('http://127.0.0.1:5173/?asset='+encodeURIComponent(legacyId));
+    await byName(peerDetail.locator('.asset-tabs'),'사업비').click();
+    await byName(peerDetail,'기존 자료 가져오기').click();
+    await history.locator('summary').click();
+    await history.getByText('가져오기',{exact:true}).waitFor();
+    assert.equal(await history.locator('.cost-delta').count(),7);
+    await byName(peerDetail,'사업비 입력').click();
+    for(const name of Object.keys(legacy))await peerDetail.locator('input[name='+name+']').fill('');
+    await byName(peerDetail,'저장').click();
+    await peerLand.waitFor({state:'hidden'});
+    await direct.reload();
+    await byName(peerDetail.locator('.asset-tabs'),'사업비').click();
+    await history.locator('summary').click();
+    await history.getByText('삭제',{exact:true}).waitFor();
+    assert.equal(await history.locator('.cost-delta').count(),14);
+    assert.equal(await byName(peerDetail,'기존 자료 가져오기').count(),0);
+    assert.equal(await direct.evaluate(key=>localStorage.getItem(key),oldKey),JSON.stringify(legacy));
+    console.log('기존 브라우저 7항목 가져오기·삭제 후 14개 값 변경 내역·원본 유지 통과');
     assert.deepEqual(errors,[]);
     console.log('PASS standalone + embedded: width, scroll, mobile, URL, map return');
   } finally {
     await browser?.close();
     server?.close();
+    costServer?.close();
+    api?.close();
     await rm(directory,{recursive:true,force:true});
   }
 })().catch(e=>{ console.error(e); process.exitCode=1; });

@@ -525,3 +525,48 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - Workplace/src/lib/member-details.ts 98f8658876fe7078484fb6d55c081ae6691bee024c15f853eb0b1c46529f71ff
   - Workplace/src/lib/supabase.ts ef860bf306b5433699aa3374a990432811e775179a07f092015376b96a9e72fb
   - Workplace/src/components/ComplexAssetWorkspace.tsx c84758976d7e02f15fcd5d3111c24257bb674c22730c97b51900193f9b4f9857
+
+### LOCAL-UI-420 유형별 공사비와 경쟁자산 사업비 기록
+
+- 시장 & 섹터 Project MAP 바로 아래 공사비 벤치마크 메뉴에서 유형별 공사비를 조회한다. 2026년 2월 전체 기본, 시점·시설 선택, 가로 범위와 개별 추이·공종별 내역·조건 확인, 접기·키보드·좁은 화면·기존 경로 복귀를 검증한다. 데이터센터는 MW 단위, 일반 건축물은 평 단위다. 시점별 원문 분류와 결측을 보존한다. 사용자 원가 및 실제 원장 변경, 이후 단계 구현은 범위 밖이다.
+- 두 지도의 경쟁 개발사업비 수정값은 같은 서버에 이력과 함께 남긴다. 이전 값·수정 값·시각·작성자 표시와 0원·공란·삭제, 취소, 동시 편집 및 복구를 구분한다. 운영 DB에 시험 쓰기를 하지 않는다.
+
+- 원본은 건축물 유형별 공사비 (2020~2026년)_20260318.xlsx, SHA-256 3abaaa804b9ad4242e63ab75bd8bc2529ca28676871a8d38a0124efdcd3d9cbb. 연도별 집계 C3:AD24, 2020년·2021년 상·하반기 C3:T21, 2022년 C3:T22, 2023~2025년 C3:X22, 2026년 C3:X21 확인. 집계 AC18의 단위와 2026년 Q10:S10 원문 유지. 재계산·저장 없음.
+- 수정 전 메뉴·주소 누락 확인. 최초 브라우저 검사에서 320px 상세 폭 넘침, 독립 브라우저 수정 후 상대 목록 반영 지연을 확인하고 수정 후 재검사했다. 격리된 시험 서버에서 기존 브라우저 값을 가져온 시점부터 기록한다. 로컬에서는 계정 식별이 없어 작성자명은 로컬 사용자다. 운영 연결에는 별도 인증 서버 구성이 필요하다.
+- 시장 & 섹터 메뉴·주소 · 브라우저 통과 — Project MAP 바로 아래, 독립 주소와 새로고침, 메뉴 정렬 및 프로젝트 복귀. 로컬 4178 경로와 스크립트 응답 확인. 운영 권한별 화면 미검증
+- 시설·기준시점·범위 · 원본 대조·브라우저 통과 — 2020~2026년 8시점 16유형·108행의 원본 상하한 및 공종 합계. 누락·시점 전환·조건 변경, 데이터센터 억원/MW와 일반 만원/평 축 분리
+- 선택 행·추이·공종 · 브라우저 통과 — 클릭·Enter·Escape, 시점·시설 선택과 빈 자료, 1440~320px 폭 넘침 검사. 판상형 아파트 소방 원문 하한 25·상한 24 별도 표시
+- 경쟁자산 사업비·목록·상세 · 격리 서버·브라우저 통과 — 개발중 94건(이지스 20·경쟁 74). 별개 브라우저에서 두 지도 간 토지비 변경, 공란·0원·단가·자료 기준일·출처, 취소·저장 실패·새로고침·스크롤 복귀 확인
+- 변경 기록·이전 · 격리 서버·브라우저 통과 — 7개 항목 가져오기 및 삭제, 원래 브라우저 자료 보존. 서버에서 충돌·이력 작성 실패 시 변경 방지, 새 파일 복원 후 전체 값·변경 이력 일치. 실제 운영 이전 미실시
+- 검토용 빌드 · 로컬 검증 — 저장본 73과 파일 79개·주소 31개 검증. 사용자 자료·원본 DB 변경과 운영 배포 없음
+- Workplace Seoul 0cb62478b6409e52cbfde7a5b46b64b43fa5da73 빌드와 자동검사 179건 통과. 로컬 Chrome 검수.
+- SHA-256
+  - dist/review/index.html c37e09769eb143587e354b710a57cfa79de0148aa677d45c71b4896ebc0ab12e
+  - docs/component-review-matrix.json af84157990ec9a49fb7f7aa49d77c9934d97ac2938d3abe3b82e184fadfd7195
+  - .build/local-preview/LOCAL-UI-420-검수.xlsx e07e529a954d1fdb646070f0487bb03318727452d95afea097c56144d46fa182
+  - scripts/local-preview/cost-ranges.js a89820aac426e0e0363627a3274315cf12feedc171f35034317b0d97f4c5501e
+  - scripts/local-preview/cost-ranges-data.js 6b32084bbb3f65041dc565f0c3d4d0986bbf27649557bf69961e42924b3b5b56
+  - scripts/local-preview/cost-ranges.css d72e1eaebcfd229c8d636fdcb935a4d0a463183bda163c1e22a88eeb618d2bee
+  - scripts/local-preview/studio.js 60364b3218b1ca89e8c1e41abb990a7ab55affccd1d20fc80226ddf1875e2b59
+  - scripts/local-preview/server.mjs 3d8262ee98499d47397d81ce6afae7da322ca8bedeab06f1fe2cdd392b58dd64
+  - scripts/local-preview/page-routes.js 130485bbf3ebecd2aff73f1b97d206dcfd6eef81a154c29a7ce496ffbb504bcd
+  - scripts/local-preview/design.css 40ffb63bd3ecb8b6cb527750e42927225ad73c39ba9ff77a9d449c6e1a99627d
+  - scripts/local-preview/review-spec.js 9be35202267b7e2f9cae403f388b7fb3e7089cd004a83bdc00f7ab9b6930ec63
+  - scripts/review/verify-package.mjs 54798b11ef424cc04c79b31e510e8ccb263c43b799451edb44109f67f9343fae
+  - src/core.js 9daa92e80fb233fc977dc4a6a27c921a073a4027fa858d54e5b8604a519740b0
+  - tests/local-cost-ranges.cjs b78cf30a93b1704bdaf09b123474cd7515f1a6681043153b040a561ce8377eb9
+  - tests/local-cost-ranges.mjs b7bc8789233e2dff7adc75781ec7b92665b39c6bd72d3b414c5f0fe15c71ecf1
+  - tests/local-market-table.cjs 03f32c43c08aa6c5e7dcec2369de5b8bf0c0644402d7b9d71c285da09b7262a3
+  - tests/local-market-source.mjs 360f8c6c9a2f69382117bbed3e7ff122a1be8b5afac673d2b2a0675b8f66037f
+  - tests/local-page-routes.mjs b01a54959a44c0375c503b53a02f9dec2412fc19dbfb28942867fa675bca5da1
+  - tests/local-page-routes-browser.mjs a0eff6273631fac4bdd554c5f63a5d7922bb60169d07fadc540a4f4ee5944b3d
+  - Workplace/dist/index.html 3a6655b967102bdb71e719781625520eade32afb954e9ae954b141a48c8e8876
+  - Workplace/docs/competition-costs.md 314cc8a279024936d00040ae596b8d61efbb2393cdea7006a90a4dd98a6d180a
+  - Workplace/server/competition-cost.ts 739431014f27c55bfa30168bf9e665e91d519a17bfaa6c6d7c410d33ca3f4919
+  - Workplace/server/cost-server.mjs e1f68ce2f76fc953f50018686ef620a273bc903cd382397279a24ba5ccaf35c3
+  - Workplace/src/components/CostHistory.tsx 97365bcd5e8aaaeaaaa2f7a2d33f67fc3f4d83dc8301cd6179c66a295e7c116c
+  - Workplace/src/components/Development.css dee25141e3472e13b12f4c032ad5bbc239848468c58d643485258684c94520e6
+  - Workplace/src/components/DevelopmentOverview.tsx 3e1854f1fd4baeb3497b0ac0b39689078092635305925409be6845a3dd9a239f
+  - Workplace/src/components/useCompetitionCost.ts 3506e36736a8553e987711267dc6d57953ef0458c0d62026a0da3947bc2dfba7
+  - Workplace/supabase/tests/competition-cost.test.mjs 4bf4ef360c7f01e45fa5dbc0af4c560fa6a5dbced8f8c046043b1be3c03a14ac
+  - Workplace/vite.config.ts 9dfefc7a5f4232a69509f03a94d625d682832a86162f025bc4ba4ef2298be5a0
