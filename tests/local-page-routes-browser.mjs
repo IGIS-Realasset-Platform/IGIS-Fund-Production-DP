@@ -30,7 +30,7 @@ const routes=[
  ['process/permits/map','permit','permits',true,'map'],['process/permits/actions','permit','permits',true,'actions'],
  ['process/design-construction','permit','design-construction',true],
  ['process/sales','permit','sales',true],['process/registration','permit','registration',true],
- ['documents','document','contracts',true],['reports','report','generate',true],['market/overview','market-overview'],['market','market'],['market/benchmark','cost-ranges','types'],['market/benchmark/cases','cost-ranges','cases'],['market/benchmark/compare','cost-ranges','compare'],['partners','company'],
+ ['documents','document','contracts',true],['reports','report','generate',true],['market/overview','market-overview'],['market','market'],['market/benchmark','cost-ranges','types'],['market/benchmark/cases','cost-ranges','cases'],['market/benchmark/compare','cost-ranges','compare'],['market/benchmark/trends','cost-ranges','trends'],['partners','company'],
  ['laws','law','recent'],['laws/catalog','law','catalog'],['laws/search','law','search'],['feed','feed'],
  ['spec','spec','design'],['spec/menus','spec','menus'],['spec/handoff','spec','handoff'],['spec/history','spec','history'],
  ['access','settings','people'],['access/organizations','settings','organizations'],['access/projects','settings','projects'],
@@ -208,6 +208,11 @@ location.replace(url.href);
   const query=project?'?project='+id:view==='feed'?'?screen=feed':'';
   await page.goto(base+path+'/'+query);
   await matches(page,path+'/'+query,view,tab,project?id:'',layout);
+  if(tab==='trends'){
+   await page.locator('.ct-plot').waitFor();
+   assert.equal(await page.locator('.ct-filters [name=series]').inputValue(),'비주거용건물');
+   assert.equal(await page.locator('.ct-table tbody tr').count(),12);
+  }
  }
  await page.goto(base+'?screen=finance&project='+id);
  await matches(page,'financing/?project='+id,'finance','loans',id);

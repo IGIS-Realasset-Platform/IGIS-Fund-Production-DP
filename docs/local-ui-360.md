@@ -640,3 +640,42 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
   - tests/local-cost-ranges.mjs b7bc8789233e2dff7adc75781ec7b92665b39c6bd72d3b414c5f0fe15c71ecf1
   - tests/local-page-routes.mjs b403dd00c6395f9485150bf2dfb3ef35b487de529a8d352595a1646454441ad3
   - tests/local-page-routes-browser.mjs d0b261983fc747830d1a23e2c8e79cbd14a5c95443955a822f0631951e581910
+
+### LOCAL-UI-423 공사비 동향
+
+- 4단계 동향에 별도 주소를 둔다. 기존 공통 저장자료의 한국건설기술연구원 2020년 평균 100 월별 5계열 중 비주거용건물을 기본으로 한다. 조회 연월의 지수와 전월·전년동월·전년말 변화율, 기간별 그래프와 월별 표를 대조한다. 미제공 월은 보간하지 않고 잠정치를 구분한다.
+- 별도 2026년 7월 분석의 자재와 인건비는 그 시점과 출처를 표시하고 이후 공식 지수에 합치지 않는다. 권한·오류·재시도·탭 복귀·좁은 창을 검사한다. 조회 전용이며 기존 금액 표기, 사업비 비교, 프로젝트·저장자료·출력·5단계는 변경하지 않는다.
+
+- 공사비 지수 분석(26.07).pdf 1~2쪽 SHA-256 c088f106308cdaa8ce587489ebd4fce6d7c484a6beb1b0504ebff9e0076d5336. 유류 하락폭과 인건비 주기는 쪽별 표현이 달라 방향만 반영했다. 7월 비주거용 잠정치 137.24는 후속 발표 수록값 137.36과 구분한다. 공통 참조자료의 2026년 9월 발표본에서 주·상세 5계열을 사용하며 외부 신규 수집은 하지 않는다.
+- 수정 전 동향 경로가 유형별 기본 주소를 반환하는 실패 확인. 모바일 기준월 셀의 너비 초과와 전년 동월 라벨 줄바꿈을 수정하고 세 증감률 높이 검사를 추가했다.
+- 탭·주소·복귀 · 브라우저 통과 — 기본 유형별 유지, 동향 직접 진입·새로고침·뒤로·앞으로·다른 탭에서 선택 복원.
+- 지수·조회 연월 · 원본·브라우저 통과 — 건설·건물건설 및 건축보수·비주거용·주거용·토목건설 5종. 2020년 평균 100, 2000.01~2026.09. 잠정 표시.
+- 지수 변동률 · 자동·브라우저 통과 — 직전 달·전년도 같은 달·전년도 12월 대비 변화. 1월과 최초 관측월, 없는 값과 하락률 구분.
+- 그래프·말풍선·월별 표 · 브라우저 통과 — 1년·3년·5년·전체, 포인터와 방향키·Home·End·Escape, 12개월 표. 320~1440px 8개 폭 검사.
+- 자재·인건비 · 원본·화면 대조 — 7월 보고서의 철근·레미콘·시멘트·유류·노임 방향 및 기준 명시. 월별 공식 수록값에 과거 잠정치 혼입 방지.
+- 권한·오류·검토 패키지 · 자동·로컬 검증 — 권한 없음은 단위 검사, 503 뒤 재시도는 브라우저 검증. 저장본 73, 90개 파일·34개 주소. 5단계는 제안.
+- SHA-256
+  - dist/review/index.html c37e09769eb143587e354b710a57cfa79de0148aa677d45c71b4896ebc0ab12e
+  - dist/review/market/benchmark/trends/index.html 330cc4f7e5e718ffdd3689e1cc1e11241f2593f69fcb4f26cc2e33fbeade247d
+  - docs/component-review-matrix.json 528bc9e11b0021643c57224fdabf2d7842253f49b29bfa9b68828bcbbb32af2a
+  - .build/local-preview/LOCAL-UI-423-검수.xlsx 0a0d27daecca661db090a6f3bd7ee85bb98cb6a47debde1362b07955b4966175
+  - deployment/review-data/market-reference.json 7585bfe0534a785443de8011f9bfcab44f64bf2c2c0e730ba895b1d53bde7aec
+  - src/partners.js dfb909d33228ce6d0f733ffd12ba14d20047274781c99ccad1998964aa5489f6
+  - src/reference-data.js 305e083f95d58a113201d288f594813a12313ab861f38d5202922fad6b7bc5cc
+  - scripts/local-preview/cost-trends.js 9e28bbef043c16b4b4b58d3818605d4c5819fa6ab560daa7fe4c934d1561b96d
+  - scripts/local-preview/cost-trends.css 947b0119e989f150ccbd039577fb97fa7f26d6746d325a0c21e83842b0ad0dd5
+  - scripts/local-preview/design.css 5579f84c313b8a25e065283e1bd115b32fde4e1aee67bf92bdbfcc1c6f3f39ac
+  - scripts/local-preview/studio.js d2d383b33cdd797afadbf3725f0526d7f9663de80644f41b690d9a2497e0891d
+  - scripts/local-preview/page-routes.js 62eb130e5eefba43a33d0f34debfb9ad53ed168f3a5a15715c3670feb937ee9f
+  - scripts/local-preview/server.mjs 91cf5fe10a9528bf12fe22916844e7bbbf95777415cb46959df1a76248a3166e
+  - scripts/review/verify-package.mjs 2db1ab2dfd88c782d98f497bd1f23220e1168f8a0f77752d7300eee18e34b83e
+  - tests/local-cost-trends.cjs 2e12fb6e95fe24626f4a3f8deab6c91cbea96d726716682bcd08343409c4ea87
+  - tests/local-cost-trends.mjs dfbd5135b66e5f71f657aa508b2d88fe70bff9a5f2a71c8e881adba967e92cd2
+  - tests/local-cost-compare.cjs c98cf2f5ab8d48575c7e3877f6879330a6f6a9cff45831b7e70221cc7b7cf2b0
+  - tests/local-cost-compare.mjs 47cb97f4b88ba1c3c8386f24d2a9e37bce0af4294cced5190c24d40b359d19b1
+  - tests/local-cost-cases.cjs 4e35b535f3fe4ab671cbe1f6423ab091c149d5b4b6b965739c30d44f041132de
+  - tests/local-cost-cases.mjs 97def59286d1e9ebfcffa60d5531717a743508acc2ae1bfa46a9314febf34749
+  - tests/local-cost-ranges.cjs b78cf30a93b1704bdaf09b123474cd7515f1a6681043153b040a561ce8377eb9
+  - tests/local-cost-ranges.mjs b7bc8789233e2dff7adc75781ec7b92665b39c6bd72d3b414c5f0fe15c71ecf1
+  - tests/local-page-routes.mjs a27a2879f718472e779b2c927951dea111ed05767a1d1dda6e113076e97d6183
+  - tests/local-page-routes-browser.mjs cda6599766be6dfdfa3e943c8324970e9e8793d4a1cc733571180d1048f20c70
