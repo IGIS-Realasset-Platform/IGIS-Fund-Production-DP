@@ -3,7 +3,9 @@
  const base=new URL('.',document.currentScript.src);
  const config=window.__IDM_REVIEW__;
  if(!config?.seedHash)throw Error('검토 자료 버전을 확인해 주세요.');
- const storageKey='idm-review:'+base.pathname+':'+config.seedHash;
+ // Keep existing IndexedDB workspaces and financing edits when the public URL moves.
+ const storagePath=base.pathname==='/idm-reviews/'?'/idm-review/':base.pathname;
+ const storageKey='idm-review:'+storagePath+':'+config.seedHash;
  const stageKey=storageKey+':financing';
  const workspaceId='idm-review:'+config.seedHash;
  const user=config.user;

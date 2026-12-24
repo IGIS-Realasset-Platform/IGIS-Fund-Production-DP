@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "a833118092acea0c514e1eda4c306ad4859890bb",
+  "sourceCommit": "84fa4f51c14315ea753cda726b96bc33ef72e44b",
   "seedHash": "841640b68c872dfe1966ef7449adc0d5a50f5fb36fabaf4cdf0659b541fa67c6",
   "workspaceRevision": 73,
   "workspaceSha256": "2b36a44f7e8d455f2cb80aa6fadcfd3c255eedea4c0b074d5bced911360080ee",
@@ -226,8 +226,8 @@
       "bytes": 818
     },
     "review-client.js": {
-      "sha256": "1acd64ff8f7bce8fa16a5aeed055e4395bd6d2d75785103cb757962b2a9ba408",
-      "bytes": 7940
+      "sha256": "8ebc0f8e7cc98ace22be2dfc5249e5f0961c050aa19dc0b4637d82cdb1ca1098",
+      "bytes": 8105
     },
     "review-config.js": {
       "sha256": "5bd5977a777e6b93baac43c3e5a50fbcd9fcbbf6447199d6bb9de1179a0f5cc3",
@@ -270,8 +270,8 @@
       "bytes": 2854
     },
     "review-spec.js": {
-      "sha256": "149bc6177f3bbde37d820d82f78e1e7bfeb1f969ffe6adabf0be8c3f8f47df41",
-      "bytes": 56682
+      "sha256": "cb6450cb671aeabd10b3d6ce924fc99923938b0bd7f2167f5365e3ee48c65f4b",
+      "bytes": 56684
     },
     "spec/handoff/index.html": {
       "sha256": "c6ef666f2404816d345a146dbf2790b7a3d2424bb14c3635f52ce6be5b4635b7",

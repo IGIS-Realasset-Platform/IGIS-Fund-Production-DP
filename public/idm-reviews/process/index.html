@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>IDM 개발사업관리</title></head><body><script>
+const entry=new URL(location.href);
+if(!entry.pathname.endsWith('/')&&!entry.pathname.endsWith('/index.html'))entry.pathname+='/';
+const url=new URL("../index.html",entry);
+url.search=location.search;
+url.hash=location.hash;
+url.searchParams.set('page',"process");
+location.replace(url);
+</script></body></html>
