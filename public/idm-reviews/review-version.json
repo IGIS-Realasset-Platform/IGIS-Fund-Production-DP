@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "0e91053c671b997e94bbac0852ada029ac02a530",
+  "sourceCommit": "c7dcac9e7751c3258a8bb29a4a791d8cae1d6b7e",
   "seedHash": "841640b68c872dfe1966ef7449adc0d5a50f5fb36fabaf4cdf0659b541fa67c6",
   "workspaceRevision": 73,
   "workspaceSha256": "2b36a44f7e8d455f2cb80aa6fadcfd3c255eedea4c0b074d5bced911360080ee",
@@ -146,8 +146,8 @@
       "bytes": 1687
     },
     "market.js": {
-      "sha256": "de651c036119f86cde65b4765a63f1a5505be512dfd6af09af5a80ee76173020",
-      "bytes": 12981
+      "sha256": "0669f7e66115154777793e587cf3dcd961e28bca86bd8284907afa7459ba8e54",
+      "bytes": 4759
     },
     "market/index.html": {
       "sha256": "0a1fe5d31b6ef33ce2be31eb300f178acc7374faa7dc6b1655e80f928b289e94",
@@ -162,8 +162,8 @@
       "bytes": 819
     },
     "page-routes.js": {
-      "sha256": "cbd7083f13699abebeb58f6a52ee284fe3b1783255a335a6acc42d161605bd68",
-      "bytes": 3379
+      "sha256": "530233a88e59f0482f59da07dceac63e0de55a50e40de91097ea248dfb1c5380",
+      "bytes": 3524
     },
     "partners/index.html": {
       "sha256": "b41019c749909726911e34c813c4990c1037a271f73d83896861f81e404db7a8",
@@ -216,6 +216,10 @@
     "process/sales/index.html": {
       "sha256": "1425ab1ff4762bf593dbfa6dc9083f0e56188444ac340421f40fc43bc7d27e9a",
       "bytes": 827
+    },
+    "project-map-source.js": {
+      "sha256": "ea83123a24364a4058d96cabb1968906ca0498e41e82a2b84ef9d3327b7f95c0",
+      "bytes": 12260
     },
     "projects/index.html": {
       "sha256": "2db538b06d98b8dec02ce24eaf46b58fa91279ee7cb63d0ac7685f8ece9352ac",
