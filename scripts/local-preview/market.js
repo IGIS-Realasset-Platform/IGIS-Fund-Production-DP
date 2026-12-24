@@ -14,8 +14,7 @@ export function renderMarket(app, content) {
   const frame = document.createElement('iframe');
   frame.className = 'workplace-market-frame';
   frame.title = 'Workplace Seoul 시장정보';
-  // Isolate the rail preference from separate visits to the Workplace site.
-  frame.setAttribute('credentialless', '');
+  // Workplace isolates its rail and login in embed mode. Keep browser storage for financing history.
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   const entry = new URL(document.documentElement.dataset.workplaceMap || workplace, document.baseURI);
   entry.searchParams.set('status', 'development');

@@ -2,6 +2,8 @@
 
 > **정식 v0.13.0 C100** — 2026-11-02. 새 전체313개 검사군·655파일 검증과 정식 공개 파일 일치를 확인했습니다. 실제 정상 수집은 아직 시작하지 않았으며 저장·후속 재진입·백필은 미검증입니다. [현재 검수](docs/review133-current-verification.md)
 
+[LOCAL-UI-411](docs/component-review-matrix.md#local-ui-411-경쟁-개발자산-파이낸싱-이력) 경쟁 개발자산 상세에서 사업비 오른쪽의 파이낸싱을 열어 조달 이력을 추가합니다. 같은 단계도 여러 건 입력할 수 있고, 기록을 누르면 해당 건을 수정합니다. 데이터는 브라우저에 저장되며 기기 간 공유나 서로 다른 사이트 간 동기화는 지원하지 않습니다.
+
 [LOCAL-UI-410](docs/component-review-matrix.md#local-ui-410-기존-검토-주소-자동-이동-종료) [공유 검토본](https://iotaseoul.cloud/idm-reviews/)은 새 주소에서만 열립니다. 기존 주소는 자동 이동 없이 빈 화면을 표시합니다.
 
 [LOCAL-UI-409](docs/component-review-matrix.md#local-ui-409-igis-프로젝트-지도-연결과-자산정보) Project MAP과 Workplace Seoul에서 중구 센트럴오피스·용인 스마트허브·용산 그랜드파크를 각각 사업명 또는 예시 주소로 검색합니다. 목록이나 표시를 누르면 해당 사업만 열립니다. 기존 이지스 개발자산은 별도 예시를 표시합니다. IGIS 프로젝트 목록의 지도 바로가기는 보류했습니다.
