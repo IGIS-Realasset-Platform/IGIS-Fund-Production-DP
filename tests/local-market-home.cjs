@@ -24,10 +24,48 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       ['B','용인 스마트허브 물류센터 개발사업','경기도 용인시 처인구 백암면 백봉리 210-2','3,244.8','2,681'],
       ['C','서울 용산 그랜드파크 대형복합개발사업','서울특별시 용산구 한강로3가 65-3','10,857','2,691'],
     ];
+    async function checkFund(panel) {
+      await panel.getByRole('heading',{name:'이지스 펀드정보'}).waitFor({timeout:5000});
+      await panel.getByText(/예시/).first().waitFor({timeout:5000});
+      const data=panel.locator('.fund-info');
+      const funds=data.locator('select');
+      assert(await data.locator('.igis-sample-nav button').evaluateAll(tabs=>tabs.length===4 && tabs.every(t=>{
+        const range=document.createRange();range.selectNodeContents(t);
+        const box=t.getBoundingClientRect(), label=range.getBoundingClientRect();
+        return Math.abs(box.width-tabs[0].getBoundingClientRect().width)<1 && Math.abs(box.left+box.width/2-label.left-label.width/2)<2 && label.width<=box.width && label.height<24;
+      })));
+      const asset=await data.getAttribute('data-asset-id');
+      if(asset==='TEST-20261016-A'){
+        assert.equal(await funds.locator('option').count(),2);
+        await funds.selectOption({index:1});
+        assert.match(await data.innerText(),/440억원/);
+        await funds.selectOption({index:0});
+        assert.match(await data.innerText(),/660억원/);
+      }
+      assert(await data.locator('.igis-sample-metrics dd').evaluateAll(values=>values.length===4 && values.every(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().height<30)));
+      for(const [tab,label] of [['투자 구조','지분율'],['수익자','총약정액'],['대출','대출금리'],['펀드 개요','담당 운용역']]){
+        const button=data.getByRole('button',{name:tab,exact:true});
+        await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'),'true');
+        await data.getByText(label,{exact:true}).first().waitFor({timeout:2000});
+      }
+      assert.doesNotMatch(await panel.innerText(),/오피스 개발사업 예시|가온오피스 PFV|사업비 비교|주요 사업 일정/);
+      const inserted=await data.evaluate(el=>new Promise((resolve,reject)=>{
+        const req=indexedDB.open('workplace-fund-examples');
+        req.onsuccess=()=>{
+          const db=req.result;
+          const read=db.transaction('funds').objectStore('funds').index('byAsset').getAll(el.dataset.assetId);
+          read.onsuccess=()=>resolve(read.result.map(f=>f.assetId));read.onerror=()=>reject(read.error);db.close();
+        };
+        req.onerror=()=>reject(req.error);
+      }));
+      assert.deepEqual(inserted,asset==='TEST-20261016-A'?[asset,asset]:[asset]);
+      assert(await panel.locator('.igis-panel-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    }
     async function checkProjects(scope) {
       if(scope===inside)await scope.getByRole('button',{name:'이지스 자산 보기',exact:true}).click();
       const input=scope.getByRole('textbox',{name:'건물 검색'});
-      const detail=scope.locator('.igis-side-panel');
+      const detail=scope.locator('.asset-detail-main .project-detail');
       for(const [id,name,address,cost,price] of projects) {
         for(const term of [name.replaceAll(' ',''),address]) {
           await input.fill(term);
@@ -44,7 +82,21 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
           const text=await detail.innerText();
           for(const v of [address,cost,price]) assert(text.includes(v),v+' 누락 '+text);
           assert.equal(await scope.locator('dialog.igis-login[open], .development-summary .filter-select').count(),0);
+          const fund=scope.locator('.igis-side-panel');
+          await checkFund(fund);
+          assert.equal(await fund.locator('.fund-info').getAttribute('data-asset-id'),'TEST-20261016-'+id);
+          if(process.env.FUND_SHOTS && id==='A') await scope.locator('.asset-detail-layout').screenshot({path:'/private/tmp/413-a.png'});
+          assert(await detail.evaluate(el=>el.getBoundingClientRect().right <= el.closest('.asset-detail-layout').querySelector('.igis-side-panel').getBoundingClientRect().left));
           if(term===address) {
+            assert(await detail.locator('.igis-sample-metrics dd').evaluateAll(values=>values.length===4 && values.every(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().height<30)));
+            assert(await detail.locator('.igis-sample-nav button').evaluateAll(tabs=>tabs.length===4 && tabs.every(t=>{
+              const range=document.createRange(); range.selectNodeContents(t);
+              const box=t.getBoundingClientRect(),label=range.getBoundingClientRect();
+              return Math.abs(box.width-tabs[0].getBoundingClientRect().width)<1 && Math.abs(box.left+box.width/2-label.left-label.width/2)<2 && label.width<=box.width && label.height<24;
+            })));
+            await detail.locator('.igis-panel-unit').click();
+            assert.match(await detail.innerText(),/만원\/m²/);
+            await detail.locator('.igis-panel-unit').click();
             await detail.getByRole('button',{name:'사업비',exact:true}).click();
             assert((await detail.locator('.dev-budget tbody tr').last().innerText()).includes(cost));
             await detail.getByRole('button',{name:'공정·현안',exact:true}).click();
@@ -118,42 +170,33 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       if(!await panel.isVisible()) await trigger.click();
       await scope.locator('.igis-side-panel, dialog.igis-login[open]').first().waitFor();
       assert.equal(await scope.locator('dialog.igis-login[open], .igis-panel-locked').count(),0,'가상 펀드 조회는 로그인 불필요');
-      const summary=panel.locator(development?'.development-summary':'.igis-sample-summary');
+      const summary=panel.getByText('이지스 펀드정보',{exact:true});
       await summary.waitFor({timeout:5000});
       if(tower) {
         assert.equal(await currentTower.getAttribute('aria-controls'),tower);
         assert(await scope.locator('.asset-detail-layout').evaluate(el=>el.querySelector('.asset-detail-main').clientWidth<=el.clientWidth),'모바일 이지스 패널이 동별 상세의 폭을 늘리지 않아야 함');
       }
-      if(development){
-        assert(await panel.locator('.igis-sample-metrics dd').evaluateAll(values=>values.length===4 && values.every(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().height<30)));
-        assert.equal(await panel.locator('.igis-sample').count(),0);
-        if (scope===phoneMarketRef) {
-          const bounds=await panel.boundingBox();
-          assert(bounds.x>=-1 && bounds.x+bounds.width<=391,'모바일 상세 왼쪽 잘림 '+JSON.stringify(bounds));
-        }
-        assert.equal(await panel.locator('.filter-select').count(),0);
-        assert.match(await summary.locator('h3').innerText(),/예시/);
-        assert.doesNotMatch(await summary.innerText(),/중구|용산|용인/);
-        assert(await panel.locator('.igis-sample-nav button').evaluateAll(tabs=>tabs.length===4 && tabs.every(t=>{
-          const range=document.createRange();range.selectNodeContents(t);
-          const box=t.getBoundingClientRect(),label=range.getBoundingClientRect();
-          return Math.abs(box.width-tabs[0].getBoundingClientRect().width)<1 && Math.abs(box.left+box.width/2-label.left-label.width/2)<2 && label.width<=box.width && label.height<24;
-        })),'탭 균등 폭·가운데 정렬');
-        await panel.locator('.igis-panel-unit').click();
-        assert.match(await summary.innerText(),/만원\/m²/);
-        await panel.locator('.igis-panel-unit').click();
-      }
-      for(const name of development?['사업비','파이낸싱','공정·현안','사업개요']:['투자·대출','임대·운영','평가·이력','펀드 개요']){
-        const tab=panel.getByRole('button',{name,exact:true});
-        await tab.click();
-        if (scope===phoneMarketRef && process.env.MAP_SHOTS && name==='사업비') await phone.screenshot({path:'/private/tmp/406phone.png'});
-        if (development && process.env.MAP_SHOTS && scope!==phoneMarketRef) await panel.screenshot({path:'/private/tmp/406-'+name+'-'+(await panel.evaluate(el=>innerWidth))+'.png'});
-        assert.equal(await tab.getAttribute('aria-pressed'),'true');
-        assert(await panel.locator('.igis-panel-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await checkFund(panel);
+      assert.equal(await panel.locator('.development-project, .dev-budget, [data-project-field]').count(),0);
+      if (scope===phoneMarketRef) {
+        const bounds=await panel.boundingBox();
+        assert(bounds.x>=-1 && bounds.x+bounds.width<=391,'모바일 펀드정보 잘림 '+JSON.stringify(bounds));
       }
       await panel.locator('.igis-panel-close').press('Escape');
       await panel.waitFor({state:'hidden'});
       if(tower) assert.equal(await currentTower.getAttribute('aria-controls'),tower);
+      if (development) {
+        const nav=detail.locator('.asset-tabs:visible').first();
+        const left=scope.locator('.asset-detail-main');
+        for (const [name,title] of [['사업비','사업비 비교'],['파이낸싱','자금 조달'],['주요현안','주요 현안']]) {
+          await nav.getByRole('button',{name,exact:true}).click();
+          const section=nav.getByRole('button',{name,exact:true});
+          const target=await section.getAttribute('aria-controls');
+          const active=scope.locator('[id="'+target+'"]');
+          await active.getByText(title,{exact:true}).waitFor({timeout:6500});
+        }
+        assert.doesNotMatch(await left.innerText(),/오피스 개발사업 예시|가온오피스 PFV/);
+      }
       await trigger.click();
       await summary.waitFor();
       assert.equal(await scope.locator('dialog.igis-login[open]').count(),0);
@@ -358,13 +401,19 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || '/Users/jkjeon2025/.
       await input.press('Enter');
       const button=scope.locator('[data-building-id="TEST-20261016-B"] .card-main');
       await button.tap({timeout:6500});
-      const panel=scope.locator('.igis-side-panel');
+      const panel=scope.locator('.asset-detail-main .project-detail');
       await panel.getByRole('heading',{name:projects[1][1]}).waitFor({timeout:5000});
       await panel.getByRole('button',{name:'파이낸싱',exact:true}).tap();
       await panel.getByText('자금 조달',{exact:true}).waitFor();
       assert.equal(await scope.locator('dialog.igis-login[open]').count(),0);
       await scope.locator('.results').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
       if(process.env.MAP_SHOTS && scope===phoneMarket)await phone.screenshot({path:'/private/tmp/409-mobile.png'});
+      await panel.locator('.igis-detail-trigger').tap();
+      const fund=scope.locator('.igis-side-panel');
+      await checkFund(fund);
+      if(process.env.FUND_SHOTS) await fund.screenshot({path:'/private/tmp/413-fund-mobile.png'});
+      await fund.locator('.igis-panel-close').tap();
+      await panel.getByText('자금 조달',{exact:true}).waitFor();
       await panel.locator('.igis-panel-close').tap();
       await button.waitFor({timeout:4500});
     }

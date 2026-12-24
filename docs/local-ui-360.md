@@ -307,3 +307,24 @@ LOCAL-UI-406의 사진·도면 접기 지시를 대체한다. Project MAP과 Wor
 - Workplace Seoul 6843d9a00ff49bd6fca9d72fa7d2be5babe469b9 빌드 및 110건 통과. 독립 실행과 기존 공통 예시는 조회만 지원한다. 개발관리 검토본은 각 작업공간의 기존 저장 방식을 따른다.
 - Node 24 캡처 revision 73, SHA-256 841640b68c872dfe1966ef7449adc0d5a50f5fb36fabaf4cdf0659b541fa67c6. 공유 패키지 74파일 검증 통과. 원본 저장자료 변경 없음.
 - SHA-256 지문은 scripts/local-preview/market.js 1c84f5938f51b3f5a5859d8755cde0815905a079c7173648aaaaa7eff3b0fa5d, tests/local-market-projects.cjs 1e247aeceb96ddccdcf6608bff810f27d29412b1f940aa13a5d72697595cc872, dist/review/index.html 3d782ee9bd793a78fec899981b29b38f130ad124ea918c083b92ac0915addfcb, Workplace dist/index.html 226cd41784ec493abefe77ef9fa2b6ebc09d5945ffb104688cff5004c690cc39, 로컬 LOCAL-UI-412-검수.xlsx bf7bc623f4cb9eb9e2e1dddfd7dfd990cfc1e968f1594440daa97d96dd5fee6f.
+
+### LOCAL-UI-413 자산 상세 통합과 펀드 예시
+
+- 두 지도에서 이지스 개발자산의 제목·사진·일정은 선택 자산 기준으로 유지한다. 왼쪽에 사업개요, 인허가·공정과 현안, 사업비, 파이낸싱을 모은다. 검토 사업 3건의 조회·편집·취소·저장·권한 검사는 유지한다.
+- 오른쪽 펀드정보는 예시 전용 DB에 자산별 기본값을 두고 복수 펀드를 선택할 수 있게 한다. 실자료 반입·전송, 공개 DB 변경, 경쟁자산의 조사 기록·개별 프로젝트 원본 변경은 제외한다.
+- 다른 자산의 이름·면적·일정·펀드 혼입, 모바일 잘림·닫기 복귀, 권한 회수와 새로고침을 검사한다.
+
+#### LOCAL-UI-413 수정·검증 대장
+
+- 변경 전 이지스 개발자산의 왼쪽 사업비·파이낸싱·주요현안 누락을 탭 검사로 재현했다. 양쪽에서 쓰는 지도는 Workplace Seoul 8919814에 구현했다. 연결 사업 3건은 원래 편집 경로를 유지하며, 다른 이지스 개발자산에는 예시 표시를 붙여 사업비·조달·현안을 구분한다. 선택한 자산의 원래 일정과 면적을 유지한다.
+- 펀드 예시 DB는 브라우저 IndexedDB에 자산 ID와 펀드코드로 구분한다. 저장소 차단 시 메모리 예시로 보여준다. 실제 아우름·외부 DB 연결 및 사이트 간 저장 동기화는 하지 않는다.
+- 위 매트릭스 5행과 로컬 Excel 대조. PC와 390px Chrome에서 두 지도의 단지 이동·펀드 전환과 복귀 검증. 첫 검수에서 지표 줄바꿈과 단지 내 탭 선택 시 패널 재열림을 고쳤다. 병행 검사 중 검토 사업 재진입이 한 번 시간 초과됐고, 동일 검사 단독 재실행은 통과했다. Workplace 172건과 공개 빌드 검사, Node 24 작업실 캡처 revision 73 및 공유 패키지 74파일 검사 통과. 캡처 내용은 동일하다.
+- SHA-256
+  - .build/local-preview/LOCAL-UI-413-검수.xlsx 939edaf55fc5a98b489ec98b265339f6475803a7799f1629ad40fb6ae45a8d8d
+  - tests/local-market-home.cjs 8e171c664bed9bc58e75417c19d0a31317b6f76679c9e4d445d03c2ba44871ab
+  - tests/local-market-projects.cjs 59607ab0eed1c9154fa5db1103a4e6bee2be8699462e502c132f9a3db9d173f8
+  - dist/review/index.html 3d782ee9bd793a78fec899981b29b38f130ad124ea918c083b92ac0915addfcb
+  - docs/component-review-matrix.md 287696ede6fe33d7d2ef7e6bc3cc781654de5ca2255deaa31ee2c8c2a825629e
+  - Workplace/src/lib/fund-examples.ts 274bf5a9fbe1cd8e35c6988275b1ac1c9a6b86b97898ff19815065b9d2926ae5
+  - Workplace/src/components/FundPanel.tsx cd0b86699f93a61b122202b1b3793c60930ac40be807ef397e91700f56481aa0
+  - Workplace/dist/index.html fd368afcd5bbb7f2f38caf91b6e8f7705196e80dc1314a681f80e80dcfd99b3e

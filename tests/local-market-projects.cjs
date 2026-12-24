@@ -25,7 +25,7 @@ const { chromium } = require(
     await page.goto(origin + '/market/');
     const map = page.frameLocator('.workplace-market-frame');
     const asset = 'TEST-20261016-B';
-    const detail = map.locator('.igis-side-panel');
+    const detail = map.locator('.asset-detail-main .project-detail');
     async function open() {
       const search = map.getByRole('textbox', { name: '건물 검색' });
       await search.fill('용인 스마트허브');
